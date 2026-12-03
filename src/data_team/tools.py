@@ -180,7 +180,7 @@ class IsolatedPythonExecutor:
             code_path.write_text(code, encoding="utf-8", newline="\n")
             worker_path = Path(__file__).with_name("container_worker.py").resolve()
             command = [
-                executable, "run", "--rm", "--network", "none", "--read-only",
+                executable, "run", "--rm", "-i", "--network", "none", "--read-only",
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--label", "cmpsc448.offline=true", "--pids-limit", "64", "--memory", f"{self.limits.memory_mb}m", "--cpus", "1",
                 "--name", execution_id,
@@ -191,7 +191,7 @@ class IsolatedPythonExecutor:
                 self.backend["image"], "python", "/workspace/container_worker.py",
             ]
             try:
-                completed = subprocess.run(command, input="{}", capture_output=True, text=True, timeout=self.limits.timeout_seconds)
+                completed = subprocess.run(command, input="{}", capture_output=True, text=True, encoding="utf-8", timeout=self.limits.timeout_seconds)
             except subprocess.TimeoutExpired as exc:
                 cleanup = subprocess.run([executable, "rm", "-f", execution_id], capture_output=True, text=True, timeout=5)
                 cleanup_verified = cleanup.returncode == 0 or "No such container" in cleanup.stderr

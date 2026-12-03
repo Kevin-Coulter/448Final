@@ -1,0 +1,61 @@
+{
+  "run_id": "team-P02-05b2a34224",
+  "condition": "team",
+  "question_id": "P02",
+  "question": "What is the median individual flight speed in miles per hour among records with observed distance and positive air time? Return the median in mph and the eligible record count.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "run_kind": "scripted",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "execution_error",
+  "started_at": "2026-12-03T21:24:01.730668+00:00",
+  "outcome": {
+    "status": "execution_error",
+    "verdict": "approve",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [
+        "exec-15cf0d896ee64c4f9dcc6a833146c200"
+      ],
+      "score": null,
+      "status": "unsupported"
+    },
+    "final": {
+      "label": "final",
+      "candidate": null,
+      "execution_ids": [
+        "exec-15cf0d896ee64c4f9dcc6a833146c200"
+      ],
+      "score": null,
+      "status": "unsupported"
+    },
+    "execution_ids": [
+      "exec-15cf0d896ee64c4f9dcc6a833146c200",
+      "exec-35af7a8bcb4548feb74a3cfaebc5dce0"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_verdict"
+    ]
+  },
+  "ended_at": "2026-12-03T21:24:05.532303+00:00"
+}
