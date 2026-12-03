@@ -25,6 +25,27 @@ PILOT_ALLOCATION_USD = 7.83
 DEMO_RESERVE_USD = 2.00
 
 
+STAGE_ACTIONS: dict[str, dict[str, Any]] = {
+    "baseline.inspect": {"required": ["action"], "description": "{\"action\": \"continue\"}"},
+    "baseline.execute": {"required_any": ["code", "execution_id"], "description": "{\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result."},
+    "baseline.submit_provisional": {"required_any": ["execution_id", "from_execution"], "description": "{\"execution_id\": \"successful-current-attempt-id\"}"},
+    "baseline.self_check": {"required": ["code"], "description": "{\"code\": \"...\"}"},
+    "baseline.submit_final": {"required_any": ["execution_id", "from_execution"], "description": "{\"execution_id\": \"successful-current-attempt-id\"}"},
+    "team.analyst_plan": {"required": ["plan"], "description": "{\"plan\": {\"goal\": \"...\", \"steps\": [\"...\"], \"output_format\": \"...\"}}"},
+    "team.programmer_execute": {"required_any": ["code", "execution_id"], "description": "{\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result."},
+    "team.programmer_submit_provisional": {"required_any": ["execution_id", "from_execution"], "description": "{\"execution_id\": \"successful-programmer-execution-id\"}"},
+    "team.reviewer_before_disclosure": {"required": ["independent_check"], "description": "{\"independent_check\": \"...\"}"},
+    "team.reviewer_execute": {"required": ["code"], "description": "{\"code\": \"...\"}"},
+    "team.reviewer_verdict": {"required": ["decision"], "description": "{\"decision\": \"approve\"|\"request_correction\"}"},
+    "team.correction": {"required_any": ["code", "execution_id"], "description": "{\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result."},
+    "team.submit_corrected": {"required_any": ["execution_id", "from_execution"], "description": "{\"execution_id\": \"successful-current-attempt-id\"}"},
+    "team.reviewer_final_check": {"required": ["code"], "description": "{\"code\": \"...\"}"},
+    "team.reviewer_final_verdict": {"required": ["decision"], "description": "{\"decision\": \"approve\"|\"request_correction\"}"},
+}
+
+STAGE_ACTION_TOOL_NAMES = {stage: f"complete_{stage.replace('.', '_')}" for stage in STAGE_ACTIONS}
+
+
 class AnthropicTransport(Protocol):
     def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]: ...
 
@@ -104,11 +125,49 @@ class ModelResponseError(RuntimeError):
         self.usage = dict(usage)
 
 
-def anthropic_tools() -> list[dict[str, Any]]:
-    return [
+def _validate_stage_action(stage: str, action: dict[str, Any]) -> None:
+    spec = STAGE_ACTIONS.get(stage)
+    if spec is None:
+        raise ModelResponseError(f"no action contract is defined for stage {stage}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+    if action.get("stage", stage) != stage:
+        raise ModelResponseError(f"model returned action for {action.get('stage')!r} while controller expected {stage!r}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+    missing = [key for key in spec.get("required", []) if key not in action]
+    if missing:
+        raise ModelResponseError(f"model action for {stage} is missing: {', '.join(missing)}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+    if spec.get("required_any") and not any(key in action for key in spec["required_any"]):
+        raise ModelResponseError(f"model action for {stage} requires one of: {', '.join(spec['required_any'])}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+    if stage in {"team.reviewer_verdict", "team.reviewer_final_verdict"} and action.get("decision") not in {"approve", "request_correction"}:
+        raise ModelResponseError(f"invalid reviewer decision for {stage}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+
+
+def _stage_action_tool(stage: str) -> dict[str, Any]:
+    spec = STAGE_ACTIONS[stage]
+    properties: dict[str, Any] = {}
+    for key in spec.get("required", []) + spec.get("required_any", []):
+        if key == "code":
+            properties[key] = {"type": "string"}
+        elif key in {"execution_id", "from_execution", "action", "independent_check"}:
+            properties[key] = {"type": "string"}
+        elif key == "plan":
+            properties[key] = {"type": "object", "additionalProperties": True}
+        elif key == "decision":
+            properties[key] = {"type": "string", "enum": ["approve", "request_correction"]}
+    schema: dict[str, Any] = {"type": "object", "properties": properties, "additionalProperties": False}
+    if spec.get("required"):
+        schema["required"] = spec["required"]
+    elif spec.get("required_any"):
+        schema["anyOf"] = [{"required": [key]} for key in spec["required_any"]]
+    return {"name": STAGE_ACTION_TOOL_NAMES[stage], "description": f"Complete {stage} with the controller action. {spec['description']}", "input_schema": schema}
+
+
+def anthropic_tools(stage: str | None = None) -> list[dict[str, Any]]:
+    tools = [
         {"name": "inspect_dataset", "description": "Inspect the public flights dataset.", "input_schema": {"type": "object", "properties": {"operation": {"type": "string", "enum": ["profile", "column_summary", "sample"]}, "columns": {"type": "array", "items": {"type": "string"}}, "sample_rows": {"type": "integer"}}, "required": ["operation"]}},
         {"name": "execute_python", "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.", "input_schema": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}},
     ]
+    if stage in STAGE_ACTIONS:
+        tools.append(_stage_action_tool(stage))
+    return tools
 
 
 class AnthropicModelAdapter:
@@ -137,11 +196,14 @@ class AnthropicModelAdapter:
         role = (context or {}).get("role", "model")
         history = self.histories.setdefault(role, [])
         public_context = {key: value for key, value in (context or {}).items() if key not in {"key", "private", "score"}}
-        prompt = {"stage": stage, "context": public_context, "instruction": "Choose the next permitted action. Write analysis code yourself when using execute_python. Return one JSON action matching this stage."}
+        spec = STAGE_ACTIONS.get(stage, {"description": "a JSON action defined by the controller"})
+        prompt = {"stage": stage, "context": public_context, "instruction": f"Choose only the action valid for this stage: {spec['description']}. Write analysis code yourself when using execute_python. If a successful execution already printed the complete answer/evidence object, return its execution_id at a submit stage instead of copying the result."}
         history.append({"role": "user", "content": json.dumps(prompt, ensure_ascii=False)})
         self.last_tool_results = []
+        completion_turn_used = False
         for _ in range(self.max_tool_rounds):
-            payload = {"model": self.model_id, "max_tokens": self.max_output_tokens, "system": "You are a data-science role in a controlled experiment. Use only public context and permitted tools. Never request or infer private scores.", "messages": history, "tools": anthropic_tools()}
+            stage_tool_name = STAGE_ACTION_TOOL_NAMES.get(stage)
+            payload = {"model": self.model_id, "max_tokens": self.max_output_tokens, "system": "You are a data-science role in a controlled experiment. Use only public context and permitted tools. Never request or infer private scores.", "messages": history, "tools": anthropic_tools(stage), "tool_choice": {"type": "tool", "name": stage_tool_name} if completion_turn_used and stage_tool_name else {"type": "auto"}}
             input_estimate = max(1, len(json.dumps(payload)) // 4)
             reservation = self.ledger.reserve(self.ledger.estimate(input_estimate, self.max_output_tokens)) if self.ledger else None
             try:
@@ -164,15 +226,19 @@ class AnthropicModelAdapter:
                 text = "".join(block.get("text", "") for block in blocks if block.get("type") == "text")
                 try:
                     action = json.loads(text)
-                except json.JSONDecodeError as exc:
-                    status = "truncated_response" if stop_reason == "max_tokens" else "invalid_json_response"
-                    raise ModelResponseError(
-                        f"model did not return a JSON action for {stage}: {exc}",
-                        status=status,
-                        stop_reason=stop_reason,
-                        usage=self.usage,
-                    ) from exc
-                action["stage"] = action.get("stage", stage)
+                    if not isinstance(action, dict):
+                        raise ModelResponseError(f"model returned a non-object action for {stage}", status="invalid_stage_action", stop_reason=stop_reason, usage=self.usage)
+                    action["stage"] = action.get("stage", stage)
+                    _validate_stage_action(stage, action)
+                except (json.JSONDecodeError, ModelResponseError) as exc:
+                    if not completion_turn_used and stage_tool_name:
+                        completion_turn_used = True
+                        history.append({"role": "user", "content": f"The prior response did not complete {stage}. Use the native {stage_tool_name} tool now; do not write prose or a JSON text response."})
+                        continue
+                    if isinstance(exc, json.JSONDecodeError):
+                        status = "truncated_response" if stop_reason == "max_tokens" else "invalid_json_response"
+                        raise ModelResponseError(f"model did not return a JSON action for {stage}: {exc}", status=status, stop_reason=stop_reason, usage=self.usage) from exc
+                    raise exc
                 action["_usage"] = dict(self.usage)
                 return action
             if tool_dispatch is None:
@@ -180,6 +246,14 @@ class AnthropicModelAdapter:
             observations = []
             for block in tool_blocks:
                 name, tool_input, tool_id = block.get("name"), block.get("input", {}), block.get("id")
+                if name == stage_tool_name:
+                    if not isinstance(tool_input, dict):
+                        raise ModelResponseError(f"native stage action {name} did not contain an object", status="invalid_stage_action", stop_reason=stop_reason, usage=self.usage)
+                    action = dict(tool_input)
+                    action["stage"] = stage
+                    _validate_stage_action(stage, action)
+                    action["_usage"] = dict(self.usage)
+                    return action
                 if name not in {tool["name"] for tool in anthropic_tools()} or not isinstance(tool_input, dict):
                     result = {"status": "error", "errors": "invalid or unpermitted tool request"}
                 else:

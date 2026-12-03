@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, SpendingLedger
+from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, STAGE_ACTION_TOOL_NAMES, SpendingLedger
 
 
 class FakeTransport:
@@ -53,6 +53,7 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         truncated_transport = FakeTransport([
             {"stop_reason": "tool_use", "usage": {"input_tokens": 14, "output_tokens": 6}, "content": [{"type": "tool_use", "id": "toolu_truncated", "name": "execute_python", "input": {"code": "print(1)"}}]},
             {"stop_reason": "max_tokens", "usage": {"input_tokens": 18, "output_tokens": 1200}, "content": [{"type": "text", "text": "{\"stage\":\"baseline.submit_provisional"}]},
+            {"stop_reason": "max_tokens", "usage": {"input_tokens": 20, "output_tokens": 1200}, "content": [{"type": "text", "text": "{\"stage\":\"baseline.submit_provisional"}]},
         ])
         truncated_observed: list[tuple[str, dict[str, Any]]] = []
         truncated_adapter = AnthropicModelAdapter(transport=truncated_transport)
@@ -71,6 +72,33 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert truncated_transport.requests[1]["messages"][-1]["content"][0]["type"] == "tool_result"
         truncation = {"status": "truncated_response", "prior_tool_output_preserved": True}
 
+        handoff_transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 20, "output_tokens": 8}, "content": [{"type": "tool_use", "id": "toolu_plan_python", "name": "execute_python", "input": {"code": "print(json.dumps({'rows': 3}))"}}]},
+            {"stop_reason": "end_turn", "usage": {"input_tokens": 24, "output_tokens": 12}, "content": [{"type": "text", "text": "The calculation is complete; the plan is to hand it to the programmer."}]},
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 28, "output_tokens": 18}, "content": [{"type": "tool_use", "id": "toolu_plan", "name": STAGE_ACTION_TOOL_NAMES["team.analyst_plan"], "input": {"plan": {"goal": "summarize the result", "steps": ["use the successful calculation"], "output_format": "answer and evidence"}}}]},
+        ])
+        handoff_adapter = AnthropicModelAdapter(transport=handoff_transport)
+        handoff_action = handoff_adapter.next("team.analyst_plan", {"role": "analyst", "question": "public"}, lambda _name, _args: {"status": "success", "actual_output": "{\"rows\":3}"})
+        assert handoff_action["plan"]["goal"] == "summarize the result"
+        assert handoff_transport.requests[1]["tool_choice"] == {"type": "auto"}
+        assert handoff_transport.requests[2]["tool_choice"] == {"type": "tool", "name": STAGE_ACTION_TOOL_NAMES["team.analyst_plan"]}
+        assert {tool["name"] for tool in handoff_transport.requests[2]["tools"]} >= {"inspect_dataset", "execute_python", STAGE_ACTION_TOOL_NAMES["team.analyst_plan"]}
+        handoff = {"python_then_prose_then_native_plan": True, "completion_tool_required": True, "plan_parsed_directly": True}
+
+        malformed_transport = FakeTransport([
+            {"stop_reason": "end_turn", "usage": {"input_tokens": 15, "output_tokens": 7}, "content": [{"type": "text", "text": "prose"}]},
+            {"stop_reason": "end_turn", "usage": {"input_tokens": 17, "output_tokens": 9}, "content": [{"type": "text", "text": "still prose"}]},
+        ])
+        malformed_adapter = AnthropicModelAdapter(transport=malformed_transport, max_tool_rounds=3)
+        try:
+            malformed_adapter.next("team.analyst_plan", {"role": "analyst", "question": "public"})
+        except ModelResponseError as exc:
+            assert exc.status == "invalid_json_response"
+        else:
+            raise AssertionError("repeated malformed stage output did not terminate")
+        assert len(malformed_transport.requests) == 2
+        malformed = {"status": "invalid_json_response", "bounded_requests": 2}
+
         exhausted_transport = FakeTransport([_text({"stage": "x"})])
         exhausted_ledger = SpendingLedger(Path(directory) / "exhausted.json", allocation_usd=0.000001)
         exhausted_adapter = AnthropicModelAdapter(transport=exhausted_transport, ledger=exhausted_ledger)
@@ -83,7 +111,7 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert exhausted_transport.requests == []
         budget = {"transport_requests": 0}
 
-        disclosure_transport = FakeTransport([_text({"stage": "pre"}), _text({"stage": "post"})])
+        disclosure_transport = FakeTransport([_text({"stage": "team.reviewer_before_disclosure", "independent_check": "private reviewer work"}), _text({"stage": "team.reviewer_execute", "code": "print(1)"})])
         disclosure_adapter = AnthropicModelAdapter(transport=disclosure_transport)
         disclosure_adapter.next("team.reviewer_before_disclosure", {"role": "reviewer", "question": "public", "independent_check": "private reviewer work"})
         disclosure_adapter.next("team.reviewer_execute", {"role": "reviewer", "question": "public", "analyst_plan": "public plan", "provisional_candidate": {"answer": "public candidate"}})
@@ -93,5 +121,5 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert "analyst_plan" in after and "provisional_candidate" in after
         disclosure = {"before_private_team_context": True, "after_disclosure_context": True, "private_scoring_absent": all('"score":' not in json.dumps(request) for request in disclosure_transport.requests)}
         assert disclosure["private_scoring_absent"]
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
 

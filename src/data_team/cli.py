@@ -118,7 +118,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
     except Exception as exc:
         if is_shared_blocker(exc):
             raise
-        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="complete") if isinstance(exc, ModelResponseError) else None
+        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"}) if isinstance(exc, ModelResponseError) else None
         if baseline is None:
             baseline = record_condition_failure(baseline_recorder, baseline_adapter, exc)
 
@@ -128,7 +128,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
     except Exception as exc:
         if is_shared_blocker(exc):
             raise
-        team = team_controller.recover_structured_candidate("programmer", getattr(exc, "status", type(exc).__name__), status="candidate_recovered") if isinstance(exc, ModelResponseError) else None
+        team = team_controller.recover_structured_candidate("programmer", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"team.programmer_execute", "team.correction"}) if isinstance(exc, ModelResponseError) else None
         if team is None:
             team = record_condition_failure(team_recorder, team_adapter, exc)
     print(json.dumps({"status": "completed", "preflight": preflight, "baseline": baseline, "team": team, "spending": ledger.state}, indent=2))

@@ -11,7 +11,7 @@ from benchmark.evaluator import load_key
 from .controller import SharedController, build_recorder
 from .data import sha256_file
 from .scripted import PILOT_P01_CHECK_CODE, PILOT_P01_CODE, PILOT_P02_CHECK_CODE, PILOT_P02_CODE, ScriptedModelAdapter, json_candidate_output
-from .tools import DEFAULT_WORKER_IMAGE, DeterministicToolExecutor, IsolatedPythonExecutor, ResourceLimits
+from .tools import DEFAULT_WORKER_IMAGE, DeterministicToolExecutor, IsolatedPythonExecutor, ResourceLimits, ToolResult
 
 
 def _load_public(repo_root: Path, question_id: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
@@ -154,11 +154,46 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
 
     recovery_recorder = build_recorder(root, "baseline-regression-recovery", question, csv_path, limits)
     recovery_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"execution_id": "exec-recover", "actual_output": correct["actual_output"]}]), recovery_recorder, limits)
+    recovery_controller.current_stage = "baseline.inspect"
     recovery_controller._execute("controller-tool", "# candidate already ran")
-    recovered = recovery_controller.recover_structured_candidate("baseline", "invalid_json_response", status="complete")
+    recovered = recovery_controller.recover_structured_candidate("baseline", "invalid_json_response", status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"})
     assert recovered is not None and recovered["final"]["score"]["fully_correct"] is True, recovered
     assert recovered["recovered_execution_id"] == "exec-recover", recovered
-    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"], "execution_id_submission": structured["final"]["score"]["fully_correct"], "candidate_recovery": recovered["final"]["score"]["fully_correct"]}
+
+    team_recorder = build_recorder(root, "team-regression-stage-completion", question, csv_path, limits)
+    team_executor = DeterministicToolExecutor([
+        {"execution_id": "exec-programmer", "actual_output": correct["actual_output"]},
+        {"execution_id": "exec-reviewer", "actual_output": correct["actual_output"]},
+    ])
+    team_controller = SharedController(csv_path, question, profile, dictionary, key, team_executor, team_recorder, limits)
+    team_stage = team_controller.run_team(ScriptedModelAdapter([
+        {"stage": "team.analyst_plan", "role": "analyst", "plan": {"goal": "compute the fixture rate", "steps": ["use observed delays"], "output_format": "answer and evidence"}},
+        {"stage": "team.programmer_execute", "role": "programmer", "code": "# programmer candidate"},
+        {"stage": "team.programmer_submit_provisional", "role": "programmer", "execution_id": "exec-programmer"},
+        {"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "Recompute the rate from a fresh execution."},
+        {"stage": "team.reviewer_execute", "role": "reviewer", "code": "# reviewer verification"},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"},
+    ]))
+    team_events = [json.loads(line) for line in team_recorder.events_path.read_text(encoding="utf-8").splitlines()]
+    team_event_types = [event["event_type"] for event in team_events]
+    assert team_stage["status"] == "approved", team_stage
+    assert team_stage["final"]["execution_ids"] == ["exec-programmer"], team_stage
+    assert all(event_type in team_event_types for event_type in ("handoff", "reviewer_independent_check_committed", "disclosure", "candidate_submitted")), team_event_types
+
+    compatibility_recorder = build_recorder(root, "team-regression-execution-id-action", question, csv_path, limits)
+    compatibility_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([]), compatibility_recorder, limits)
+    compatibility_result = ToolResult("execute_python", "request-compat", "success", correct["actual_output"], None, 0, execution_id="exec-compat")
+    compatibility_controller.execution_results.append(compatibility_result)
+    compatibility_controller.execution_metadata["exec-compat"] = {"role": "controller-tool", "stage": "team.programmer_execute"}
+    reused = compatibility_controller._execution_action_result({"code": json.dumps({"execution_id": "exec-compat"})}, allowed_stages={"team.programmer_execute"})
+    assert reused is compatibility_result, "the observed execution-id action shape was not reused"
+
+    analyst_recorder = build_recorder(root, "team-regression-analyst-candidate", question, csv_path, limits)
+    analyst_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"execution_id": "exec-analyst", "actual_output": correct["actual_output"]}]), analyst_recorder, limits)
+    analyst_controller.current_stage = "team.analyst_plan"
+    analyst_controller._execute("controller-tool", "# invalid analyst candidate")
+    assert analyst_controller.recover_structured_candidate("programmer", "invalid_json_response", status="controller_recovered", allowed_stages={"team.programmer_execute", "team.correction"}) is None
+    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"], "execution_id_submission": structured["final"]["score"]["fully_correct"], "candidate_recovery": recovered["final"]["score"]["fully_correct"], "team_stage_completion": team_stage["status"], "execution_id_action_reused": True, "analyst_candidate_blocked": True}
 
 
 def _real_worker_smoke_checks(executor: IsolatedPythonExecutor) -> dict[str, Any]:
