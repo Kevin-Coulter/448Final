@@ -1,8 +1,8 @@
 # CMPSC 448 Final Project
 
-This project studies whether an analyst-programmer-reviewer team produces more accurate, better-supported answers than a single self-checking agent on the same data-science questions. The repository now contains the first two offline milestones: the supplied flights CSV is verified and frozen by hash, public benchmark questions and contracts are available, deterministic references and scoring are local, and a shared scripted baseline/team controller persists run records without any model API calls.
+This project studies whether an analyst-programmer-reviewer team produces more accurate, better-supported answers than a single self-checking agent on the same data-science questions. The repository contains the offline benchmark plus a controller-side Anthropic adapter for the two development pilots. The supplied flights CSV is verified and frozen by hash, public benchmark questions and contracts are available, deterministic references and scoring are local, and the shared controller persists run records without exposing private scoring context to a model.
 
-No live model client, paid pilot, notebook, report, or API key is part of this milestone. The supplied `flights.csv`, R preparation script, and R documentation remain unchanged. The private key is for controller-side scoring and is never mounted into the worker.
+The supplied `flights.csv`, R preparation script, and R documentation remain unchanged. The private key is for controller-side scoring and is never mounted into the worker. Live use is opt-in; the adapter reads `CLAUDE_API_KEY` or `ANTHROPIC_API_KEY` only in the controller process.
 
 ## Windows PowerShell setup
 
@@ -52,6 +52,21 @@ docker image inspect cmpsc448-worker:offline
 ```
 
 The implementation uses repository-relative defaults resolved with `pathlib`; each command also accepts explicit `--csv`, `--manifest`, `--dictionary`, `--questions`, or `--key` paths.
+
+Verify the actual Anthropic adapter offline with synthetic Messages/tool-use responses. This makes no network request and needs no API key:
+
+```powershell
+.\.venv\Scripts\python.exe -m data_team.cli anthropic-offline-check
+```
+
+Proposed one-pair live P01 command (do not run until Docker/Podman is ready and you intend to spend from the persisted `$7.83` pilot allocation):
+
+```powershell
+$env:CLAUDE_API_KEY = '<set-in-your-controller-shell-only>'
+.\.venv\Scripts\python.exe -m data_team.cli live-pair --question P01 --model claude-haiku-4-5-20251001 --spending runs\spending.json
+```
+
+`live-pair` performs worker preflight before the first paid request. A failed preflight returns zero API calls and zero cost. Manifests identify `scripted`, `mocked-provider`, and `live-pilot` workflows with `run_kind`; scored results remain controller-side. The spending ledger also preserves the `$2.00` demo reserve and conservatively accounts for interrupted requests.
 
 ## Milestone layout
 

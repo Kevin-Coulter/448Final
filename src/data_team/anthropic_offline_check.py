@@ -1,0 +1,76 @@
+"""Offline contract checks for the real Anthropic adapter code."""
+
+from __future__ import annotations
+
+import json
+import copy
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, SpendingLedger
+
+
+class FakeTransport:
+    def __init__(self, responses: list[dict[str, Any]]) -> None:
+        self.responses, self.requests = list(responses), []
+
+    def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
+        self.requests.append(copy.deepcopy(payload))
+        return self.responses.pop(0)
+
+
+def _text(action: dict[str, Any]) -> dict[str, Any]:
+    return {"stop_reason": "end_turn", "usage": {"input_tokens": 10, "output_tokens": 8}, "content": [{"type": "text", "text": json.dumps(action)}]}
+
+
+def run_offline_adapter_checks() -> dict[str, Any]:
+    with tempfile.TemporaryDirectory(prefix="cmpsc448-anthropic-check-") as directory:
+        ledger = SpendingLedger(Path(directory) / "spending.json")
+        transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 12, "output_tokens": 5}, "content": [{"type": "tool_use", "id": "toolu_1", "name": "execute_python", "input": {"code": "print({'ok': True})"}}]},
+            _text({"stage": "baseline.execute", "code": "print({'ok': True})"}),
+        ])
+        observed: list[tuple[str, dict[str, Any]]] = []
+        adapter = AnthropicModelAdapter(transport=transport, ledger=ledger)
+        action = adapter.next("baseline.execute", {"role": "baseline", "question": "public"}, lambda name, args: (observed.append((name, args)) or {"status": "success", "actual_output": "ok"}))
+        assert action["code"] == "print({'ok': True})"
+        assert observed == [("execute_python", {"code": "print({'ok': True})"})]
+        tool_result_message = transport.requests[1]["messages"][-1]["content"][0]
+        assert tool_result_message["tool_use_id"] == "toolu_1" and tool_result_message["type"] == "tool_result"
+        success = {"tool_call_candidate": True, "matching_tool_use_id": True}
+
+        error_transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 10, "output_tokens": 5}, "content": [{"type": "tool_use", "id": "toolu_error", "name": "execute_python", "input": {"code": "bad"}}]},
+            _text({"stage": "baseline.execute", "code": "retry"}),
+        ])
+        error_adapter = AnthropicModelAdapter(transport=error_transport)
+        error_adapter.next("baseline.execute", {"role": "baseline", "question": "public"}, lambda _name, _args: {"status": "error", "errors": "synthetic tool failure"})
+        error_observation = error_transport.requests[1]["messages"][-1]["content"][0]["content"]
+        assert "synthetic tool failure" in error_observation
+        tool_error = {"tool_error_returned": True}
+
+        exhausted_transport = FakeTransport([_text({"stage": "x"})])
+        exhausted_ledger = SpendingLedger(Path(directory) / "exhausted.json", allocation_usd=0.000001)
+        exhausted_adapter = AnthropicModelAdapter(transport=exhausted_transport, ledger=exhausted_ledger)
+        try:
+            exhausted_adapter.next("x", {"role": "baseline", "question": "public"})
+        except BudgetExhausted:
+            pass
+        else:
+            raise AssertionError("budget exhaustion did not stop before transport")
+        assert exhausted_transport.requests == []
+        budget = {"transport_requests": 0}
+
+        disclosure_transport = FakeTransport([_text({"stage": "pre"}), _text({"stage": "post"})])
+        disclosure_adapter = AnthropicModelAdapter(transport=disclosure_transport)
+        disclosure_adapter.next("team.reviewer_before_disclosure", {"role": "reviewer", "question": "public", "independent_check": "private reviewer work"})
+        disclosure_adapter.next("team.reviewer_execute", {"role": "reviewer", "question": "public", "analyst_plan": "public plan", "provisional_candidate": {"answer": "public candidate"}})
+        before = json.dumps(disclosure_transport.requests[0]["messages"])
+        after = json.dumps(disclosure_transport.requests[1]["messages"])
+        assert "analyst_plan" not in before and "provisional_candidate" not in before
+        assert "analyst_plan" in after and "provisional_candidate" in after
+        disclosure = {"before_private_team_context": True, "after_disclosure_context": True, "private_scoring_absent": all('"score":' not in json.dumps(request) for request in disclosure_transport.requests)}
+        assert disclosure["private_scoring_absent"]
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
+

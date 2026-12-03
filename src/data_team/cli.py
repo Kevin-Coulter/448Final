@@ -61,6 +61,42 @@ def run_required_real_worker(repo_root: Path, output_root: Path) -> int:
     return exit_code
 
 
+def run_anthropic_offline_check() -> int:
+    from .anthropic_offline_check import run_offline_adapter_checks
+    print(json.dumps(run_offline_adapter_checks(), indent=2))
+    return 0
+
+
+def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path) -> int:
+    from .anthropic_adapter import AnthropicModelAdapter, SpendingLedger
+    from .controller import SharedController, build_recorder
+    from benchmark.evaluator import load_key
+    from .offline_demo import _load_public
+    from .tools import IsolatedPythonExecutor, ResourceLimits
+
+    question, profile, dictionary = _load_public(repo_root, question_id)
+    limits = ResourceLimits()
+    executor = IsolatedPythonExecutor(repo_root / "flights.csv", limits)
+    if not executor.backend.get("available"):
+        preflight = {"passed": False, "reason": executor.backend.get("reason", "worker unavailable"), "api_calls": 0}
+    else:
+        probe = executor.execute("print({'pandas_ok': bool(df['dest'].notna().any())})")
+        preflight = {"passed": probe.status == "success" and "pandas_ok" in str(probe.actual_output), "result": probe.as_dict(), "api_calls": 0}
+    if not preflight["passed"]:
+        print(json.dumps({"status": "preflight_failed", "preflight": preflight, "api_calls": 0, "api_cost_usd": 0.0}, indent=2))
+        return 2
+    ledger = SpendingLedger(spending_path)
+    key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
+    baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
+    team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
+    baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
+    team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
+    baseline = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits).run_baseline(baseline_adapter)
+    team = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits).run_team(team_adapter)
+    print(json.dumps({"status": "completed", "preflight": preflight, "baseline": baseline, "team": team, "spending": ledger.state}, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CMPSC 448 offline milestone")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -88,6 +124,14 @@ def main(argv: list[str] | None = None) -> int:
     real.add_argument("--repo-root", default=str(REPO_ROOT))
     real.add_argument("--output-root", default=str(REPO_ROOT / "runs" / "real-worker"))
 
+    subparsers.add_parser("anthropic-offline-check", help="verify Anthropic adapter with synthetic responses and zero requests")
+    live = subparsers.add_parser("live-pair", help="run one paid live baseline/team pair after worker preflight")
+    live.add_argument("--repo-root", default=str(REPO_ROOT))
+    live.add_argument("--output-root", default=str(REPO_ROOT / "runs" / "live-pilot"))
+    live.add_argument("--question", default="P01", choices=["P01", "P02"])
+    live.add_argument("--model", default="claude-haiku-4-5-20251001")
+    live.add_argument("--spending", default=str(REPO_ROOT / "runs" / "spending.json"))
+
     args = parser.parse_args(argv)
     if args.command == "verify-dataset":
         return verify_dataset(Path(args.csv), Path(args.manifest), Path(args.dictionary))
@@ -97,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
         return run_offline_demo(Path(args.repo_root), Path(args.output_root))
     if args.command == "real-worker-demo":
         return run_required_real_worker(Path(args.repo_root), Path(args.output_root))
+    if args.command == "anthropic-offline-check":
+        return run_anthropic_offline_check()
+    if args.command == "live-pair":
+        return run_live_pair(Path(args.repo_root), Path(args.output_root), args.question, args.model, Path(args.spending))
     return run_checks(Path(args.csv), Path(args.questions), Path(args.key))
 
 

@@ -29,6 +29,7 @@ class RunRecorder:
     data_sha256: str
     limits: ResourceLimits
     model_id: str = "scripted-offline"
+    run_kind: str = "scripted"
 
     def __post_init__(self) -> None:
         self.run_id = f"{self.condition}-{self.question_id}-{uuid.uuid4().hex[:10]}"
@@ -43,7 +44,8 @@ class RunRecorder:
             "question_id": self.question_id,
             "question": self.question_text,
             "data_sha256": self.data_sha256,
-            "model": {"id": self.model_id, "settings": {"scripted": True}},
+            "model": {"id": self.model_id, "settings": {"scripted": self.run_kind == "scripted"}},
+            "run_kind": self.run_kind,
             "limits": {
                 "timeout_seconds": self.limits.timeout_seconds,
                 "memory_mb": self.limits.memory_mb,
@@ -79,6 +81,16 @@ class RunRecorder:
         self.manifest.update({"status": status, "outcome": outcome, "ended_at": _utc_now()})
         self._write_manifest()
 
+    def record_api_usage(self, usage: dict[str, Any]) -> None:
+        self.manifest["api_usage"] = {
+            "input_tokens": usage.get("input_tokens", 0),
+            "output_tokens": usage.get("output_tokens", 0),
+            "estimated_cost_usd": usage.get("actual_cost_usd", 0.0),
+            "model_calls": usage.get("model_calls", 0),
+            "stop_reason": usage.get("stop_reason"),
+        }
+        self._write_manifest()
+
 
 class SharedController:
     """Orchestrate scripted baseline/team actions through the shared tools."""
@@ -105,20 +117,48 @@ class SharedController:
         }
         self.recorder.event("initial_context", payload={"context": self.public_context}, visible_to=["baseline", "analyst", "programmer", "reviewer"])
 
+    def _dispatch_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        if name == "inspect_dataset":
+            result = self._inspect("controller-tool", arguments.get("operation", "profile"))
+        elif name == "execute_python":
+            result = self._execute("controller-tool", arguments.get("code", ""))
+        else:
+            return {"status": "error", "errors": "unpermitted tool"}
+        return result.as_dict()
+
+    def _consume_adapter_result(self, tool: str, code: str | None = None) -> ToolResult | None:
+        pending = getattr(self, "_pending_adapter_results", [])
+        for index, item in enumerate(pending):
+            if item["name"] == tool and (code is None or item["input"].get("code") == code):
+                pending.pop(index)
+                payload = item["result"]
+                return ToolResult(**{key: payload.get(key) for key in ToolResult.__dataclass_fields__ if key in payload})
+        return None
+
     def _ask(self, adapter: ScriptedModelAdapter, role: str, stage: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
-        visible_context = context if context is not None else self.public_context
+        visible_context = {**self.public_context, **(context or {})}
+        visible_context = {**visible_context, "role": role}
         self.role_histories[role].append({"stage": stage, "context": copy.deepcopy(visible_context)})
-        action = adapter.next(stage)
+        action = adapter.next(stage, visible_context, self._dispatch_tool)
+        self._pending_adapter_results = list(getattr(adapter, "last_tool_results", []))
+        if hasattr(adapter, "usage"):
+            self.recorder.record_api_usage(adapter.usage)
         self.recorder.event("model_message", role=role, payload={"stage": stage, "action": action, "visible_context": visible_context}, visible_to=[role])
         return action
 
     def _inspect(self, role: str, operation: str = "profile") -> ToolResult:
+        pending = self._consume_adapter_result("inspect_dataset")
+        if pending is not None:
+            return pending
         self.recorder.event("tool_request", role=role, payload={"tool": "inspect_dataset", "operation": operation}, visible_to=[role])
         result = inspect_dataset(self.csv_path, operation=operation)
         self.recorder.event("tool_observation", role=role, payload=result.as_dict(), visible_to=[role])
         return result
 
     def _execute(self, role: str, code: str) -> ToolResult:
+        pending = self._consume_adapter_result("execute_python", code)
+        if pending is not None:
+            return pending
         if self.python_calls >= self.limits.max_python_calls:
             result = ToolResult("execute_python", f"limit-{uuid.uuid4().hex}", "limit_exhausted", None, "maximum Python-call limit exhausted", 0, execution_id=f"exec-limit-{uuid.uuid4().hex}")
         else:
@@ -232,6 +272,6 @@ class SharedController:
         return outcome
 
 
-def build_recorder(root: str | Path, condition: str, question: dict[str, Any], csv_path: str | Path, limits: ResourceLimits) -> RunRecorder:
-    return RunRecorder(Path(root), condition, question["id"], question["prompt"], sha256_file(csv_path), limits)
+def build_recorder(root: str | Path, condition: str, question: dict[str, Any], csv_path: str | Path, limits: ResourceLimits, *, model_id: str = "scripted-offline", run_kind: str = "scripted") -> RunRecorder:
+    return RunRecorder(Path(root), condition, question["id"], question["prompt"], sha256_file(csv_path), limits, model_id=model_id, run_kind=run_kind)
 

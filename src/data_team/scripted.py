@@ -37,7 +37,7 @@ class ScriptedModelAdapter:
         self._remaining = list(self.actions)
         self.requested_stages: list[str] = []
 
-    def next(self, stage: str) -> dict[str, Any]:
+    def next(self, stage: str, context: dict[str, Any] | None = None, tool_dispatch: Any = None) -> dict[str, Any]:
         if not self._remaining:
             raise RuntimeError(f"scripted adapter exhausted before stage {stage!r}")
         action = self._remaining.pop(0)
