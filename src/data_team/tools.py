@@ -29,9 +29,11 @@ TOOL_DOCUMENTATION = {
     },
     "execute_python": {
         "purpose": "Run a complete pandas snippet against a fresh analytical dataframe.",
-        "input": "Python source code",
-        "output": "execution_id, status, bounded stdout, errors, and duration",
-        "constraints": "Container only; no network, credentials, repository, private key, or prior run mounts.",
+        "input": "Python source code; the worker already provides pandas as pd, json, and the analytical dataframe as df.",
+        "output": "execution_id, status, bounded stdout, errors, and duration. A successful structured candidate can be submitted later by returning that execution_id at a submit stage.",
+        "constraints": "Container only; no imports, open(), network, credentials, repository, private key, or prior run mounts. The CSV is already loaded into df; do not reload it. Use print(json.dumps({...})) for compact structured output.",
+        "example": "print(json.dumps({'row_count': int(len(df)), 'first_columns': list(df.columns[:3])}))",
+        "submission": "At submit stages, return {\"execution_id\": \"...\"} for a successful current-attempt execution whose stdout is the complete {\"answer\": {...}, \"evidence\": {...}} object. The controller validates the public response contract and scores it privately.",
     },
 }
 DEFAULT_WORKER_IMAGE = "cmpsc448-worker:offline"
@@ -221,7 +223,7 @@ class DeterministicToolExecutor:
         payload = self.results.pop(0) if self.results else {"status": "error", "errors": "no scripted execution result"}
         return ToolResult(
             "execute_python", f"scripted-{uuid.uuid4().hex}", payload.get("status", "success"), payload.get("actual_output"),
-            payload.get("errors"), int(payload.get("duration_ms", 1)), execution_id=f"exec-scripted-{uuid.uuid4().hex}",
+            payload.get("errors"), int(payload.get("duration_ms", 1)), execution_id=payload.get("execution_id", f"exec-scripted-{uuid.uuid4().hex}"),
             exit_status=payload.get("exit_status", 0), isolation_backend="deterministic-test-stub", isolation_verified=False, isolation_settings={"test_stub": True},
         )
 

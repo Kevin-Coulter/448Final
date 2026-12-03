@@ -135,7 +135,30 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
     exhausted_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([]), exhausted_recorder, exhausted_limits)
     exhausted = exhausted_controller.run_baseline(ScriptedModelAdapter(baseline_actions()))
     assert exhausted["status"] == "limit_exhausted", exhausted
-    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"]}
+
+    structured_recorder = build_recorder(root, "baseline-regression-execution-id", question, csv_path, limits)
+    structured_executor = DeterministicToolExecutor([
+        {"execution_id": "exec-structured", "actual_output": correct["actual_output"]},
+        {"execution_id": "exec-check", "actual_output": json.dumps({"verified": True})},
+    ])
+    structured_controller = SharedController(csv_path, question, profile, dictionary, key, structured_executor, structured_recorder, limits)
+    structured = structured_controller.run_baseline(ScriptedModelAdapter([
+        {"stage": "baseline.inspect", "role": "baseline"},
+        {"stage": "baseline.execute", "role": "baseline", "code": "# structured candidate"},
+        {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": "exec-structured"},
+        {"stage": "baseline.self_check", "role": "baseline", "code": "# structured check"},
+        {"stage": "baseline.submit_final", "role": "baseline", "execution_id": "exec-structured"},
+    ]))
+    assert structured["final"]["score"]["fully_correct"] is True, structured
+    assert structured["final"]["execution_ids"] == ["exec-structured"], structured
+
+    recovery_recorder = build_recorder(root, "baseline-regression-recovery", question, csv_path, limits)
+    recovery_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"execution_id": "exec-recover", "actual_output": correct["actual_output"]}]), recovery_recorder, limits)
+    recovery_controller._execute("controller-tool", "# candidate already ran")
+    recovered = recovery_controller.recover_structured_candidate("baseline", "invalid_json_response", status="complete")
+    assert recovered is not None and recovered["final"]["score"]["fully_correct"] is True, recovered
+    assert recovered["recovered_execution_id"] == "exec-recover", recovered
+    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"], "execution_id_submission": structured["final"]["score"]["fully_correct"], "candidate_recovery": recovered["final"]["score"]["fully_correct"]}
 
 
 def _real_worker_smoke_checks(executor: IsolatedPythonExecutor) -> dict[str, Any]:

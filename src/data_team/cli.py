@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +69,7 @@ def run_anthropic_offline_check() -> int:
 
 
 def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path) -> int:
-    from .anthropic_adapter import AnthropicModelAdapter, SpendingLedger
+    from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, SpendingLedger
     from .controller import SharedController, build_recorder
     from benchmark.evaluator import load_key
     from .offline_demo import _load_public
@@ -91,8 +92,45 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
     team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
     baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
     team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
-    baseline = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits).run_baseline(baseline_adapter)
-    team = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits).run_team(team_adapter)
+
+    def record_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception) -> dict[str, Any]:
+        status = getattr(exc, "status", "model_error")
+        usage = dict(adapter.usage)
+        recorder.record_api_usage(usage)
+        outcome = {
+            "status": status,
+            "error": f"{type(exc).__name__}: {exc}",
+            "model_calls": usage.get("model_calls", 0),
+            "input_tokens": usage.get("input_tokens", 0),
+            "output_tokens": usage.get("output_tokens", 0),
+            "estimated_cost_usd": usage.get("actual_cost_usd", 0.0),
+        }
+        recorder.event("run_error", role="controller", payload=outcome, visible_to=["controller"])
+        recorder.finish(status, outcome)
+        return outcome
+
+    def is_shared_blocker(exc: Exception) -> bool:
+        return isinstance(exc, (BudgetExhausted, urllib.error.URLError, TimeoutError)) or (isinstance(exc, urllib.error.HTTPError) and exc.code in {401, 403, 429})
+
+    baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
+    try:
+        baseline = baseline_controller.run_baseline(baseline_adapter)
+    except Exception as exc:
+        if is_shared_blocker(exc):
+            raise
+        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="complete") if isinstance(exc, ModelResponseError) else None
+        if baseline is None:
+            baseline = record_condition_failure(baseline_recorder, baseline_adapter, exc)
+
+    team_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits)
+    try:
+        team = team_controller.run_team(team_adapter)
+    except Exception as exc:
+        if is_shared_blocker(exc):
+            raise
+        team = team_controller.recover_structured_candidate("programmer", getattr(exc, "status", type(exc).__name__), status="candidate_recovered") if isinstance(exc, ModelResponseError) else None
+        if team is None:
+            team = record_condition_failure(team_recorder, team_adapter, exc)
     print(json.dumps({"status": "completed", "preflight": preflight, "baseline": baseline, "team": team, "spending": ledger.state}, indent=2))
     return 0
 

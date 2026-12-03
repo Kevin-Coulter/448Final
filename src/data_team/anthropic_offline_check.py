@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, SpendingLedger
+from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, SpendingLedger
 
 
 class FakeTransport:
@@ -50,6 +50,27 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert "synthetic tool failure" in error_observation
         tool_error = {"tool_error_returned": True}
 
+        truncated_transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 14, "output_tokens": 6}, "content": [{"type": "tool_use", "id": "toolu_truncated", "name": "execute_python", "input": {"code": "print(1)"}}]},
+            {"stop_reason": "max_tokens", "usage": {"input_tokens": 18, "output_tokens": 1200}, "content": [{"type": "text", "text": "{\"stage\":\"baseline.submit_provisional"}]},
+        ])
+        truncated_observed: list[tuple[str, dict[str, Any]]] = []
+        truncated_adapter = AnthropicModelAdapter(transport=truncated_transport)
+        try:
+            truncated_adapter.next(
+                "baseline.submit_provisional",
+                {"role": "baseline", "question": "public"},
+                lambda name, args: (truncated_observed.append((name, args)) or {"status": "success", "actual_output": "prior output"}),
+            )
+        except ModelResponseError as exc:
+            assert exc.status == "truncated_response"
+            assert exc.stop_reason == "max_tokens"
+        else:
+            raise AssertionError("truncated model response did not produce a clear status")
+        assert truncated_observed == [("execute_python", {"code": "print(1)"})]
+        assert truncated_transport.requests[1]["messages"][-1]["content"][0]["type"] == "tool_result"
+        truncation = {"status": "truncated_response", "prior_tool_output_preserved": True}
+
         exhausted_transport = FakeTransport([_text({"stage": "x"})])
         exhausted_ledger = SpendingLedger(Path(directory) / "exhausted.json", allocation_usd=0.000001)
         exhausted_adapter = AnthropicModelAdapter(transport=exhausted_transport, ledger=exhausted_ledger)
@@ -72,5 +93,5 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert "analyst_plan" in after and "provisional_candidate" in after
         disclosure = {"before_private_team_context": True, "after_disclosure_context": True, "private_scoring_absent": all('"score":' not in json.dumps(request) for request in disclosure_transport.requests)}
         assert disclosure["private_scoring_absent"]
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
 

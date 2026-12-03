@@ -172,19 +172,47 @@ class SharedController:
         return result
 
     @staticmethod
-    def _candidate_from_result(result: ToolResult | None) -> dict[str, Any] | None:
+    def _path_present(value: Any, path: str) -> bool:
+        if isinstance(value, list):
+            return bool(value) and all(SharedController._path_present(item, path) for item in value)
+        parts = path.split(".", 1)
+        if not parts[0]:
+            return True
+        if not isinstance(value, dict) or parts[0] not in value:
+            return False
+        return len(parts) == 1 or SharedController._path_present(value[parts[0]], parts[1])
+
+    def _candidate_from_result(self, result: ToolResult | None) -> dict[str, Any] | None:
         if result is None or result.status != "success":
             return None
         output = result.actual_output
         if isinstance(output, dict):
-            return output
-        if not isinstance(output, str):
+            candidate = output
+        elif isinstance(output, str):
+            try:
+                candidate = json.loads(output)
+            except json.JSONDecodeError:
+                return None
+        else:
             return None
-        try:
-            candidate = json.loads(output)
-        except json.JSONDecodeError:
+        if not isinstance(candidate, dict) or not isinstance(candidate.get("answer"), dict) or not isinstance(candidate.get("evidence"), dict):
             return None
-        return candidate if isinstance(candidate, dict) and "answer" in candidate and "evidence" in candidate else None
+        contract = self.question.get("output_contract", {})
+        if not all(self._path_present(candidate["answer"], field) for field in contract.get("answer_fields", [])):
+            return None
+        if not all(self._path_present(candidate["evidence"], field) for field in contract.get("evidence_fields", [])):
+            return None
+        return candidate
+
+    def _result_for_action(self, action: dict[str, Any], *, first: ToolResult | None, last: ToolResult | None, default: ToolResult | None) -> ToolResult | None:
+        execution_id = action.get("execution_id")
+        if execution_id is not None:
+            return next((result for result in self.execution_results if result.execution_id == execution_id), None)
+        if action.get("from_execution") == "first":
+            return first
+        if action.get("from_execution") == "last":
+            return last
+        return default
 
     def _submit(self, role: str, label: str, result: ToolResult | None, candidate: dict[str, Any] | None = None) -> dict[str, Any]:
         candidate = copy.deepcopy(candidate if candidate is not None else self._candidate_from_result(result))
@@ -196,17 +224,41 @@ class SharedController:
         self.recorder.event("candidate_submitted", role=role, payload=record, visible_to=[role, "controller"])
         return record
 
+    def recover_structured_candidate(self, role: str, reason: str, *, status: str) -> dict[str, Any] | None:
+        """Submit the latest valid current-attempt execution after a model response failure."""
+        for result in reversed(self.execution_results):
+            candidate = self._candidate_from_result(result)
+            if candidate is None:
+                continue
+            provisional = self._submit(role, "provisional", result, candidate)
+            final = self._submit(role, "final", result, candidate)
+            outcome = {
+                "status": status,
+                "recovered_from": reason,
+                "recovered_execution_id": result.execution_id,
+                "provisional": provisional,
+                "final": final,
+                "execution_ids": list(self.execution_ids),
+            }
+            self.recorder.event("candidate_recovered", role="controller", payload={"reason": reason, "execution_id": result.execution_id}, visible_to=["controller"])
+            self.recorder.finish(status, outcome)
+            return outcome
+        return None
+
     def run_baseline(self, adapter: ScriptedModelAdapter) -> dict[str, Any]:
         self._ask(adapter, "baseline", "baseline.inspect")
         self._inspect("baseline")
         execute_action = self._ask(adapter, "baseline", "baseline.execute")
         first_execution = self._execute("baseline", execute_action["code"])
         provisional_action = self._ask(adapter, "baseline", "baseline.submit_provisional")
-        provisional = self._submit("baseline", "provisional", first_execution if provisional_action.get("from_execution") == "last" else None)
+        provisional_result = self._result_for_action(provisional_action, first=first_execution, last=first_execution, default=None)
+        provisional = self._submit("baseline", "provisional", provisional_result)
         check_action = self._ask(adapter, "baseline", "baseline.self_check")
         check_execution = self._execute("baseline", check_action["code"])
         final_action = self._ask(adapter, "baseline", "baseline.submit_final")
-        final = self._submit("baseline", "final", first_execution if final_action.get("from_execution") == "first" else check_execution, provisional.get("candidate"))
+        final_result = self._result_for_action(final_action, first=first_execution, last=check_execution, default=check_execution)
+        final_candidate = None if "execution_id" in final_action or "from_execution" in final_action else provisional.get("candidate")
+        final = self._submit("baseline", "final", final_result, final_candidate)
         status = "complete"
         if any(result.status == "unavailable" for result in self.execution_results):
             status = "isolation_unavailable"
@@ -224,7 +276,8 @@ class SharedController:
         programmer_action = self._ask(adapter, "programmer", "team.programmer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan")})
         programmer_execution = self._execute("programmer", programmer_action["code"])
         provisional_action = self._ask(adapter, "programmer", "team.programmer_submit_provisional")
-        provisional = self._submit("programmer", "provisional", programmer_execution if provisional_action.get("from_execution") == "last" else None)
+        provisional_result = self._result_for_action(provisional_action, first=programmer_execution, last=programmer_execution, default=None)
+        provisional = self._submit("programmer", "provisional", provisional_result)
 
         reviewer_pre_action = self._ask(adapter, "reviewer", "team.reviewer_before_disclosure")
         self.recorder.event("reviewer_independent_check_committed", role="reviewer", payload={"check": reviewer_pre_action.get("independent_check"), "history_stages": [item["stage"] for item in self.role_histories["reviewer"]]}, visible_to=["reviewer", "controller"])
@@ -244,7 +297,8 @@ class SharedController:
             correction_action = self._ask(adapter, route_role, "team.correction", {"issue": verdict_action.get("issue"), "prior_execution_id": programmer_execution.execution_id})
             corrected_execution = self._execute(route_role, correction_action["code"])
             final_submit_action = self._ask(adapter, route_role, "team.submit_corrected")
-            final = self._submit(route_role, "final", corrected_execution if final_submit_action.get("from_execution") == "last" else None)
+            final_result = self._result_for_action(final_submit_action, first=corrected_execution, last=corrected_execution, default=None)
+            final = self._submit(route_role, "final", final_result)
             if final.get("candidate") is not None:
                 final_review_action = self._ask(adapter, "reviewer", "team.reviewer_final_check", {"corrected_candidate": final.get("candidate"), "corrected_output": corrected_execution.as_dict()})
                 final_review_execution = self._execute("reviewer", final_review_action["code"])

@@ -94,6 +94,16 @@ class BudgetExhausted(RuntimeError):
     pass
 
 
+class ModelResponseError(RuntimeError):
+    """A model response could not be converted into the requested action."""
+
+    def __init__(self, message: str, *, status: str, stop_reason: str | None, usage: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.status = status
+        self.stop_reason = stop_reason
+        self.usage = dict(usage)
+
+
 def anthropic_tools() -> list[dict[str, Any]]:
     return [
         {"name": "inspect_dataset", "description": "Inspect the public flights dataset.", "input_schema": {"type": "object", "properties": {"operation": {"type": "string", "enum": ["profile", "column_summary", "sample"]}, "columns": {"type": "array", "items": {"type": "string"}}, "sample_rows": {"type": "integer"}}, "required": ["operation"]}},
@@ -155,7 +165,13 @@ class AnthropicModelAdapter:
                 try:
                     action = json.loads(text)
                 except json.JSONDecodeError as exc:
-                    raise RuntimeError(f"model did not return a JSON action for {stage}: {exc}") from exc
+                    status = "truncated_response" if stop_reason == "max_tokens" else "invalid_json_response"
+                    raise ModelResponseError(
+                        f"model did not return a JSON action for {stage}: {exc}",
+                        status=status,
+                        stop_reason=stop_reason,
+                        usage=self.usage,
+                    ) from exc
                 action["stage"] = action.get("stage", stage)
                 action["_usage"] = dict(self.usage)
                 return action
