@@ -1,0 +1,238 @@
+{
+  "dataset": "nycflights13 flights table, local supplied CSV",
+  "dimensions": {
+    "rows": 336776,
+    "columns": 19
+  },
+  "columns": [
+    {
+      "name": "year",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Departure year."
+    },
+    {
+      "name": "month",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Departure month number."
+    },
+    {
+      "name": "day",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Day of month for the departure date."
+    },
+    {
+      "name": "dep_time",
+      "pandas_dtype": "float64",
+      "missing_count": 8255,
+      "description": "Actual local departure time, HHMM/HMM encoding; missing when unrecorded."
+    },
+    {
+      "name": "sched_dep_time",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Scheduled local departure time, HHMM/HMM encoding."
+    },
+    {
+      "name": "dep_delay",
+      "pandas_dtype": "float64",
+      "missing_count": 8255,
+      "description": "Signed departure delay in minutes; negative means early."
+    },
+    {
+      "name": "arr_time",
+      "pandas_dtype": "float64",
+      "missing_count": 8713,
+      "description": "Actual local arrival time, HHMM/HMM encoding; missing when unrecorded."
+    },
+    {
+      "name": "sched_arr_time",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Scheduled local arrival time, HHMM/HMM encoding."
+    },
+    {
+      "name": "arr_delay",
+      "pandas_dtype": "float64",
+      "missing_count": 9430,
+      "description": "Signed arrival delay in minutes; negative means early; missing when unrecorded."
+    },
+    {
+      "name": "carrier",
+      "pandas_dtype": "object",
+      "missing_count": 0,
+      "description": "Two-letter carrier abbreviation."
+    },
+    {
+      "name": "flight",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Flight number; values may repeat."
+    },
+    {
+      "name": "tailnum",
+      "pandas_dtype": "object",
+      "missing_count": 2512,
+      "description": "Aircraft tail identifier; values may repeat and can be missing."
+    },
+    {
+      "name": "origin",
+      "pandas_dtype": "object",
+      "missing_count": 0,
+      "description": "NYC departure airport code (EWR, JFK, or LGA)."
+    },
+    {
+      "name": "dest",
+      "pandas_dtype": "object",
+      "missing_count": 0,
+      "description": "Destination airport code."
+    },
+    {
+      "name": "air_time",
+      "pandas_dtype": "float64",
+      "missing_count": 9430,
+      "description": "Time in the air in minutes."
+    },
+    {
+      "name": "distance",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Origin-destination distance in miles."
+    },
+    {
+      "name": "hour",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Scheduled departure hour, with midnight represented as hour 0."
+    },
+    {
+      "name": "minute",
+      "pandas_dtype": "int64",
+      "missing_count": 0,
+      "description": "Scheduled departure minute within the hour."
+    },
+    {
+      "name": "time_hour",
+      "pandas_dtype": "object",
+      "missing_count": 0,
+      "description": "Scheduled departure date/hour timestamp in local-time context."
+    }
+  ],
+  "general_notes": [
+    "One row represents one flight record.",
+    "HHMM/HMM times are local clock encodings, not elapsed minutes.",
+    "Delay and air_time values are minutes; distance is miles.",
+    "The table omits explicit cancellation and diversion indicators.",
+    "The inclusive delayed-arrival threshold is 15 minutes when a question specifies it.",
+    "Scheduled fields describe the plan; actual fields describe recorded events."
+  ],
+  "deterministic_sample": [
+    {
+      "year": 2013,
+      "month": 1,
+      "day": 1,
+      "dep_time": 517.0,
+      "sched_dep_time": 515,
+      "dep_delay": 2.0,
+      "arr_time": 830.0,
+      "sched_arr_time": 819,
+      "arr_delay": 11.0,
+      "carrier": "UA",
+      "flight": 1545,
+      "tailnum": "N14228",
+      "origin": "EWR",
+      "dest": "IAH",
+      "air_time": 227.0,
+      "distance": 1400,
+      "hour": 5,
+      "minute": 15,
+      "time_hour": "2013-01-01T10:00:00Z"
+    },
+    {
+      "year": 2013,
+      "month": 1,
+      "day": 1,
+      "dep_time": 533.0,
+      "sched_dep_time": 529,
+      "dep_delay": 4.0,
+      "arr_time": 850.0,
+      "sched_arr_time": 830,
+      "arr_delay": 20.0,
+      "carrier": "UA",
+      "flight": 1714,
+      "tailnum": "N24211",
+      "origin": "LGA",
+      "dest": "IAH",
+      "air_time": 227.0,
+      "distance": 1416,
+      "hour": 5,
+      "minute": 29,
+      "time_hour": "2013-01-01T10:00:00Z"
+    },
+    {
+      "year": 2013,
+      "month": 1,
+      "day": 1,
+      "dep_time": 542.0,
+      "sched_dep_time": 540,
+      "dep_delay": 2.0,
+      "arr_time": 923.0,
+      "sched_arr_time": 850,
+      "arr_delay": 33.0,
+      "carrier": "AA",
+      "flight": 1141,
+      "tailnum": "N619AA",
+      "origin": "JFK",
+      "dest": "MIA",
+      "air_time": 160.0,
+      "distance": 1089,
+      "hour": 5,
+      "minute": 40,
+      "time_hour": "2013-01-01T10:00:00Z"
+    },
+    {
+      "year": 2013,
+      "month": 1,
+      "day": 1,
+      "dep_time": 544.0,
+      "sched_dep_time": 545,
+      "dep_delay": -1.0,
+      "arr_time": 1004.0,
+      "sched_arr_time": 1022,
+      "arr_delay": -18.0,
+      "carrier": "B6",
+      "flight": 725,
+      "tailnum": "N804JB",
+      "origin": "JFK",
+      "dest": "BQN",
+      "air_time": 183.0,
+      "distance": 1576,
+      "hour": 5,
+      "minute": 45,
+      "time_hour": "2013-01-01T10:00:00Z"
+    },
+    {
+      "year": 2013,
+      "month": 1,
+      "day": 1,
+      "dep_time": 554.0,
+      "sched_dep_time": 600,
+      "dep_delay": -6.0,
+      "arr_time": 812.0,
+      "sched_arr_time": 837,
+      "arr_delay": -25.0,
+      "carrier": "DL",
+      "flight": 461,
+      "tailnum": "N668DN",
+      "origin": "LGA",
+      "dest": "ATL",
+      "air_time": 116.0,
+      "distance": 762,
+      "hour": 6,
+      "minute": 0,
+      "time_hour": "2013-01-01T11:00:00Z"
+    }
+  ]
+}

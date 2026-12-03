@@ -1,0 +1,237 @@
+"""Shared offline controller used by baseline and team workflows."""
+
+from __future__ import annotations
+
+import copy
+import json
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from benchmark.evaluator import score_response
+from .data import sha256_file
+from .scripted import ScriptedModelAdapter
+from .tools import TOOL_DOCUMENTATION, ResourceLimits, ToolResult, inspect_dataset
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass
+class RunRecorder:
+    root: Path
+    condition: str
+    question_id: str
+    question_text: str
+    data_sha256: str
+    limits: ResourceLimits
+    model_id: str = "scripted-offline"
+
+    def __post_init__(self) -> None:
+        self.run_id = f"{self.condition}-{self.question_id}-{uuid.uuid4().hex[:10]}"
+        self.directory = self.root / self.run_id
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.events_path = self.directory / "events.jsonl"
+        self.event_number = 0
+        self.started_at = _utc_now()
+        self.manifest: dict[str, Any] = {
+            "run_id": self.run_id,
+            "condition": self.condition,
+            "question_id": self.question_id,
+            "question": self.question_text,
+            "data_sha256": self.data_sha256,
+            "model": {"id": self.model_id, "settings": {"scripted": True}},
+            "limits": {
+                "timeout_seconds": self.limits.timeout_seconds,
+                "memory_mb": self.limits.memory_mb,
+                "output_chars": self.limits.output_chars,
+                "max_python_calls": self.limits.max_python_calls,
+                "max_correction_cycles": self.limits.max_correction_cycles,
+            },
+            "api_usage": {"input_tokens": 0, "output_tokens": 0, "estimated_cost_usd": 0.0, "model_calls": 0},
+            "status": "running",
+            "started_at": self.started_at,
+        }
+        self._write_manifest()
+
+    def _write_manifest(self) -> None:
+        (self.directory / "manifest.json").write_text(json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    def event(self, event_type: str, role: str | None = None, payload: Any = None, visible_to: list[str] | None = None) -> None:
+        self.event_number += 1
+        event = {
+            "event_number": self.event_number,
+            "timestamp": _utc_now(),
+            "event_type": event_type,
+            "condition": self.condition,
+            "question_id": self.question_id,
+            "role": role,
+            "visible_to": visible_to or [],
+            "payload": payload,
+        }
+        with self.events_path.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+    def finish(self, status: str, outcome: dict[str, Any]) -> None:
+        self.manifest.update({"status": status, "outcome": outcome, "ended_at": _utc_now()})
+        self._write_manifest()
+
+
+class SharedController:
+    """Orchestrate scripted baseline/team actions through the shared tools."""
+
+    def __init__(self, csv_path: str | Path, public_question: dict[str, Any], public_profile: dict[str, Any], public_dictionary: dict[str, Any], key: dict[str, Any], executor: Any, recorder: RunRecorder, limits: ResourceLimits | None = None) -> None:
+        self.csv_path = Path(csv_path)
+        self.question = public_question
+        self.profile = public_profile
+        self.dictionary = public_dictionary
+        self.key = key
+        self.executor = executor
+        self.recorder = recorder
+        self.limits = limits or ResourceLimits()
+        self.python_calls = 0
+        self.correction_cycles = 0
+        self.execution_results: list[ToolResult] = []
+        self.execution_ids: list[str] = []
+        self.role_histories: dict[str, list[dict[str, Any]]] = {"baseline": [], "analyst": [], "programmer": [], "reviewer": []}
+        self.public_context = {
+            "question": self.question,
+            "profile": self.profile,
+            "dictionary": self.dictionary,
+            "tool_documentation": TOOL_DOCUMENTATION,
+        }
+        self.recorder.event("initial_context", payload={"context": self.public_context}, visible_to=["baseline", "analyst", "programmer", "reviewer"])
+
+    def _ask(self, adapter: ScriptedModelAdapter, role: str, stage: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
+        visible_context = context if context is not None else self.public_context
+        self.role_histories[role].append({"stage": stage, "context": copy.deepcopy(visible_context)})
+        action = adapter.next(stage)
+        self.recorder.event("model_message", role=role, payload={"stage": stage, "action": action, "visible_context": visible_context}, visible_to=[role])
+        return action
+
+    def _inspect(self, role: str, operation: str = "profile") -> ToolResult:
+        self.recorder.event("tool_request", role=role, payload={"tool": "inspect_dataset", "operation": operation}, visible_to=[role])
+        result = inspect_dataset(self.csv_path, operation=operation)
+        self.recorder.event("tool_observation", role=role, payload=result.as_dict(), visible_to=[role])
+        return result
+
+    def _execute(self, role: str, code: str) -> ToolResult:
+        if self.python_calls >= self.limits.max_python_calls:
+            result = ToolResult("execute_python", f"limit-{uuid.uuid4().hex}", "limit_exhausted", None, "maximum Python-call limit exhausted", 0, execution_id=f"exec-limit-{uuid.uuid4().hex}")
+        else:
+            self.python_calls += 1
+            result = self.executor.execute(code)
+        self.execution_results.append(result)
+        if result.execution_id:
+            self.execution_ids.append(result.execution_id)
+        self.recorder.event("tool_request", role=role, payload={"tool": "execute_python", "code": code}, visible_to=[role])
+        self.recorder.event("tool_observation", role=role, payload=result.as_dict(), visible_to=[role])
+        return result
+
+    @staticmethod
+    def _candidate_from_result(result: ToolResult | None) -> dict[str, Any] | None:
+        if result is None or result.status != "success":
+            return None
+        output = result.actual_output
+        if isinstance(output, dict):
+            return output
+        if not isinstance(output, str):
+            return None
+        try:
+            candidate = json.loads(output)
+        except json.JSONDecodeError:
+            return None
+        return candidate if isinstance(candidate, dict) and "answer" in candidate and "evidence" in candidate else None
+
+    def _submit(self, role: str, label: str, result: ToolResult | None, candidate: dict[str, Any] | None = None) -> dict[str, Any]:
+        candidate = copy.deepcopy(candidate if candidate is not None else self._candidate_from_result(result))
+        score = None
+        if candidate is not None:
+            # Scoring stays controller-side; this score is never placed in a later model context.
+            score = score_response(self.question["id"], candidate, self.key)
+        record = {"label": label, "candidate": candidate, "execution_ids": [result.execution_id] if result and result.execution_id else [], "score": score, "status": "submitted" if candidate is not None else "unsupported"}
+        self.recorder.event("candidate_submitted", role=role, payload=record, visible_to=[role, "controller"])
+        return record
+
+    def run_baseline(self, adapter: ScriptedModelAdapter) -> dict[str, Any]:
+        self._ask(adapter, "baseline", "baseline.inspect")
+        self._inspect("baseline")
+        execute_action = self._ask(adapter, "baseline", "baseline.execute")
+        first_execution = self._execute("baseline", execute_action["code"])
+        provisional_action = self._ask(adapter, "baseline", "baseline.submit_provisional")
+        provisional = self._submit("baseline", "provisional", first_execution if provisional_action.get("from_execution") == "last" else None)
+        check_action = self._ask(adapter, "baseline", "baseline.self_check")
+        check_execution = self._execute("baseline", check_action["code"])
+        final_action = self._ask(adapter, "baseline", "baseline.submit_final")
+        final = self._submit("baseline", "final", first_execution if final_action.get("from_execution") == "first" else check_execution, provisional.get("candidate"))
+        status = "complete"
+        if any(result.status == "unavailable" for result in self.execution_results):
+            status = "isolation_unavailable"
+        elif any(result.status == "limit_exhausted" for result in self.execution_results):
+            status = "limit_exhausted"
+        elif any(result.status in {"error", "timeout", "output_limit"} for result in self.execution_results):
+            status = "execution_error"
+        outcome = {"status": status, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids)}
+        self.recorder.finish(status, outcome)
+        return outcome
+
+    def run_team(self, adapter: ScriptedModelAdapter) -> dict[str, Any]:
+        plan_action = self._ask(adapter, "analyst", "team.analyst_plan")
+        self.recorder.event("handoff", role="analyst", payload={"to": "programmer", "plan": plan_action.get("plan")}, visible_to=["programmer", "controller"])
+        programmer_action = self._ask(adapter, "programmer", "team.programmer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan")})
+        programmer_execution = self._execute("programmer", programmer_action["code"])
+        provisional_action = self._ask(adapter, "programmer", "team.programmer_submit_provisional")
+        provisional = self._submit("programmer", "provisional", programmer_execution if provisional_action.get("from_execution") == "last" else None)
+
+        reviewer_pre_action = self._ask(adapter, "reviewer", "team.reviewer_before_disclosure")
+        self.recorder.event("reviewer_independent_check_committed", role="reviewer", payload={"check": reviewer_pre_action.get("independent_check"), "history_stages": [item["stage"] for item in self.role_histories["reviewer"]]}, visible_to=["reviewer", "controller"])
+        self.recorder.event("disclosure", role="controller", payload={"disclosed_to": "reviewer", "items": ["analyst_plan", "programmer_code", "programmer_output", "provisional_candidate"]}, visible_to=["reviewer"])
+        self.role_histories["reviewer"].append({"stage": "team.disclosure", "context": {"analyst_plan": plan_action.get("plan"), "programmer_code": programmer_action.get("code"), "programmer_output": programmer_execution.as_dict(), "provisional_candidate": provisional.get("candidate")}})
+
+        reviewer_check_action = self._ask(adapter, "reviewer", "team.reviewer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan"), "programmer_output": programmer_execution.as_dict(), "provisional_candidate": provisional.get("candidate"), "independent_check": reviewer_pre_action.get("independent_check")})
+        reviewer_execution = self._execute("reviewer", reviewer_check_action["code"])
+        verdict_action = self._ask(adapter, "reviewer", "team.reviewer_verdict", {"reviewer_output": reviewer_execution.as_dict()})
+        final = provisional
+        verdict = verdict_action.get("decision")
+        if verdict == "request_correction" and self.correction_cycles < self.limits.max_correction_cycles:
+            self.correction_cycles += 1
+            issue_type = verdict_action.get("issue_type", "implementation")
+            route_role = "analyst" if issue_type == "definition" else "programmer"
+            self.recorder.event("correction_routed", role="controller", payload={"issue_type": issue_type, "to": route_role, "issue": verdict_action.get("issue")}, visible_to=[route_role, "controller"])
+            correction_action = self._ask(adapter, route_role, "team.correction", {"issue": verdict_action.get("issue"), "prior_execution_id": programmer_execution.execution_id})
+            corrected_execution = self._execute(route_role, correction_action["code"])
+            final_submit_action = self._ask(adapter, route_role, "team.submit_corrected")
+            final = self._submit(route_role, "final", corrected_execution if final_submit_action.get("from_execution") == "last" else None)
+            if final.get("candidate") is not None:
+                final_review_action = self._ask(adapter, "reviewer", "team.reviewer_final_check", {"corrected_candidate": final.get("candidate"), "corrected_output": corrected_execution.as_dict()})
+                final_review_execution = self._execute("reviewer", final_review_action["code"])
+                final_verdict_action = self._ask(adapter, "reviewer", "team.reviewer_final_verdict", {"reviewer_output": final_review_execution.as_dict()})
+                verdict = final_verdict_action.get("decision", verdict)
+        elif verdict == "request_correction":
+            verdict = "unresolved"
+
+        if final is provisional:
+            # Preserve a distinct final record even when review approves without a correction.
+            final = self._submit("controller", "final", programmer_execution, provisional.get("candidate"))
+
+        if any(result.status == "unavailable" for result in self.execution_results):
+            status = "isolation_unavailable"
+        elif any(result.status == "limit_exhausted" for result in self.execution_results):
+            status = "limit_exhausted"
+        elif any(result.status in {"error", "timeout", "output_limit"} for result in self.execution_results):
+            status = "execution_error"
+        elif verdict == "approve":
+            status = "approved"
+        else:
+            status = "unresolved"
+        outcome = {"status": status, "verdict": verdict, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"] if item["stage"] != "team.disclosure"]}
+        self.recorder.finish(status, outcome)
+        return outcome
+
+
+def build_recorder(root: str | Path, condition: str, question: dict[str, Any], csv_path: str | Path, limits: ResourceLimits) -> RunRecorder:
+    return RunRecorder(Path(root), condition, question["id"], question["prompt"], sha256_file(csv_path), limits)
+

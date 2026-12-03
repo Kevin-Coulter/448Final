@@ -1,0 +1,193 @@
+"""Scripted baseline/team demonstrations and controller-only regressions."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+from benchmark.evaluator import load_key
+from .controller import SharedController, build_recorder
+from .data import sha256_file
+from .scripted import PILOT_P01_CHECK_CODE, PILOT_P01_CODE, PILOT_P02_CHECK_CODE, PILOT_P02_CODE, ScriptedModelAdapter, json_candidate_output
+from .tools import DEFAULT_WORKER_IMAGE, DeterministicToolExecutor, IsolatedPythonExecutor, ResourceLimits
+
+
+def _load_public(repo_root: Path, question_id: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    questions = json.loads((repo_root / "benchmark" / "questions.json").read_text(encoding="utf-8"))
+    question = next(item for group in ("pilots", "scored") for item in questions[group] if item["id"] == question_id)
+    profile = json.loads((repo_root / "data" / "manifest.json").read_text(encoding="utf-8"))
+    dictionary = json.loads((repo_root / "data" / "dictionary.json").read_text(encoding="utf-8"))
+    return question, profile, dictionary
+
+
+def baseline_actions(question_id: str = "P01") -> list[dict[str, Any]]:
+    code = PILOT_P02_CODE if question_id == "P02" else PILOT_P01_CODE
+    check_code = PILOT_P02_CHECK_CODE if question_id == "P02" else PILOT_P01_CHECK_CODE
+    return [
+        {"stage": "baseline.inspect", "role": "baseline", "operation": "profile"},
+        {"stage": "baseline.execute", "role": "baseline", "code": code},
+        {"stage": "baseline.submit_provisional", "role": "baseline", "from_execution": "last"},
+        {"stage": "baseline.self_check", "role": "baseline", "code": check_code},
+        {"stage": "baseline.submit_final", "role": "baseline", "from_execution": "first"},
+    ]
+
+
+def team_approval_actions(question_id: str = "P01") -> list[dict[str, Any]]:
+    code = PILOT_P02_CODE if question_id == "P02" else PILOT_P01_CODE
+    check_code = PILOT_P02_CHECK_CODE if question_id == "P02" else PILOT_P01_CHECK_CODE
+    return [
+        {"stage": "team.analyst_plan", "role": "analyst", "plan": "Count distinct non-missing destinations and return the count with identifiers."},
+        {"stage": "team.programmer_execute", "role": "programmer", "code": code},
+        {"stage": "team.programmer_submit_provisional", "role": "programmer", "from_execution": "last"},
+        {"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "Recompute distinct destination count from a fresh dataframe."},
+        {"stage": "team.reviewer_execute", "role": "reviewer", "code": check_code},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"},
+    ]
+
+
+def _fixture_key() -> dict[str, Any]:
+    return {
+        "scored": {
+            "Q07": {
+                "id": "Q07",
+                "answer": {"rate_by_origin": {"EWR": 50.0}},
+                "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 50.0}]},
+                "precision": {"rate_by_origin": 2, "percentage": 2},
+            }
+        },
+        "pilots": {},
+    }
+
+
+def _fixture_correction_actions() -> list[dict[str, Any]]:
+    return [
+        {"stage": "team.analyst_plan", "role": "analyst", "plan": "Use observed arrival delays as the denominator; include arr_delay exactly 15."},
+        {"stage": "team.programmer_execute", "role": "programmer", "code": "# scripted fixture code: first attempt"},
+        {"stage": "team.programmer_submit_provisional", "role": "programmer", "from_execution": "last"},
+        {"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "Count observed delays separately; expected denominator is 2 because one delay is unknown."},
+        {"stage": "team.reviewer_execute", "role": "reviewer", "code": "# scripted fixture verification"},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "request_correction", "issue_type": "implementation", "issue": "The provisional denominator includes the unknown arrival delay."},
+        {"stage": "team.correction", "role": "programmer", "code": "# scripted fixture corrected code"},
+        {"stage": "team.submit_corrected", "role": "programmer", "from_execution": "last"},
+        {"stage": "team.reviewer_final_check", "role": "reviewer", "code": "# scripted fixture final verification"},
+        {"stage": "team.reviewer_final_verdict", "role": "reviewer", "decision": "approve"},
+    ]
+
+
+def run_fixture_correction(root: Path, csv_path: Path, question: dict[str, Any], profile: dict[str, Any], dictionary: dict[str, Any], limits: ResourceLimits) -> dict[str, Any]:
+    wrong = {"answer": {"rate_by_origin": {"EWR": 33.33}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 3, "percentage": 33.33}]}}
+    check = {"eligible_count": 2, "exact_15_included": True, "unknown_excluded": True, "on_time_present": True}
+    corrected = {"answer": {"rate_by_origin": {"EWR": 50.0}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 50.0}]}}
+    executor = DeterministicToolExecutor([
+        {"actual_output": json_candidate_output(wrong)},
+        {"actual_output": json.dumps(check)},
+        {"actual_output": json_candidate_output(corrected)},
+        {"actual_output": json.dumps({"verified_observed_count": 2})},
+    ])
+    recorder = build_recorder(root, "team-fixture-correction", question, csv_path, limits)
+    recorder.event("fixture_definition", payload={"rows": [{"arr_delay": 15, "meaning": "exactly-15-minute delay"}, {"arr_delay": None, "meaning": "unknown delay"}, {"arr_delay": 0, "meaning": "on-time arrival"}], "executor": "deterministic-test-stub", "isolation_verified": False}, visible_to=["controller"])
+    controller = SharedController(csv_path, question, profile, dictionary, _fixture_key(), executor, recorder, limits)
+    outcome = controller.run_team(ScriptedModelAdapter(_fixture_correction_actions()))
+    provisional = outcome["provisional"]
+    final = outcome["final"]
+    assert provisional["candidate"] != final["candidate"], "fixture correction did not change the candidate"
+    assert provisional["candidate"]["evidence"]["rows"][0]["observed_count"] == 3
+    assert final["candidate"]["evidence"]["rows"][0]["observed_count"] == 2
+    assert final["score"]["fully_correct"] is True
+    assert final["execution_ids"] != provisional["execution_ids"]
+    events = [json.loads(line) for line in (recorder.directory / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    commit_index = next(i for i, event in enumerate(events) if event["event_type"] == "reviewer_independent_check_committed")
+    disclosure_index = next(i for i, event in enumerate(events) if event["event_type"] == "disclosure")
+    assert commit_index < disclosure_index
+    reviewer_pre_message = next(event for event in events if event["event_type"] == "model_message" and event["role"] == "reviewer" and event["payload"]["stage"] == "team.reviewer_before_disclosure")
+    reviewer_pre_text = json.dumps(reviewer_pre_message["payload"]["visible_context"])
+    assert "provisional_candidate" not in reviewer_pre_text
+    assert "analyst_plan" not in reviewer_pre_text
+    return {"run_id": recorder.run_id, "outcome": outcome, "reviewer_check_before_disclosure": True, "fixture_execution_unverified": True}
+
+
+def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, Any], profile: dict[str, Any], dictionary: dict[str, Any], limits: ResourceLimits) -> dict[str, Any]:
+    key = _fixture_key()
+    correct = {"actual_output": json_candidate_output({"answer": {"rate_by_origin": {"EWR": 50.0}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 50.0}]}})}
+    check = {"actual_output": json.dumps({"verified_observed_count": 2})}
+
+    approval_recorder = build_recorder(root, "team-regression-approval", question, csv_path, limits)
+    approval_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([correct, check]), approval_recorder, limits)
+    approval = approval_controller.run_team(ScriptedModelAdapter(_fixture_correction_actions()[:5] + [{"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"}]))
+    # The shortened approval script stops before a correction and should approve after the reviewer verdict.
+    assert approval["status"] == "approved", approval
+
+    unresolved_actions = _fixture_correction_actions()[:-1] + [{"stage": "team.reviewer_final_verdict", "role": "reviewer", "decision": "unresolved"}]
+    unresolved_recorder = build_recorder(root, "team-regression-unresolved", question, csv_path, limits)
+    unresolved_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([correct, check, correct, check]), unresolved_recorder, limits)
+    unresolved = unresolved_controller.run_team(ScriptedModelAdapter(unresolved_actions))
+    assert unresolved["status"] == "unresolved", unresolved
+
+    error_recorder = build_recorder(root, "baseline-regression-python-error", question, csv_path, limits)
+    error_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"status": "error", "errors": "synthetic Python error"}, {"status": "error", "errors": "synthetic Python error"}]), error_recorder, limits)
+    error_outcome = error_controller.run_baseline(ScriptedModelAdapter([{"stage": "baseline.inspect", "role": "baseline"}, {"stage": "baseline.execute", "role": "baseline", "code": "raise RuntimeError('synthetic')"}, {"stage": "baseline.submit_provisional", "role": "baseline", "from_execution": "last"}, {"stage": "baseline.self_check", "role": "baseline", "code": "raise RuntimeError('synthetic')"}, {"stage": "baseline.submit_final", "role": "baseline", "from_execution": "first"}]))
+    assert error_outcome["status"] == "execution_error", error_outcome
+
+    exhausted_limits = ResourceLimits(max_python_calls=0)
+    exhausted_recorder = build_recorder(root, "baseline-regression-exhausted", question, csv_path, exhausted_limits)
+    exhausted_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([]), exhausted_recorder, exhausted_limits)
+    exhausted = exhausted_controller.run_baseline(ScriptedModelAdapter(baseline_actions()))
+    assert exhausted["status"] == "limit_exhausted", exhausted
+    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"]}
+
+
+def _real_worker_smoke_checks(executor: IsolatedPythonExecutor) -> dict[str, Any]:
+    first = executor.execute("df['__fresh_worker_marker'] = 1\nprint({'marker_added': '__fresh_worker_marker' in df.columns})")
+    second = executor.execute("print({'marker_present_on_new_execution': '__fresh_worker_marker' in df.columns})")
+    readonly = executor.execute("df.to_csv('/workspace/data/flights.csv', index=False)\nprint('write unexpectedly succeeded')")
+    bounded = executor.execute("print('x' * 20000)")
+    timeout = executor.execute("while True:\n    pass")
+    cleanup_probe = executor.execute("print({'cleanup_probe': True})")
+    return {
+        "fresh_dataframe": {"first": first.as_dict(), "second": second.as_dict(), "passed": first.status == "success" and second.status == "success" and "False" in str(second.actual_output)},
+        "read_only_csv_mount": {"result": readonly.as_dict(), "passed": readonly.status == "error"},
+        "bounded_output": {"result": bounded.as_dict(), "passed": bounded.status == "output_limit"},
+        "timeout_cleanup": {"timeout": timeout.as_dict(), "cleanup_probe": cleanup_probe.as_dict(), "passed": timeout.status == "timeout" and cleanup_probe.status == "success"},
+        "settings_inspected": executor.isolation_settings,
+    }
+
+
+def run_actual_demos(repo_root: Path, output_root: Path, question_id: str = "P02", required_worker_checks: bool = False) -> dict[str, Any]:
+    csv_path = repo_root / "flights.csv"
+    question, profile, dictionary = _load_public(repo_root, question_id)
+    key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
+    limits = ResourceLimits()
+    executor = IsolatedPythonExecutor(csv_path, limits)
+    baseline_recorder = build_recorder(output_root, "baseline", question, csv_path, limits)
+    baseline = SharedController(csv_path, question, profile, dictionary, key, executor, baseline_recorder, limits).run_baseline(ScriptedModelAdapter(baseline_actions(question_id)))
+    team_recorder = build_recorder(output_root, "team", question, csv_path, limits)
+    team = SharedController(csv_path, question, profile, dictionary, key, executor, team_recorder, limits).run_team(ScriptedModelAdapter(team_approval_actions(question_id)))
+    smoke = _real_worker_smoke_checks(executor) if required_worker_checks and executor.backend["available"] else None
+    return {"isolation": executor.backend, "worker_image": DEFAULT_WORKER_IMAGE, "baseline": baseline, "team": team, "question_id": question_id, "worker_smoke_checks": smoke}
+
+
+def run_offline_demo(repo_root: str | Path, output_root: str | Path) -> dict[str, Any]:
+    repo = Path(repo_root)
+    output = Path(output_root)
+    output.mkdir(parents=True, exist_ok=True)
+    question, profile, dictionary = _load_public(repo, "Q07")
+    limits = ResourceLimits()
+    fixture = run_fixture_correction(output, repo / "flights.csv", question, profile, dictionary, limits)
+    regressions = run_controller_regressions(output, repo / "flights.csv", question, profile, dictionary, limits)
+    actual = run_actual_demos(repo, output, "P01")
+    return {"status": "passed", "data_sha256": sha256_file(repo / "flights.csv"), "fixture_correction": fixture, "controller_regressions": regressions, "actual_csv_demos": actual, "api_calls": 0, "api_cost_usd": 0.0}
+
+
+def run_required_real_worker_verification(repo_root: str | Path, output_root: str | Path) -> tuple[int, dict[str, Any]]:
+    repo = Path(repo_root)
+    result = run_actual_demos(repo, Path(output_root), "P02", required_worker_checks=True)
+    if not result["isolation"]["available"]:
+        return 2, {"status": "blocked", "reason": result["isolation"]["reason"], "isolation": result["isolation"], "worker_image": result["worker_image"], "baseline": result["baseline"], "team": result["team"]}
+    baseline = result["baseline"]
+    team = result["team"]
+    smoke = result["worker_smoke_checks"]
+    passed = baseline["status"] == "complete" and team["status"] == "approved" and baseline["final"]["score"]["fully_correct"] and team["final"]["score"]["fully_correct"] and all(check["passed"] for check in (smoke["fresh_dataframe"], smoke["read_only_csv_mount"], smoke["bounded_output"], smoke["timeout_cleanup"]))
+    return (0 if passed else 3), {"status": "passed" if passed else "failed", **result}
+

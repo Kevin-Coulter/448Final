@@ -1,0 +1,54 @@
+{
+  "run_id": "baseline-P01-a2ffb8942a",
+  "condition": "baseline",
+  "question_id": "P01",
+  "question": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "isolation_unavailable",
+  "started_at": "2026-12-03T07:44:27.667185+00:00",
+  "outcome": {
+    "status": "isolation_unavailable",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [
+        "exec-2cc1d41984da49e6bd53e5d0464bf05d"
+      ],
+      "score": null,
+      "status": "unsupported"
+    },
+    "final": {
+      "label": "final",
+      "candidate": null,
+      "execution_ids": [
+        "exec-2cc1d41984da49e6bd53e5d0464bf05d"
+      ],
+      "score": null,
+      "status": "unsupported"
+    },
+    "execution_ids": [
+      "exec-2cc1d41984da49e6bd53e5d0464bf05d",
+      "exec-e3ef68247d8743079f0326e9d7521c68"
+    ]
+  },
+  "ended_at": "2026-12-03T07:44:28.696858+00:00"
+}
