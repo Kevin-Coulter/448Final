@@ -2,7 +2,7 @@
   "allocation_usd": 7.83,
   "demo_reserve_usd": 2.0,
   "reserved_usd": 0.0,
-  "actual_cost_usd": 0.179752,
+  "actual_cost_usd": 0.18922899999999998,
   "attempts": [
     {
       "reservation_id": "443762aa21e94c23a848189d9063098c",
@@ -338,6 +338,20 @@
         "output_tokens": 1200
       },
       "estimated_usd": 0.014214000000000001,
+      "stop_reason": "transport_error"
+    },
+    {
+      "reservation_id": "1fb3b340334242dca3f745ec025f073c",
+      "reserved_usd": 0.009477,
+      "status": "interrupted",
+      "input_tokens": 3477,
+      "output_tokens": 1200,
+      "model_calls": 1,
+      "actual_usage": {
+        "input_tokens": 3477,
+        "output_tokens": 1200
+      },
+      "estimated_usd": 0.009477,
       "stop_reason": "transport_error"
     }
   ]
