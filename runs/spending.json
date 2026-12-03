@@ -2,7 +2,7 @@
   "allocation_usd": 7.83,
   "demo_reserve_usd": 2.0,
   "reserved_usd": 0.0,
-  "actual_cost_usd": 0.18922899999999998,
+  "actual_cost_usd": 0.17975199999999997,
   "attempts": [
     {
       "reservation_id": "443762aa21e94c23a848189d9063098c",
@@ -343,7 +343,7 @@
     {
       "reservation_id": "1fb3b340334242dca3f745ec025f073c",
       "reserved_usd": 0.009477,
-      "status": "interrupted",
+      "status": "rejected",
       "input_tokens": 3477,
       "output_tokens": 1200,
       "model_calls": 1,
@@ -352,7 +352,27 @@
         "output_tokens": 1200
       },
       "estimated_usd": 0.009477,
-      "stop_reason": "transport_error"
+      "stop_reason": "http_401",
+      "provider_http_status": 401,
+      "provider_error": "authentication rejected; provider reported no usage",
+      "provider_reported_usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_calls": 0
+      },
+      "reconciled_estimated_usd": 0.0
+    }
+  ],
+  "reconciliations": [
+    {
+      "type": "provider_rejection_reconciliation",
+      "reservation_id": "1fb3b340334242dca3f745ec025f073c",
+      "http_status": 401,
+      "original_status": "interrupted",
+      "original_recorded_cost_usd": 0.009477,
+      "adjustment_usd": -0.009477,
+      "reconciled_cost_usd": 0.0,
+      "reason": "authentication rejected; provider reported no usage"
     }
   ]
 }

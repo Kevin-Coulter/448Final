@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import copy
 import tempfile
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,11 @@ class FakeTransport:
     def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
         self.requests.append(copy.deepcopy(payload))
         return self.responses.pop(0)
+
+
+class RejectedTransport:
+    def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
+        raise urllib.error.HTTPError("https://api.anthropic.invalid/v1/messages", 401, "Unauthorized", {}, None)
 
 
 def _text(action: dict[str, Any]) -> dict[str, Any]:
@@ -111,6 +117,37 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert exhausted_transport.requests == []
         budget = {"transport_requests": 0}
 
+        balance_ledger = SpendingLedger(Path(directory) / "balance.json")
+        balance_ledger.state["actual_cost_usd"] = 0.179752
+        balance_ledger._save()
+        expected_balance = 7.650248
+        assert abs(balance_ledger.spendable_experiment_balance_usd - expected_balance) < 1e-12
+        assert abs(balance_ledger.display_state()["spendable_experiment_balance_usd"] - expected_balance) < 1e-12
+        displayed_balance = balance_ledger.display_state()["spendable_experiment_balance_usd"]
+        balance_reservation = balance_ledger.reserve(expected_balance)
+        assert balance_ledger.state["reserved_usd"] == expected_balance
+        balance = {
+            "displayed_balance_usd": displayed_balance,
+            "pre_request_guard_accepts_full_balance": True,
+            "demo_reserve_usd": balance_ledger.state["demo_reserve_usd"],
+            "reservation_id": balance_reservation,
+        }
+
+        rejected_ledger = SpendingLedger(Path(directory) / "rejected.json")
+        rejected_adapter = AnthropicModelAdapter(transport=RejectedTransport(), ledger=rejected_ledger)
+        try:
+            rejected_adapter.next("baseline.inspect", {"role": "baseline", "question": "public"})
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 401
+        else:
+            raise AssertionError("HTTP 401 was not propagated")
+        assert rejected_ledger.state["actual_cost_usd"] == 0.0
+        assert rejected_ledger.state["reserved_usd"] == 0.0
+        rejected_attempt = rejected_ledger.state["attempts"][-1]
+        assert rejected_attempt["status"] == "rejected"
+        assert rejected_attempt["provider_reported_usage"] == {"input_tokens": 0, "output_tokens": 0, "model_calls": 0}
+        authentication_rejection = {"status": "rejected", "provider_usage": 0, "charged_usd": 0.0, "open_reservations": 0}
+
         disclosure_transport = FakeTransport([_text({"stage": "team.reviewer_before_disclosure", "independent_check": "private reviewer work"}), _text({"stage": "team.reviewer_execute", "code": "print(1)"})])
         disclosure_adapter = AnthropicModelAdapter(transport=disclosure_transport)
         disclosure_adapter.next("team.reviewer_before_disclosure", {"role": "reviewer", "question": "public", "independent_check": "private reviewer work"})
@@ -121,5 +158,5 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert "analyst_plan" in after and "provisional_candidate" in after
         disclosure = {"before_private_team_context": True, "after_disclosure_context": True, "private_scoring_absent": all('"score":' not in json.dumps(request) for request in disclosure_transport.requests)}
         assert disclosure["private_scoring_absent"]
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
 

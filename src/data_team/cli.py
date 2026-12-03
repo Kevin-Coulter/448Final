@@ -88,13 +88,14 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         return 2
     ledger = SpendingLedger(spending_path)
     key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
-    baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
     team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
-    baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
     team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
 
     def record_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception) -> dict[str, Any]:
-        status = getattr(exc, "status", "model_error")
+        if isinstance(exc, urllib.error.HTTPError) and exc.code == 401:
+            status = "authentication_rejected"
+        else:
+            status = getattr(exc, "status", "model_error")
         usage = dict(adapter.usage)
         recorder.record_api_usage(usage)
         outcome = {
@@ -105,34 +106,47 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
             "output_tokens": usage.get("output_tokens", 0),
             "estimated_cost_usd": usage.get("actual_cost_usd", 0.0),
         }
+        if isinstance(exc, urllib.error.HTTPError):
+            outcome["provider_http_status"] = exc.code
+            outcome["provider_reported_usage"] = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0} if exc.code == 401 else None
         recorder.event("run_error", role="controller", payload=outcome, visible_to=["controller"])
         recorder.finish(status, outcome)
         return outcome
 
-    def is_shared_blocker(exc: Exception) -> bool:
-        return isinstance(exc, (BudgetExhausted, urllib.error.URLError, TimeoutError)) or (isinstance(exc, urllib.error.HTTPError) and exc.code in {401, 403, 429})
-
-    baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
-    try:
-        baseline = baseline_controller.run_baseline(baseline_adapter)
-    except Exception as exc:
-        if is_shared_blocker(exc):
-            raise
-        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"}) if isinstance(exc, ModelResponseError) else None
-        if baseline is None:
-            baseline = record_condition_failure(baseline_recorder, baseline_adapter, exc)
+    def run_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception, role: str) -> tuple[dict[str, Any], int]:
+        outcome = team_controller.recover_structured_candidate(role, getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"team.programmer_execute", "team.correction"}) if isinstance(exc, ModelResponseError) else None
+        if outcome is None:
+            outcome = record_condition_failure(recorder, adapter, exc)
+        return outcome, 0 if outcome["status"] == "authentication_rejected" else 1
 
     team_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits)
     try:
         team = team_controller.run_team(team_adapter)
     except Exception as exc:
-        if is_shared_blocker(exc):
-            raise
-        team = team_controller.recover_structured_candidate("programmer", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"team.programmer_execute", "team.correction"}) if isinstance(exc, ModelResponseError) else None
-        if team is None:
-            team = record_condition_failure(team_recorder, team_adapter, exc)
-    print(json.dumps({"status": "completed", "preflight": preflight, "baseline": baseline, "team": team, "spending": ledger.state}, indent=2))
-    return 0
+        team, exit_code = run_condition_failure(team_recorder, team_adapter, exc, "programmer")
+        print(json.dumps({"status": team["status"], "preflight": preflight, "team": team, "baseline": None, "spending": ledger.display_state()}, indent=2))
+        return exit_code
+
+    team_scored = any(
+        isinstance(team.get(label), dict) and team[label].get("score") is not None
+        for label in ("provisional", "final")
+    )
+    team_reached_verdict = team.get("verdict") in {"approve", "unresolved"}
+    if not (team_scored and team_reached_verdict):
+        print(json.dumps({"status": team.get("status", "team_incomplete"), "preflight": preflight, "team": team, "baseline": None, "spending": ledger.display_state()}, indent=2))
+        return 1
+
+    baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
+    baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
+    baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
+    try:
+        baseline = baseline_controller.run_baseline(baseline_adapter)
+    except Exception as exc:
+        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"}) if isinstance(exc, ModelResponseError) else None
+        if baseline is None:
+            baseline = record_condition_failure(baseline_recorder, baseline_adapter, exc)
+    print(json.dumps({"status": "completed", "preflight": preflight, "team": team, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
+    return 0 if baseline.get("status") not in {"authentication_rejected", "model_error"} else 1
 
 
 def main(argv: list[str] | None = None) -> int:

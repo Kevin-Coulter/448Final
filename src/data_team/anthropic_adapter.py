@@ -87,11 +87,22 @@ class SpendingLedger:
     def ceiling_usd(self) -> float:
         return float(self.state["allocation_usd"])
 
+    @property
+    def spendable_experiment_balance_usd(self) -> float:
+        """Remaining experiment allocation; the demo reserve is already excluded."""
+        return max(0.0, self.ceiling_usd - float(self.state["actual_cost_usd"]) - float(self.state["reserved_usd"]))
+
+    def display_state(self) -> dict[str, Any]:
+        """Return ledger state with the separately tracked spendable balance."""
+        displayed = json.loads(json.dumps(self.state))
+        displayed["spendable_experiment_balance_usd"] = self.spendable_experiment_balance_usd
+        return displayed
+
     def estimate(self, input_tokens: int, output_tokens: int) -> float:
         return input_tokens * self.pricing["input_usd_per_million"] / 1_000_000 + output_tokens * self.pricing["output_usd_per_million"] / 1_000_000
 
     def reserve(self, amount: float) -> str:
-        if self.state["actual_cost_usd"] + self.state["reserved_usd"] + amount > self.ceiling_usd + 1e-12:
+        if amount > self.spendable_experiment_balance_usd + 1e-12:
             raise BudgetExhausted(f"budget exhausted before request; needed ${amount:.6f}")
         token = uuid.uuid4().hex
         self.state["reserved_usd"] += amount
@@ -109,6 +120,51 @@ class SpendingLedger:
         attempt.update({"input_tokens": input_tokens, "output_tokens": output_tokens, "model_calls": model_calls, "actual_usage": {"input_tokens": input_tokens, "output_tokens": output_tokens}, "estimated_usd": actual, "stop_reason": stop_reason, "status": "interrupted" if interrupted else "settled"})
         self._save()
         return attempt
+
+    def reject_provider_request(self, reservation_id: str, *, http_status: int, reason: str) -> dict[str, Any]:
+        """Release a reservation for a provider rejection with no reported usage."""
+        attempt = next(item for item in self.state["attempts"] if item["reservation_id"] == reservation_id)
+        reserved = float(attempt.get("reserved_usd", 0.0))
+        self.state["reserved_usd"] -= reserved
+        attempt.update({
+            "status": "rejected",
+            "provider_http_status": http_status,
+            "provider_error": reason,
+            "provider_reported_usage": {"input_tokens": 0, "output_tokens": 0, "model_calls": 0},
+            "estimated_usd": 0.0,
+            "stop_reason": f"http_{http_status}",
+        })
+        self._save()
+        return attempt
+
+    def reconcile_rejected_interruption(self, reservation_id: str, *, http_status: int, reason: str) -> dict[str, Any]:
+        """Correct a legacy interruption that is proven to be a zero-usage rejection."""
+        attempt = next(item for item in self.state["attempts"] if item["reservation_id"] == reservation_id)
+        original_cost = float(attempt.get("estimated_usd", 0.0))
+        if attempt.get("status") != "interrupted" or original_cost <= 0:
+            return {"status": "not_adjusted", "reservation_id": reservation_id, "original_cost_usd": original_cost}
+        self.state["actual_cost_usd"] -= original_cost
+        attempt.update({
+            "status": "rejected",
+            "provider_http_status": http_status,
+            "provider_error": reason,
+            "provider_reported_usage": {"input_tokens": 0, "output_tokens": 0, "model_calls": 0},
+            "reconciled_estimated_usd": 0.0,
+            "stop_reason": f"http_{http_status}",
+        })
+        reconciliation = {
+            "type": "provider_rejection_reconciliation",
+            "reservation_id": reservation_id,
+            "http_status": http_status,
+            "original_status": "interrupted",
+            "original_recorded_cost_usd": original_cost,
+            "adjustment_usd": -original_cost,
+            "reconciled_cost_usd": 0.0,
+            "reason": reason,
+        }
+        self.state.setdefault("reconciliations", []).append(reconciliation)
+        self._save()
+        return reconciliation
 
 
 class BudgetExhausted(RuntimeError):
@@ -208,6 +264,13 @@ class AnthropicModelAdapter:
             reservation = self.ledger.reserve(self.ledger.estimate(input_estimate, self.max_output_tokens)) if self.ledger else None
             try:
                 response = self.transport.create(payload, self.api_key)
+            except urllib.error.HTTPError as exc:
+                if self.ledger and reservation:
+                    if exc.code == 401:
+                        self.ledger.reject_provider_request(reservation, http_status=exc.code, reason="authentication rejected; provider reported no usage")
+                    else:
+                        self.ledger.settle(reservation, input_tokens=input_estimate, output_tokens=self.max_output_tokens, model_calls=1, stop_reason="transport_error", interrupted=True)
+                raise
             except Exception:
                 if self.ledger and reservation:
                     self.ledger.settle(reservation, input_tokens=input_estimate, output_tokens=self.max_output_tokens, model_calls=1, stop_reason="transport_error", interrupted=True)
