@@ -1,0 +1,168 @@
+{
+  "run_id": "team-interactive-interactive-eb2496ab62",
+  "condition": "team-interactive",
+  "question_id": "interactive",
+  "question": "Which origin airport had the highest average departure delay in 2013, and what was its average delay in minutes?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-offline",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "mode": "scripted rehearsal",
+    "worker": "deterministic offline fixture",
+    "api_calls": 0
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0,
+    "stop_reason": null
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T15:13:59.895613+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "origin_airport": "EWR",
+        "average_dep_delay_minutes": 15.11
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "average_dep_delay_minutes": 15.11,
+            "observed_flights": 117596
+          },
+          {
+            "origin": "JFK",
+            "average_dep_delay_minutes": 12.11,
+            "observed_flights": 109416
+          },
+          {
+            "origin": "LGA",
+            "average_dep_delay_minutes": 10.35,
+            "observed_flights": 101509
+          }
+        ],
+        "missing_delay_policy": "Exclude flights with missing dep_delay from the averages."
+      }
+    },
+    "independent_execution_id": "offline-reviewer",
+    "comparison": {
+      "independent_execution_id": "offline-reviewer",
+      "candidate_execution_id": "offline-programmer",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "The independently executed grouped means, winning airport, missing-value policy, and bounded evidence rows agree with the programmer candidate.",
+      "correct_candidate": "programmer",
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "origin_airport": "EWR",
+          "average_dep_delay_minutes": 15.11
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "average_dep_delay_minutes": 15.11,
+              "observed_flights": 117596
+            },
+            {
+              "origin": "JFK",
+              "average_dep_delay_minutes": 12.11,
+              "observed_flights": 109416
+            },
+            {
+              "origin": "LGA",
+              "average_dep_delay_minutes": 10.35,
+              "observed_flights": 101509
+            }
+          ],
+          "missing_delay_policy": "Exclude flights with missing dep_delay from the averages."
+        }
+      },
+      "execution_ids": [
+        "offline-programmer"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "origin_airport": "EWR",
+          "average_dep_delay_minutes": 15.11
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "average_dep_delay_minutes": 15.11,
+              "observed_flights": 117596
+            },
+            {
+              "origin": "JFK",
+              "average_dep_delay_minutes": 12.11,
+              "observed_flights": 109416
+            },
+            {
+              "origin": "LGA",
+              "average_dep_delay_minutes": 10.35,
+              "observed_flights": 101509
+            }
+          ],
+          "missing_delay_policy": "Exclude flights with missing dep_delay from the averages."
+        }
+      },
+      "execution_ids": [
+        "offline-programmer"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "review_approved",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "offline-programmer",
+      "offline-reviewer"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [],
+    "scoring_note": "Scripted rehearsal; no API request and no benchmark accuracy assignment."
+  },
+  "ended_at": "2026-12-04T15:14:06.411909+00:00"
+}

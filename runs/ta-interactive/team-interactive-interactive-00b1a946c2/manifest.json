@@ -1,0 +1,307 @@
+{
+  "run_id": "team-interactive-interactive-00b1a946c2",
+  "condition": "team-interactive",
+  "question_id": "interactive",
+  "question": "What is the highest traffic airport in the new york area?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 4144,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-bf120c980b4c4e338a9e1d42bb839637",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 4139,
+          "execution_id": "exec-2f22638f56444ffb9eb287f0e8ae4a01",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 3111,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-aa08720d98db4a9b8549f11279c16120",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3109,
+          "execution_id": "exec-55f90ebf4634429f832c9e8fdebca08c",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 7354
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 89189,
+    "output_tokens": 5483,
+    "estimated_cost_usd": 0.11660400000000001,
+    "model_calls": 11,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T15:22:09.713428+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "failed",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "highest_traffic_airport": "EWR",
+        "total_traffic_operations": 120835,
+        "metric": "total departures and arrivals at NYC area airports in 2013"
+      },
+      "evidence": {
+        "departures_by_origin": {
+          "EWR": 120835,
+          "JFK": 111279,
+          "LGA": 104662
+        },
+        "arrivals_by_destination": {
+          "EWR": 0,
+          "JFK": 0,
+          "LGA": 1
+        },
+        "total_traffic_by_airport": {
+          "EWR": 120835,
+          "JFK": 111279,
+          "LGA": 104663
+        },
+        "ranking": [
+          [
+            "EWR",
+            120835
+          ],
+          [
+            "JFK",
+            111279
+          ],
+          [
+            "LGA",
+            104663
+          ]
+        ],
+        "assumptions": [
+          "Traffic defined as total flight operations (departures + arrivals)",
+          "NYC area airports: EWR (Newark), JFK, LGA (LaGuardia)",
+          "Departures counted from 'origin' column (all 336,776 rows)",
+          "Arrivals counted from 'dest' column filtered to NYC area only",
+          "No filtering applied; all 2013 flights included",
+          "Missing values: 8,255 missing departure times, 8,713 missing arrival times; these are included in row counts",
+          "No ties in this dataset"
+        ],
+        "data_notes": {
+          "total_rows": 336776,
+          "year": 2013,
+          "nyc_origin_airports": [
+            "EWR",
+            "JFK",
+            "LGA"
+          ]
+        }
+      }
+    },
+    "independent_execution_id": "exec-9f568bffed2e41daa660f7e6fb0e62e7",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "highest_traffic_airport": "EWR",
+          "total_departures": 120835,
+          "unit": "flight departures",
+          "note": "Based on 2013 NYC flights dataset which records departures from NYC-area airports"
+        },
+        "evidence": {
+          "methodology": "Counted flight records by origin airport. The dataset contains only flights departing from NYC (origin = EWR, JFK, or LGA). Total departures per airport represents traffic volume.",
+          "nyc_airports_in_dataset": [
+            "EWR",
+            "JFK",
+            "LGA"
+          ],
+          "data_year": 2013,
+          "total_flight_records": 336776,
+          "missing_values": "origin field has 0 missing values",
+          "ties": "No ties",
+          "eligibility_rule": "All 336,776 flight records included (no filtering)",
+          "ranked_airports_by_departures": [
+            {
+              "airport": "EWR",
+              "departures": 120835
+            },
+            {
+              "airport": "JFK",
+              "departures": 111279
+            },
+            {
+              "airport": "LGA",
+              "departures": 104662
+            }
+          ],
+          "dataset_limitation": "This dataset records only outbound flights from NYC airports. It does not include inbound flights to these airports from other origins, so total traffic (arrivals + departures) cannot be calculated from this data alone."
+        }
+      },
+      "execution_ids": [
+        "exec-8a5788b1d0ab41b3a645b27fc9247894"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "highest_traffic_airport": "EWR",
+          "total_departures": 120835,
+          "unit": "flight departures",
+          "note": "Based on 2013 NYC flights dataset which records departures from NYC-area airports"
+        },
+        "evidence": {
+          "methodology": "Counted flight records by origin airport. The dataset contains only flights departing from NYC (origin = EWR, JFK, or LGA). Total departures per airport represents traffic volume.",
+          "nyc_airports_in_dataset": [
+            "EWR",
+            "JFK",
+            "LGA"
+          ],
+          "data_year": 2013,
+          "total_flight_records": 336776,
+          "missing_values": "origin field has 0 missing values",
+          "ties": "No ties",
+          "eligibility_rule": "All 336,776 flight records included (no filtering)",
+          "ranked_airports_by_departures": [
+            {
+              "airport": "EWR",
+              "departures": 120835
+            },
+            {
+              "airport": "JFK",
+              "departures": 111279
+            },
+            {
+              "airport": "LGA",
+              "departures": 104662
+            }
+          ],
+          "dataset_limitation": "This dataset records only outbound flights from NYC airports. It does not include inbound flights to these airports from other origins, so total traffic (arrivals + departures) cannot be calculated from this data alone."
+        }
+      },
+      "execution_ids": [
+        "exec-8a5788b1d0ab41b3a645b27fc9247894"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "submitted_without_review",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-9ab0cec0aae04eb180120183136f73e0",
+      "exec-d39d061224e341f397292c075ed76eb4",
+      "exec-8a5788b1d0ab41b3a645b27fc9247894",
+      "exec-61ec0fa863944de5a9d65a624340dec1",
+      "exec-9f568bffed2e41daa660f7e6fb0e62e7"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-9ab0cec0aae04eb180120183136f73e0",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-61ec0fa863944de5a9d65a624340dec1",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 31, in <module>\nNameError: name 'hasattr' is not defined\n"
+      }
+    ],
+    "review_failure": "disagreement must identify programmer, reviewer, or unclear candidate"
+  },
+  "ended_at": "2026-12-04T15:23:28.014871+00:00"
+}

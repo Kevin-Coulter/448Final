@@ -1,0 +1,365 @@
+{
+  "run_id": "baseline-interactive-interactive-ea73f51eb1",
+  "condition": "baseline-interactive",
+  "question_id": "interactive",
+  "question": "how many flights were departed greater than 2 hours late?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2310,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-6885c622b6f14bdc8df51e14e08366bb",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2309,
+          "execution_id": "exec-b5dc10e491c94de88eb5ab017e73213b",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2495,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-1de8a4a493db450cb4a413a443a9a679",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2493,
+          "execution_id": "exec-f8a84c2f3e3c40dba5f43d34ebcedad3",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4875
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 118748,
+    "output_tokens": 2622,
+    "estimated_cost_usd": 0.131858,
+    "model_calls": 8,
+    "stop_reason": "tool_use"
+  },
+  "status": "execution_error",
+  "started_at": "2026-12-04T16:03:11.075683+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "execution_error",
+    "terminal_state": "failed",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "flights_departed_over_2_hours_late": 9723
+        },
+        "evidence": {
+          "total_flights_in_dataset": 336776,
+          "flights_with_valid_departure_delay": 328521,
+          "flights_with_missing_departure_delay": 8255,
+          "threshold_applied": "120 minutes (2 hours)",
+          "threshold_comparison": "dep_delay > 120",
+          "max_observed_departure_delay_minutes": 1301,
+          "min_observed_departure_delay_minutes": -43,
+          "sample_late_flights_count": 10,
+          "sample_flights": [
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 3944,
+              "dep_delay": 853.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "UA",
+              "flight": 856,
+              "dep_delay": 144.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "UA",
+              "flight": 1086,
+              "dep_delay": 134.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "B6",
+              "flight": 705,
+              "dep_delay": 122.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4417,
+              "dep_delay": 290.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4633,
+              "dep_delay": 260.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "AA",
+              "flight": 181,
+              "dep_delay": 131.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 4255,
+              "dep_delay": 129.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4300,
+              "dep_delay": 155.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 4410,
+              "dep_delay": 157.0
+            }
+          ],
+          "handling_notes": "Missing values (8255 flights) excluded from count. Only flights with recorded dep_delay > 120 minutes are counted."
+        }
+      },
+      "execution_ids": [
+        "exec-adbce3e278c74f12981806057583c4ce"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "flights_departed_over_2_hours_late": 9723
+        },
+        "evidence": {
+          "total_flights_in_dataset": 336776,
+          "flights_with_valid_departure_delay": 328521,
+          "flights_with_missing_departure_delay": 8255,
+          "threshold_applied": "120 minutes (2 hours)",
+          "threshold_comparison": "dep_delay > 120",
+          "max_observed_departure_delay_minutes": 1301,
+          "min_observed_departure_delay_minutes": -43,
+          "sample_late_flights_count": 10,
+          "sample_flights": [
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 3944,
+              "dep_delay": 853.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "UA",
+              "flight": 856,
+              "dep_delay": 144.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "UA",
+              "flight": 1086,
+              "dep_delay": 134.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "B6",
+              "flight": 705,
+              "dep_delay": 122.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4417,
+              "dep_delay": 290.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4633,
+              "dep_delay": 260.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "AA",
+              "flight": 181,
+              "dep_delay": 131.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 4255,
+              "dep_delay": 129.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "EV",
+              "flight": 4300,
+              "dep_delay": 155.0
+            },
+            {
+              "year": 2013,
+              "month": 1,
+              "day": 1,
+              "carrier": "MQ",
+              "flight": 4410,
+              "dep_delay": 157.0
+            }
+          ],
+          "handling_notes": "Missing values (8255 flights) excluded from count. Only flights with recorded dep_delay > 120 minutes are counted."
+        }
+      },
+      "execution_ids": [
+        "exec-adbce3e278c74f12981806057583c4ce"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-5ced415a0a4e44fd8d100e2347f5890b",
+      "exec-adbce3e278c74f12981806057583c4ce",
+      "exec-d921e83ab8ba4ae1a30cb4a94389f813",
+      "exec-4867e1fbce4b4bd98ee8b4ef54f3798a"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-5ced415a0a4e44fd8d100e2347f5890b",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 7, in <module>\nKeyError: '__import__'\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "baseline",
+        "execution_id": "exec-4867e1fbce4b4bd98ee8b4ef54f3798a",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 14, in <module>\nNameError: name 'true' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T16:05:26.128333+00:00"
+}

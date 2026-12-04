@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
+from .tools import TOOL_DOCUMENTATION
+
 
 DEFAULT_MODEL = "claude-haiku-4-5-20251001"
 DEFAULT_PRICING = {"input_usd_per_million": 1.0, "output_usd_per_million": 5.0}
@@ -348,6 +350,11 @@ class AnthropicModelAdapter:
         public_context = {key: value for key, value in (context or {}).items() if key not in {"key", "private", "score"}}
         spec = STAGE_ACTIONS.get(stage, {"description": "a JSON action defined by the controller"})
         prompt = {"stage": stage, "context": public_context, "instruction": f"Choose only the action valid for this stage: {spec['description']}. Write analysis code yourself when using execute_python. If a successful execution already printed the complete answer/evidence object, return its execution_id at a submit stage instead of copying the result."}
+        if "execute_python" in {tool["name"] for tool in anthropic_tools(stage)}:
+            # Keep the worker contract in the model's immediate stage prompt,
+            # including for the independent reviewer before disclosure.  The
+            # same text also remains in the public context for auditability.
+            prompt["worker_instruction"] = TOOL_DOCUMENTATION["execute_python"]
         history.append({"role": "user", "content": json.dumps(prompt, ensure_ascii=False)})
         self.last_tool_results = []
         completion_turn_used = False

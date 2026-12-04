@@ -1,0 +1,245 @@
+{
+  "run_id": "baseline-interactive-interactive-4715599d85",
+  "condition": "baseline-interactive",
+  "question_id": "interactive",
+  "question": "how many flights were delayed at laguardia from march 3 to july 5?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 3528,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-d04dfe3efcbc4afe8973358386352672",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3527,
+          "execution_id": "exec-53deb99c514147f897b2714f7b4f332b",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 4967,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-172a6563d6d64e288e5c576e98f0f89f",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 4966,
+          "execution_id": "exec-8fac9a5200844225b09ce2eb53d6f491",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 8573
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 290758,
+    "output_tokens": 7386,
+    "estimated_cost_usd": 0.327688,
+    "model_calls": 16,
+    "stop_reason": "tool_use"
+  },
+  "status": "execution_error",
+  "started_at": "2026-12-04T20:41:11.749812+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "execution_error",
+    "terminal_state": "failed",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "delayed_flights_count": 8635,
+          "period": "March 3 to July 5, 2013",
+          "origin_airport": "LaGuardia (LGA)",
+          "delay_threshold_minutes": 15
+        },
+        "evidence": {
+          "total_lga_flights_in_period": 35539,
+          "flights_with_recorded_arr_delay": 34211,
+          "flights_with_missing_arr_delay": 1328,
+          "delayed_flights_matching_criterion": 8635,
+          "percentage_delayed_of_recorded": 25.24,
+          "methodology": "Filtered for origin='LGA' and date range (month-day logic): March days 3-31, April-June all days, July days 1-5. Delayed defined as arr_delay >= 15 minutes per data dictionary standard. Missing arr_delay values excluded from delayed count but noted in evidence.",
+          "data_source": "nycflights13 2013 NYC flights (336776 records)",
+          "threshold_definition": "Inclusive 15-minute delayed-arrival threshold per public data dictionary"
+        }
+      },
+      "execution_ids": [
+        "exec-beb82d2b622847e2bae37069c94998d1"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "delayed_flights_count": 8635,
+          "period": "March 3 to July 5, 2013",
+          "origin_airport": "LaGuardia (LGA)",
+          "delay_threshold_minutes": 15
+        },
+        "evidence": {
+          "total_lga_flights_in_period": 35539,
+          "flights_with_recorded_arr_delay": 34211,
+          "flights_with_missing_arr_delay": 1328,
+          "delayed_flights_matching_criterion": 8635,
+          "percentage_delayed_of_recorded": 25.24,
+          "methodology": "Filtered for origin='LGA' and date range (month-day logic): March days 3-31, April-June all days, July days 1-5. Delayed defined as arr_delay >= 15 minutes per data dictionary standard. Missing arr_delay values excluded from delayed count but noted in evidence.",
+          "data_source": "nycflights13 2013 NYC flights (336776 records)",
+          "threshold_definition": "Inclusive 15-minute delayed-arrival threshold per public data dictionary"
+        }
+      },
+      "execution_ids": [
+        "exec-beb82d2b622847e2bae37069c94998d1"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-b1ab94b9254d475e92e98e8d619d50e5",
+      "exec-e1f8ccbd68c4480dab0d6b6c25b7dc3e",
+      "exec-a5f1e3b762e5456380003967d0dee14e",
+      "exec-b5dfa8f4c6b247648bff90addc69643e",
+      "exec-bc30f6655e3c4bad8d7380e4cc500f4f",
+      "exec-beb82d2b622847e2bae37069c94998d1",
+      "exec-7ca3ada417ad475782f53300225dd9eb",
+      "exec-76ccc98ed89d4231bfbab66cc343605b",
+      "exec-e6c07b5112ee40928b72a0cbf0b9014f",
+      "exec-1ee1ee7743f243248b81d66c8fa92769",
+      "exec-limit-101c760a60ff4c79af802c4491263278",
+      "exec-limit-ea35f66d046f480f961445cd11fec9c7"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-b1ab94b9254d475e92e98e8d619d50e5",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-e1f8ccbd68c4480dab0d6b6c25b7dc3e",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 9, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-b5dfa8f4c6b247648bff90addc69643e",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 14, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type int64 is not JSON serializable\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-7ca3ada417ad475782f53300225dd9eb",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 7, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-e6c07b5112ee40928b72a0cbf0b9014f",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 15, in <module>\nNameError: name 'data_filtered' is not defined. Did you mean: 'date_filtered'?\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-1ee1ee7743f243248b81d66c8fa92769",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 23, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type bool is not JSON serializable\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T20:44:50.777676+00:00"
+}

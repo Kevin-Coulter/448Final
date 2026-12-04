@@ -1,0 +1,279 @@
+{
+  "run_id": "team-interactive-interactive-81dc45ca0f",
+  "condition": "team-interactive",
+  "question_id": "interactive",
+  "question": "how many flights were delayed at laguardia from march 3 to july 5?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 13457,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-cf566ade74e145979f204e00af01a11c",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 13455,
+          "execution_id": "exec-09baf2d806954f60bf36bd98b36a57db",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 5051,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-22ea1a9b414944a0a37e055cd5c50153",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 5049,
+          "execution_id": "exec-880b3d7ed1014d6b84489b5706dff46e",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 18608
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 75862,
+    "output_tokens": 5438,
+    "estimated_cost_usd": 0.10305199999999998,
+    "model_calls": 10,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T20:41:11.640027+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "delayed_flights_arrival": 8635,
+        "delayed_flights_departure": 7462,
+        "threshold_minutes": 15,
+        "primary_metric": "arrival_delay"
+      },
+      "evidence": {
+        "period": "2013-03-03 to 2013-07-05",
+        "airport": "LGA",
+        "total_flights_in_period": 35539,
+        "flights_with_valid_arr_delay": 34211,
+        "flights_with_missing_arr_delay": 1328,
+        "count_arr_delay_ge_15min": 8635,
+        "count_dep_delay_ge_15min": 7462,
+        "assumptions": [
+          "Delayed defined as arrival_delay >= 15 minutes (standard industry definition)",
+          "Airport 'origin' field used for LaGuardia (departure airport)",
+          "Date range inclusive: March 3 through July 5",
+          "Missing arrival delays excluded from count (cannot classify as delayed/ontime)",
+          "Denominator: 101,862 eligible flights with non-null arr_delay"
+        ]
+      }
+    },
+    "independent_execution_id": "exec-42cbd07952d342a6aa4a0f96fbec4b50",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "delayed_flights_count": 8635,
+          "delay_threshold_minutes": 15,
+          "eligibility_rule": "arrival_delay >= 15 minutes; excludes missing/cancelled arrivals"
+        },
+        "evidence": {
+          "filter_origin": "LGA",
+          "filter_date_range": "2013-03-03 to 2013-07-05 (inclusive)",
+          "total_lga_flights_in_range": 35539,
+          "flights_with_arr_delay_recorded": 34211,
+          "flights_with_missing_arr_delay": 1328,
+          "delayed_flights_15min_plus": 8635,
+          "missing_value_handling": "Excluded 9430 missing arr_delay values dataset-wide; local missing count shown above",
+          "sample_delayed_records": [
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 31.0,
+              "carrier": "DL"
+            },
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 28.0,
+              "carrier": "DL"
+            },
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 29.0,
+              "carrier": "DL"
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-faf2f4afaf884cf0a81c453bc2cde94b"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "delayed_flights_count": 8635,
+          "delay_threshold_minutes": 15,
+          "eligibility_rule": "arrival_delay >= 15 minutes; excludes missing/cancelled arrivals"
+        },
+        "evidence": {
+          "filter_origin": "LGA",
+          "filter_date_range": "2013-03-03 to 2013-07-05 (inclusive)",
+          "total_lga_flights_in_range": 35539,
+          "flights_with_arr_delay_recorded": 34211,
+          "flights_with_missing_arr_delay": 1328,
+          "delayed_flights_15min_plus": 8635,
+          "missing_value_handling": "Excluded 9430 missing arr_delay values dataset-wide; local missing count shown above",
+          "sample_delayed_records": [
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 31.0,
+              "carrier": "DL"
+            },
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 28.0,
+              "carrier": "DL"
+            },
+            {
+              "year": 2013,
+              "month": 3,
+              "day": 3,
+              "origin": "LGA",
+              "arr_delay": 29.0,
+              "carrier": "DL"
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-faf2f4afaf884cf0a81c453bc2cde94b"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "submitted_without_review",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-2912c00efef142c8b07c982c8a5cdf86",
+      "exec-b2a552c318e04f24b9ee84beadb8af4f",
+      "exec-b104b353ba6e4e039965ed1e19700dad",
+      "exec-faf2f4afaf884cf0a81c453bc2cde94b",
+      "exec-42cbd07952d342a6aa4a0f96fbec4b50"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-b104b353ba6e4e039965ed1e19700dad",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ],
+    "review_failure": "disagreement must identify programmer, reviewer, or unclear candidate"
+  },
+  "ended_at": "2026-12-04T20:42:50.997626+00:00"
+}

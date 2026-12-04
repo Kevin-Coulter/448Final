@@ -1,0 +1,222 @@
+{
+  "run_id": "baseline-interactive-interactive-f2864bc64a",
+  "condition": "baseline-interactive",
+  "question_id": "interactive",
+  "question": "how many flights were late at laguardia between march first and july seventh?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 3302,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-ed1ce31bb0f74bf590ccc73a6d7534fa",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3300,
+          "execution_id": "exec-626ef48008504ddbb3f0980104f1f649",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 4845,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-9d1bb37aaee04973b65a17d5a54bd2c9",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 4842,
+          "execution_id": "exec-3b1e887a765949f6b5ea02198b818f28",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 8231
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 213145,
+    "output_tokens": 7172,
+    "estimated_cost_usd": 0.24900499999999998,
+    "model_calls": 13,
+    "stop_reason": "tool_use"
+  },
+  "status": "execution_error",
+  "started_at": "2026-12-04T18:51:21.145302+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "execution_error",
+    "terminal_state": "failed",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "late_flights_count": 14119
+        },
+        "evidence": {
+          "methodology": "Filtered for LGA (LaGuardia) departures between March 1 and July 7, 2013 (inclusive). Defined late as arr_delay > 0 (positive arrival delay in minutes).",
+          "total_lga_flights_in_range": 36517,
+          "flights_with_valid_arrival_delay": 35166,
+          "late_flights": 14119,
+          "on_time_or_early_flights": 21047,
+          "missing_arrival_delay": 1351,
+          "missing_values_handling": "Excluded 1,351 flights with missing arr_delay (cancelled/diverted/unrecorded). Only counted flights with recorded arrival delay data.",
+          "late_definition": "arr_delay > 0 minutes (any positive arrival delay, not restricted to 15-minute threshold)",
+          "eligibility": "All 36,517 LGA departures in date range were eligible; analyzed 35,166 with valid data"
+        }
+      },
+      "execution_ids": [
+        "exec-47fc9f6e4ea448c0bb57b183c075794e"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "late_flights_count": 14119
+        },
+        "evidence": {
+          "methodology": "Filtered for LGA (LaGuardia) departures between March 1 and July 7, 2013 (inclusive). Defined late as arr_delay > 0 (positive arrival delay in minutes).",
+          "total_lga_flights_in_range": 36517,
+          "flights_with_valid_arrival_delay": 35166,
+          "late_flights": 14119,
+          "on_time_or_early_flights": 21047,
+          "missing_arrival_delay": 1351,
+          "missing_values_handling": "Excluded 1,351 flights with missing arr_delay (cancelled/diverted/unrecorded). Only counted flights with recorded arrival delay data.",
+          "late_definition": "arr_delay > 0 minutes (any positive arrival delay, not restricted to 15-minute threshold)",
+          "eligibility": "All 36,517 LGA departures in date range were eligible; analyzed 35,166 with valid data"
+        }
+      },
+      "execution_ids": [
+        "exec-47fc9f6e4ea448c0bb57b183c075794e"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-d19c8698ad434b2db097b8ba61aac119",
+      "exec-2f2bcd163b8848179f5f14ec499afb69",
+      "exec-01a055a7ba5d4edaa0a9138c20525180",
+      "exec-693efd9ece834e6fb9e9b5208fba6ddf",
+      "exec-47fc9f6e4ea448c0bb57b183c075794e",
+      "exec-44457f11853143d6b8c3668acf8f8bc9",
+      "exec-204596eb826243bb8055faec8aefca59",
+      "exec-2c16d12c2e7549d18be529bf4106760c",
+      "exec-aac6ecbd92f24b70871ac01b9b0789d4"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-d19c8698ad434b2db097b8ba61aac119",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 7, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-2f2bcd163b8848179f5f14ec499afb69",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 12, in <module>\n  File \"/usr/local/lib/python3.12/site-packages/pandas/core/generic.py\", line 1580, in __nonzero__\n    raise ValueError(\nValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-693efd9ece834e6fb9e9b5208fba6ddf",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nNameError: name 'filtered' is not defined\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-204596eb826243bb8055faec8aefca59",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 71, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type int64 is not JSON serializable\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T18:54:31.873253+00:00"
+}

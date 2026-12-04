@@ -1,0 +1,144 @@
+{
+  "run_id": "team-interactive-interactive-9af169ab69",
+  "condition": "team-interactive",
+  "question_id": "interactive",
+  "question": "How many flights were scheduled from each airport, and how many had a recorded departure?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 21289,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-29666c37197945a68fd8fc8fd8cc9228",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 21288,
+          "execution_id": "exec-185f00533f1d4715a62100aa1d7df482",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2401,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-3452123b21274ff59140275fc75bb79d",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2399,
+          "execution_id": "exec-26df93e7aecf47cd9b2dc6ae22294468",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 23781
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 66977,
+    "output_tokens": 2162,
+    "estimated_cost_usd": 0.077787,
+    "model_calls": 7,
+    "stop_reason": "tool_use"
+  },
+  "status": "submission_error",
+  "started_at": "2026-12-04T15:40:53.983829+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "submission_error",
+    "terminal_state": "failed",
+    "verdict": null,
+    "review_status": "not_started",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action_retry",
+      "validation_error": "no execution was referenced for submission"
+    },
+    "final": null,
+    "execution_ids": [
+      "exec-c88ff5bfd13749b39622008fd6190391",
+      "exec-8e3e7e611b904a1eba2fed6cb6a74731",
+      "exec-5be44fcb5dfc46789379107b547a7d2f"
+    ],
+    "reviewer_pre_disclosure_stages": [],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T15:41:51.085476+00:00"
+}

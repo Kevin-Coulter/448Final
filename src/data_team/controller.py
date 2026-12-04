@@ -81,6 +81,7 @@ class RunRecorder:
         }
         with self.events_path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+            handle.flush()
 
     def finish(self, status: str, outcome: dict[str, Any]) -> None:
         self.manifest.update({"status": status, "terminal_state": outcome.get("terminal_state", "failed"), "outcome": outcome, "ended_at": _utc_now()})
@@ -148,6 +149,10 @@ class SharedController:
         visible_context = {**self.public_context, **(context or {})}
         visible_context = {**visible_context, "role": role}
         self.role_histories[role].append({"stage": stage, "context": copy.deepcopy(visible_context)})
+        # This is deliberately emitted before the model call.  The interactive
+        # observer can therefore show the active role while a provider request
+        # is still in flight.
+        self.recorder.event("stage_started", role=role, payload={"stage": stage}, visible_to=[role, "controller"])
         action = adapter.next(stage, visible_context, self._dispatch_tool)
         self._pending_adapter_results = list(getattr(adapter, "last_tool_results", []))
         if hasattr(adapter, "usage"):
@@ -172,12 +177,13 @@ class SharedController:
             result = ToolResult("execute_python", f"limit-{uuid.uuid4().hex}", "limit_exhausted", None, "maximum Python-call limit exhausted", 0, execution_id=f"exec-limit-{uuid.uuid4().hex}")
         else:
             self.python_calls += 1
+            self.recorder.event("stage_started", role=role, payload={"stage": self.current_stage, "operation": "execute_python"}, visible_to=[role, "controller"])
             result = self.executor.execute(code)
         self.execution_results.append(result)
         if result.execution_id:
             self.execution_ids.append(result.execution_id)
             self.execution_metadata[result.execution_id] = {"role": role, "stage": self.current_stage}
-        self.recorder.event("tool_request", role=role, payload={"tool": "execute_python", "code": code}, visible_to=[role])
+        self.recorder.event("tool_request", role=role, payload={"tool": "execute_python", "code": code, "stage": self.current_stage, "execution_role": role}, visible_to=[role])
         observation = result.as_dict()
         observation["execution_stage"] = self.current_stage
         observation["execution_role"] = role
@@ -258,7 +264,7 @@ class SharedController:
         if not isinstance(candidate, dict):
             return None, f"execution {result.execution_id or '<unknown>'} emitted JSON that is not an object"
         if not isinstance(candidate.get("answer"), dict):
-            return None, f"execution {result.execution_id or '<unknown>'} is missing an answer object"
+                return None, f"execution {result.execution_id or '<unknown>'} is missing an answer object; answer must be a JSON object, so put grouped or ranked rows under answer.rows or a named answer field"
         if not isinstance(candidate.get("evidence"), dict):
             return None, f"execution {result.execution_id or '<unknown>'} is missing an evidence object"
         contract = self.question.get("output_contract", {})
@@ -430,10 +436,17 @@ class SharedController:
             candidate, validation_error = self._candidate_validation(result)
         candidate = copy.deepcopy(candidate)
         score = None
-        if candidate is not None:
+        record_note = None
+        if candidate is not None and not self.question.get("interactive"):
             # Scoring stays controller-side; this score is never placed in a later model context.
             score = score_response(self.question["id"], candidate, self.key)
+        elif candidate is not None and self.question.get("interactive"):
+            record_note = "interactive question: no private benchmark reference answer was used"
+        else:
+            record_note = None
         record = {"label": label, "candidate": candidate, "execution_ids": [result.execution_id] if result and result.execution_id else [], "score": score, "status": "submitted" if candidate is not None else "unsupported", "submission_method": submission_method}
+        if record_note:
+            record["scoring_note"] = record_note
         if validation_error:
             record["validation_error"] = validation_error
         self.recorder.event("candidate_submitted", role=role, payload=record, visible_to=[role, "controller"])
@@ -444,10 +457,11 @@ class SharedController:
             return provisional, last
         self.correction_cycles += 1
         self.recorder.event("submission_validation_error", role=role, payload={"stage": stage, "execution_ids": provisional.get("execution_ids", []), "error": provisional["validation_error"]}, visible_to=[role, "controller"])
-        retry_action = self._ask(adapter, role, stage, {"submission_error": provisional["validation_error"], "submission_instruction": "Use execute_python to emit one structured JSON answer/evidence object with json.dumps, then submit its successful execution_id."})
-        retry_result = self._result_for_action(retry_action, first=first, last=last, default=None, allowed_stages=allowed_stages)
+        retry_allowed_stages = set(allowed_stages) | {stage}
+        retry_action = self._ask(adapter, role, stage, {"submission_error": provisional["validation_error"], "submission_instruction": "Use execute_python to emit one structured JSON answer/evidence object with json.dumps, then submit its successful execution_id. The top-level answer and evidence values must both be objects; for scalar, grouped, or ranked results use named answer fields or answer.rows, never a bare list as answer."})
+        retry_result = self._result_for_action(retry_action, first=first, last=last, default=None, allowed_stages=retry_allowed_stages)
         if retry_result is None and isinstance(retry_action.get("code"), str):
-            retry_result = self._execution_action_result(retry_action, allowed_stages=allowed_stages)
+            retry_result = self._execution_action_result(retry_action, allowed_stages=retry_allowed_stages)
             if retry_result is None:
                 retry_result = self._execute(role, retry_action["code"])
         retry = self._submit(role, "provisional", retry_result, submission_method="model_action_retry")
@@ -519,7 +533,7 @@ class SharedController:
         """
         plan_action = self._ask(adapter, "analyst", "team.analyst_plan")
         self.recorder.event("handoff", role="analyst", payload={"to": "programmer", "plan": plan_action.get("plan")}, visible_to=["programmer", "controller"])
-        programmer_action = self._ask(adapter, "programmer", "team.programmer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan"), "output_instruction": "Print exactly one compact JSON object with answer and evidence; do not print prose or one row per input record."})
+        programmer_action = self._ask(adapter, "programmer", "team.programmer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan"), "output_instruction": "Print exactly one compact JSON object with answer and evidence; answer and evidence must both be objects. For grouped or ranked results, put rows under answer.rows or a named answer field, never a bare list as answer. Do not print prose or one row per input record."})
         programmer_execution = self._execute_stage_action("programmer", "team.programmer_execute", programmer_action, allowed_stages={"team.programmer_execute"})
         provisional_action = self._ask(adapter, "programmer", "team.programmer_submit_provisional")
         provisional_result = self._result_for_action(provisional_action, first=programmer_execution, last=programmer_execution, default=None, allowed_stages={"team.programmer_execute", "team.correction"})
@@ -533,7 +547,8 @@ class SharedController:
         def finish_without_review(reason: str, reviewer_candidate: dict[str, Any] | None = None, independent_execution_id: str | None = None) -> dict[str, Any]:
             self.recorder.event("review_incomplete", role="controller", payload={"reason": reason, "independent_execution_id": independent_execution_id}, visible_to=["controller"])
             final = self._submit("controller", "final", provisional_result, provisional.get("candidate"), submission_method="submitted_without_review")
-            outcome = {"status": "submitted_without_review", "terminal_state": "complete" if final.get("score") is not None else "failed", "verdict": None, "review_status": "incomplete", "reviewer_candidate": reviewer_candidate, "independent_execution_id": independent_execution_id, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"]], "recoverable_errors": list(self.recoverable_errors), "review_failure": reason}
+            fallback_complete = final.get("candidate") is not None and (self.question.get("interactive") or final.get("score") is not None)
+            outcome = {"status": "submitted_without_review", "terminal_state": "complete" if fallback_complete else "failed", "verdict": None, "review_status": "incomplete", "reviewer_candidate": reviewer_candidate, "independent_execution_id": independent_execution_id, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"]], "recoverable_errors": list(self.recoverable_errors), "review_failure": reason}
             self.recorder.finish(outcome["status"], outcome)
             return outcome
 
@@ -594,7 +609,7 @@ class SharedController:
 
             if final is provisional:
                 final = self._submit("controller", "final", provisional_result, provisional.get("candidate"), submission_method="review_approved")
-            finalized = final.get("candidate") is not None and final.get("score") is not None and verdict in {"approve", "unresolved"}
+            finalized = final.get("candidate") is not None and (self.question.get("interactive") or final.get("score") is not None) and verdict in {"approve", "unresolved"}
             status = "approved" if verdict == "approve" else "unresolved"
             outcome = {"status": status, "terminal_state": "complete" if finalized else "failed", "verdict": verdict, "review_status": "completed", "reviewer_candidate": reviewer_candidate, "independent_execution_id": independent_execution_id, "comparison": comparison, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"] if item["stage"] != "team.disclosure"], "recoverable_errors": list(self.recoverable_errors)}
             self.recorder.finish(status, outcome)
@@ -680,7 +695,7 @@ class SharedController:
             # Preserve a distinct final record even when review approves without a correction.
             final = self._submit("controller", "final", programmer_execution, provisional.get("candidate"))
 
-        finalized = final.get("candidate") is not None and final.get("score") is not None and verdict in {"approve", "unresolved"}
+        finalized = final.get("candidate") is not None and (self.question.get("interactive") or final.get("score") is not None) and verdict in {"approve", "unresolved"}
         if verdict == "approve":
             status = "approved"
         else:

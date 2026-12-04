@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the NYC Flights Team</title>
+  <style>
+    :root { --ink:#17212b; --muted:#5c6b78; --line:#d8e0e7; --paper:#f6f8fa; --blue:#1769aa; --blue-soft:#e8f2fb; --green:#147d58; --amber:#9a6500; --red:#a83b3b; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; line-height:1.45; }
+    main { width:min(1240px, calc(100% - 48px)); margin:0 auto; padding:34px 0 64px; }
+    header { background:white; border:1px solid var(--line); border-radius:18px; padding:28px 32px 24px; box-shadow:0 8px 28px #2030400b; }
+    h1 { font-size:clamp(2rem, 4vw, 3.2rem); line-height:1.05; margin:0 0 10px; letter-spacing:-.04em; }
+    h2 { font-size:1.25rem; margin:0 0 12px; }
+    h3 { font-size:1rem; margin:0; }
+    p { margin:0 0 12px; }
+    .lede { color:var(--muted); max-width:850px; font-size:1.05rem; }
+    label { display:block; font-weight:700; margin:20px 0 7px; }
+    textarea { width:100%; resize:vertical; min-height:88px; border:1px solid #aebbc6; border-radius:10px; padding:13px 14px; font:inherit; color:var(--ink); background:#fff; }
+    .actions { display:flex; align-items:center; gap:14px; margin-top:12px; flex-wrap:wrap; }
+    button { border:0; border-radius:999px; padding:11px 18px; background:var(--blue); color:white; font:inherit; font-weight:750; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .example { color:var(--blue); background:var(--blue-soft); border:1px solid #bdd9ed; padding:8px 12px; border-radius:8px; cursor:pointer; font-size:.94rem; }
+    .mode { margin-left:auto; color:var(--muted); font-size:.88rem; font-weight:700; }
+    #notice { margin-top:16px; }
+    .notice { padding:12px 14px; border-radius:10px; background:#fff4d8; color:#704d00; border:1px solid #f0d18a; }
+    .notice.error { background:#fff0f0; color:#8c2525; border-color:#e4abab; }
+    .question-card, .final-card, .review-card { background:white; border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin-top:22px; box-shadow:0 6px 20px #20304008; }
+    .question-text { font-size:1.25rem; font-weight:700; }
+    .workflow { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-top:22px; }
+    .agent { background:white; border:1px solid var(--line); border-top:5px solid #c7d1d9; border-radius:14px; padding:18px; min-height:205px; transition:.2s; }
+    .agent.active { border-top-color:var(--blue); box-shadow:0 0 0 3px #1769aa22; }
+    .agent.done { border-top-color:var(--green); }
+    .agent.failed { border-top-color:var(--red); }
+    .role-line { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; background:#edf1f4; color:var(--muted); font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+    .agent.active .badge { background:var(--blue-soft); color:var(--blue); }
+    .agent.done .badge { background:#e5f6ef; color:var(--green); }
+    .agent.failed .badge { background:#ffebeb; color:var(--red); }
+    .content { color:#273642; font-size:.94rem; }
+    .muted { color:var(--muted); }
+    pre { white-space:pre-wrap; overflow:auto; background:#17212b; color:#e9f1f6; border-radius:9px; padding:12px; font: .82rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; margin:8px 0 0; max-height:420px; }
+    details { margin-top:10px; }
+    summary { cursor:pointer; color:var(--blue); font-weight:700; }
+    .mini-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:.88rem; }
+    .mini-table th, .mini-table td { text-align:left; border-bottom:1px solid var(--line); padding:7px 6px; }
+    .mini-table th { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+    .review-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; }
+    .review-item { border-left:3px solid var(--line); padding-left:12px; }
+    .review-item strong { display:block; margin-bottom:3px; }
+    .attempt { border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin:10px 0; }
+    .attempt.success { border-color:#9ed5be; background:#f3fbf7; }
+    .attempt.failure { border-color:#e5b1b1; background:#fff8f8; }
+    .attempt-title { font-weight:800; margin-bottom:5px; }
+    .label { color:var(--muted); font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+    .final-card { border:2px solid var(--green); }
+    .final-card.incomplete { border-color:#d49b2f; }
+    .final-answer { font-size:1.35rem; font-weight:800; margin:8px 0 12px; }
+    .status { font-weight:800; color:var(--green); }
+    .status.incomplete { color:var(--amber); }
+    .status.failed { color:var(--red); }
+    .small { font-size:.84rem; }
+    .tabs { display:flex; gap:8px; margin-top:22px; border-bottom:1px solid var(--line); }
+    .tab { border-radius:10px 10px 0 0; background:#e9eef2; color:var(--muted); padding:10px 16px; }
+    .tab.selected { background:white; color:var(--blue); box-shadow:0 -2px 0 var(--blue) inset; }
+    .tab-panel[hidden] { display:none; }
+    .baseline-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; margin-top:22px; }
+    .baseline-card { background:white; border:1px solid var(--line); border-radius:14px; padding:18px; }
+    @media (max-width:800px) { main { width:min(100% - 24px, 1240px); padding-top:14px; } header { padding:22px 18px; } .workflow, .review-grid { grid-template-columns:1fr; } .mode { margin-left:0; width:100%; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ask the NYC Flights Team</h1>
+    <p class="lede">A real analyst, programmer, and independent reviewer work on the 2013 nycflights13 flights dataset. The browser watches controller events; it never supplies an answer to the reviewer.</p>
+    <label for="question">Your question</label>
+    <textarea id="question" spellcheck="true" placeholder="Ask a question about the 2013 NYC flights dataset..."></textarea>
+    <div class="actions">
+      <button id="ask" type="button">Ask the team</button>
+      <button class="example" id="example" type="button">Use example: highest average departure delay</button>
+      <span class="mode" id="mode"></span>
+    </div>
+    <div id="notice" aria-live="polite"></div>
+  </header>
+
+  <section id="run" hidden>
+    <div class="question-card"><h2>Question being answered</h2><div class="question-text" id="submitted-question"></div></div>
+    <div class="tabs" role="tablist" aria-label="Analysis condition">
+      <button class="tab selected" id="tab-team" type="button" role="tab" aria-selected="true">Multi-agent team</button>
+      <button class="tab" id="tab-baseline" type="button" role="tab" aria-selected="false">Single-agent baseline</button>
+    </div>
+    <div class="tab-panel" id="team-panel" role="tabpanel">
+      <div class="workflow">
+        <article class="agent" id="agent-analyst"><div class="role-line"><h2>Analyst</h2><span class="badge">waiting</span></div><div class="content" id="analyst-content"><span class="muted">The analyst has not started yet.</span></div></article>
+        <article class="agent" id="agent-programmer"><div class="role-line"><h2>Programmer</h2><span class="badge">waiting</span></div><div class="content" id="programmer-content"><span class="muted">The programmer will receive the analyst's handoff.</span></div></article>
+        <article class="agent" id="agent-reviewer"><div class="role-line"><h2>Reviewer</h2><span class="badge">waiting</span></div><div class="content" id="reviewer-content"><span class="muted">The reviewer works independently before disclosure.</span></div></article>
+      </div>
+      <section class="review-card" id="review-card" hidden><h2>Independent review</h2><div id="review-content"></div></section>
+      <section class="final-card" id="final-card" hidden><h2>Final answer</h2><div id="final-content"></div></section>
+      <details class="question-card"><summary>Controller event details</summary><pre id="raw-events"></pre></details>
+    </div>
+    <div class="tab-panel" id="baseline-panel" role="tabpanel" hidden>
+      <div class="baseline-grid">
+        <section class="baseline-card"><div class="role-line"><div><h2>Single-agent baseline</h2><p class="small muted">One persistent agent inspects, programs, self-checks, and submits without the analyst handoff or independent reviewer.</p></div><span class="badge" id="baseline-badge">waiting</span></div><div class="content" id="baseline-content"><span class="muted">The baseline will run after the team condition.</span></div></section>
+        <section class="final-card" id="baseline-final-card" hidden><h2>Baseline answer</h2><div id="baseline-final-content"></div></section>
+        <details class="question-card"><summary>Baseline controller event details</summary><pre id="baseline-raw-events"></pre></details>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const EXAMPLE = "Which origin airport had the highest average departure delay in 2013, and what was its average delay in minutes?";
+const question = document.getElementById('question');
+const ask = document.getElementById('ask');
+const example = document.getElementById('example');
+const notice = document.getElementById('notice');
+const run = document.getElementById('run');
+const agents = { analyst: document.getElementById('agent-analyst'), programmer: document.getElementById('agent-programmer'), reviewer: document.getElementById('agent-reviewer') };
+const contents = { analyst: document.getElementById('analyst-content'), programmer: document.getElementById('programmer-content'), reviewer: document.getElementById('reviewer-content') };
+const baselineContent = document.getElementById('baseline-content');
+const baselineBadge = document.getElementById('baseline-badge');
+let runId = null, sessionId = null, timer = null, lastSnapshot = null;
+
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function json(value) { return esc(JSON.stringify(value, null, 2)); }
+function setNotice(message, error=false) { notice.innerHTML = message ? `<div class="notice ${error ? 'error' : ''}">${esc(message)}</div>` : ''; }
+function roleForStage(stage) { if (!stage) return null; if (stage.startsWith('team.analyst')) return 'analyst'; if (stage.startsWith('team.programmer') || stage === 'team.correction' || stage === 'team.submit_corrected') return 'programmer'; if (stage.startsWith('team.reviewer')) return 'reviewer'; if (stage.startsWith('baseline.')) return 'baseline'; return null; }
+function eventType(events, type) { return events.filter(e => e.event_type === type); }
+function latest(events, type, role=null) { const a = events.filter(e => e.event_type === type && (!role || e.role === role)); return a[a.length-1]; }
+function setAgent(role, state, label) { const card=agents[role]; card.classList.remove('active','done','failed'); if(state) card.classList.add(state); card.querySelector('.badge').textContent=label; }
+function tableFor(rows) { if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== 'object') return ''; const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))]; return `<table class="mini-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(typeof r[c]==='object' ? JSON.stringify(r[c]) : r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function candidateBlock(candidate) { if (!candidate) return '<span class="muted">No structured candidate was submitted.</span>'; const answer=candidate.answer||{}; const evidence=candidate.evidence||{}; return `<div><strong>Answer</strong><pre>${json(answer)}</pre><strong>Evidence</strong>${tableFor(evidence.rows)}<details><summary>Full evidence</summary><pre>${json(evidence)}</pre></details></div>`; }
+function executionAttemptBlocks(events, stages, role) { const stageSet=new Set(stages); const relevant=e=>e.payload?.tool==='execute_python' && (stageSet.has(e.payload?.stage)||stageSet.has(e.payload?.execution_stage)||e.role===role||e.payload?.execution_role===role); const codes=events.filter(e=>e.event_type==='tool_request'&&relevant(e)); const outputs=events.filter(e=>e.event_type==='tool_observation'&&relevant(e)); const total=Math.max(codes.length,outputs.length); let html=''; for(let i=0;i<total;i++){ const code=codes[i]?.payload?.code; const out=outputs[i]?.payload||{}; const failed=out.status && out.status!=='success'; const clean={...out}; delete clean.errors; html+=`<div class="attempt ${failed?'failure':'success'}"><div class="attempt-title">${failed?'Failed':'Successful'} execution attempt ${i+1}${out.execution_id ? ` · ${esc(out.execution_id)}` : ''}</div>${code ? `<details ${failed?'open':''}><summary>Python actually run</summary><pre>${esc(code)}</pre></details>` : ''}${outputs[i] ? `<details ${failed?'open':''}><summary>Worker result</summary><pre>${json(clean)}</pre></details>` : '<span class="muted">Execution in progress…</span>'}${out.errors ? `<details><summary>Technical details</summary><pre>${esc(out.errors)}</pre></details>` : ''}</div>`;} return html; }
+
+function renderTeam(snapshot) {
+  lastSnapshot=snapshot; const events=snapshot.events||[], manifest=snapshot.manifest||{};
+  run.hidden=false; document.getElementById('submitted-question').textContent=manifest.question||question.value;
+  document.getElementById('raw-events').textContent=JSON.stringify(events,null,2);
+  const stage=latest(events,'stage_started'); const activeRole=manifest.status==='running' ? roleForStage(stage?.payload?.stage) : null;
+  for (const role of Object.keys(agents)) setAgent(role, activeRole===role ? 'active' : '', activeRole===role ? 'working' : 'waiting');
+  for (const e of events) { const r=e.role; if (r && agents[r] && ['model_message','tool_observation','candidate_submitted','reviewer_independent_check_committed','reviewer_comparison_validated','disclosure','run_error'].includes(e.event_type)) setAgent(r, e.event_type==='run_error' ? 'failed' : 'done', e.event_type==='run_error' ? 'failed' : 'complete'); }
+  if (activeRole) setAgent(activeRole, 'active', 'working');
+  if (!activeRole && manifest.terminal_state==='failed' && manifest.outcome?.review_status !== 'incomplete') { const failedRole=roleForStage(stage?.payload?.stage); if(failedRole) setAgent(failedRole,'failed','failed'); }
+  const handoff=latest(events,'handoff'); const plan=handoff?.payload?.plan;
+  const analystParts=[]; if(plan){ const planObject=typeof plan==='object'&&plan!==null?plan:{}; const goal=planObject.goal||planObject.interpretation||'The analyst supplied a plan without a separate goal field.'; const steps=Array.isArray(planObject.steps)?planObject.steps:[]; analystParts.push(`<strong>Goal / interpretation</strong><p>${esc(goal)}</p>`); if(steps.length) analystParts.push(`<strong>Steps</strong><ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`); if(planObject.output_format) analystParts.push(`<p class="small"><span class="label">Output contract</span><br>${esc(planObject.output_format)}</p>`); } const aStart=events.find(e=>e.event_type==='stage_started'&&e.role==='analyst'); if(aStart&&!plan) analystParts.push('<span class="muted">Interpreting the question and choosing definitions...</span>'); contents.analyst.innerHTML=analystParts.join('')||'<span class="muted">The analyst has not started yet.</span>';
+  const pParts=[]; const programmerAttempts=executionAttemptBlocks(events,['team.programmer_execute','team.correction'],'programmer'); if(programmerAttempts) pParts.push(`<strong>Execution attempts</strong>${programmerAttempts}`); const pValidation=events.filter(e=>e.event_type==='submission_validation_error'&&e.role==='programmer'); if(pValidation.length) pParts.push(`<div class="attempt failure"><div class="attempt-title">Structured submission rejected</div><p>${esc(pValidation[pValidation.length-1].payload.error||'The execution did not satisfy the answer/evidence contract.')}</p></div>`); const pCandidate=latest(events,'candidate_submitted','programmer'); if(pCandidate) pParts.push(`<strong>Submitted candidate</strong>${candidateBlock(pCandidate.payload.candidate)}`); contents.programmer.innerHTML=pParts.join('')||'<span class="muted">Waiting for the analyst handoff...</span>';
+  const rParts=[]; const rStart=events.find(e=>e.event_type==='stage_started'&&e.role==='reviewer'); if(rStart) rParts.push('<p><strong>Independent check started</strong><br>The reviewer began before programmer work was disclosed.</p>'); const reviewerAttempts=executionAttemptBlocks(events,['team.reviewer_before_disclosure','team.reviewer_execute','team.reviewer_final_check'],'reviewer'); if(reviewerAttempts) rParts.push(`<strong>Independent execution attempts</strong>${reviewerAttempts}`); const rValidation=events.filter(e=>['review_validation_error','review_validation_failed'].includes(e.event_type)); if(rValidation.length) rParts.push(`<div class="attempt failure"><div class="attempt-title">Review validation issue</div><p>${esc(rValidation[rValidation.length-1].payload.error||'The controller could not validate the reviewer result.')}</p></div>`); const independent=latest(events,'reviewer_independent_check_committed'); if(independent) rParts.push(`<p><strong>Independent check committed</strong><br>${esc(independent.payload.check||'The reviewer committed an executed candidate.')}</p>${candidateBlock(independent.payload.candidate)}`); const disclosure=latest(events,'disclosure'); if(disclosure) rParts.push('<p><strong>Disclosure</strong><br>The controller disclosed the analyst plan, programmer code, worker output, and provisional candidate only after the independent check.</p>'); const compare=latest(events,'reviewer_comparison_validated'); const compareMessage=events.filter(e=>e.event_type==='model_message'&&e.role==='reviewer'&&e.payload?.stage==='team.reviewer_compare').slice(-1)[0]; if(compare) rParts.push(`<p><strong>Comparison conclusion</strong><br>${compare.payload.matches ? 'The saved candidates match.' : 'The saved candidates differ.'}${compare.payload.reviewer_explanation ? ` ${esc(compare.payload.reviewer_explanation)}` : ''}</p>`); else if(compareMessage) rParts.push(`<p><strong>Reviewer conclusion</strong><br>${esc(compareMessage.payload.action?.explanation||'The reviewer supplied a comparison, but the controller could not validate it.')}</p><p class="small muted">The controller did not accept this comparison as a completed verdict.</p>`); const incomplete=latest(events,'review_incomplete'); if(incomplete) rParts.push(`<p><strong>Review outcome</strong><br>Incomplete: ${esc(incomplete.payload.reason||'The required comparison/verdict path did not complete.')}. The controller submitted its available candidate.</p>`); const verdict=events.filter(e=>e.event_type==='model_message'&&e.role==='reviewer'&&['team.reviewer_verdict','team.reviewer_final_verdict'].includes(e.payload?.stage)); if(verdict.length) rParts.push(`<p><strong>Verdict</strong><br>${esc(verdict[verdict.length-1].payload.action?.decision||'unresolved')}</p>`); const correction=latest(events,'correction_routed'); if(correction) rParts.push(`<p><strong>Revision requested</strong><br>${esc(correction.payload.issue||'A bounded correction was routed.')}</p>`); contents.reviewer.innerHTML=rParts.join('')||'<span class="muted">The reviewer has not started yet.</span>';
+  const reviewCard=document.getElementById('review-card'); const reviewContent=document.getElementById('review-content'); const reviewEvents=events.filter(e=>['reviewer_independent_check_committed','disclosure','public_candidate_comparison','reviewer_comparison_validated','review_incomplete','correction_routed','review_validation_error','review_validation_failed'].includes(e.event_type)); const reviewStatus=manifest.outcome?.review_status||'not started'; const reviewHeader=`<div class="review-item"><strong>Actual review status</strong><span class="small">${esc(reviewStatus)}${manifest.outcome?.review_failure ? ` — ${esc(manifest.outcome.review_failure)}` : ''}</span></div>`; const reviewConclusion=compareMessage ? `<div class="review-item"><strong>Reviewer conclusion</strong><span class="small">${esc(compareMessage.payload.action?.explanation||'No reviewer explanation was recorded.')}</span></div>` : ''; reviewCard.hidden=!reviewEvents.length&&!manifest.outcome?.review_status; reviewContent.innerHTML=reviewHeader+reviewConclusion+reviewEvents.map(e=>`<div class="review-item"><strong>${esc(e.event_type.replaceAll('_',' '))}</strong><span class="small">${esc(e.payload?.check||e.payload?.reason||e.payload?.issue||e.payload?.error||e.payload?.reviewer_explanation||JSON.stringify(e.payload||{}))}</span>${e.event_type==='reviewer_independent_check_committed' ? candidateBlock(e.payload?.candidate) : ''}</div>`).join('');
+  const final=manifest.outcome?.final || (events.filter(e=>e.event_type==='candidate_submitted'&&e.payload?.label==='final').slice(-1)[0]?.payload) || manifest.outcome?.provisional || events.filter(e=>e.event_type==='candidate_submitted').slice(-1)[0]?.payload; const finalCard=document.getElementById('final-card'); const finalContent=document.getElementById('final-content'); const terminal=manifest.status && manifest.status!=='running'; finalCard.hidden=!final && !terminal; finalCard.classList.toggle('incomplete', manifest.outcome?.review_status==='incomplete' || manifest.terminal_state==='failed'); if(final) { const fallback=!manifest.outcome?.final && final.label!=='final'; const status=manifest.outcome?.review_status==='incomplete' ? 'Review incomplete — the controller submitted the programmer candidate.' : (manifest.outcome?.verdict ? `Review status: ${manifest.outcome.verdict}` : (fallback ? 'Run ended with the latest submitted candidate' : 'Candidate submitted')); finalContent.innerHTML=`<div class="final-answer">${status}</div>${candidateBlock(final.candidate)}<p class="small muted">Execution IDs: ${esc((final.execution_ids||[]).join(', ')||'none')} · Benchmark accuracy is not assigned to an original interactive question.</p>`; } else if(manifest.status && manifest.status!=='running') finalContent.innerHTML=`<div class="status failed">Run ended: ${esc(manifest.status)}</div><p>${esc(manifest.outcome?.error||manifest.outcome?.provisional?.validation_error||manifest.outcome?.recoverable_errors?.[0]?.error||'No final candidate was submitted.')}</p>`;
+  const terminalError=manifest.outcome?.error||manifest.outcome?.provisional?.validation_error||manifest.outcome?.recoverable_errors?.[0]?.error||'The run failed. Completed work remains visible.'; const reviewIncomplete=manifest.outcome?.review_status==='incomplete'||manifest.status==='submitted_without_review'; if(manifest.status==='running') { setNotice(activeRole ? `${activeRole[0].toUpperCase()+activeRole.slice(1)} is working…` : 'The team is starting…'); ask.disabled=true; } else if(manifest.status) { ask.disabled=false; if(reviewIncomplete) setNotice('Review incomplete; the controller submitted the available candidate.'); else if(manifest.status==='preflight_failed'||manifest.terminal_state==='failed') setNotice(terminalError,true); else setNotice('Run complete. Ask another question when you are ready.'); }
+}
+function renderBaseline(snapshot) {
+  if(!snapshot || !snapshot.manifest) { baselineBadge.textContent='waiting'; baselineContent.innerHTML='<span class="muted">The baseline will run after the team condition.</span>'; return; }
+  const events=snapshot.events||[], manifest=snapshot.manifest||{}, stage=latest(events,'stage_started'), active=manifest.status==='running' && roleForStage(stage?.payload?.stage)==='baseline';
+  baselineBadge.className='badge'; baselineBadge.textContent=active?'working':(manifest.status==='running'?'queued':(manifest.terminal_state==='failed'?'failed':'complete')); if(active) baselineBadge.classList.add('active'); else if(manifest.terminal_state==='failed') baselineBadge.classList.add('failed'); else if(manifest.status && manifest.status!=='running') baselineBadge.classList.add('done');
+  const parts=[]; const stages=events.filter(e=>e.event_type==='stage_started'&&e.role==='baseline').map(e=>e.payload?.stage).filter(Boolean); if(stages.length) parts.push(`<strong>Stages</strong><ol>${stages.map(s=>`<li>${esc(s.replace('baseline.',''))}</li>`).join('')}</ol>`);
+  const attempts=executionAttemptBlocks(events,['baseline.execute','baseline.self_check'],'baseline'); if(attempts) parts.push(`<strong>Execution attempts</strong>${attempts}`);
+  const validation=events.filter(e=>e.event_type==='submission_validation_error'&&e.role==='baseline'); if(validation.length) parts.push(`<div class="attempt failure"><div class="attempt-title">Structured submission rejected</div><p>${esc(validation[validation.length-1].payload.error||'The baseline candidate did not satisfy the answer/evidence contract.')}</p></div>`);
+  const candidate=events.filter(e=>e.event_type==='candidate_submitted'&&e.role==='baseline').slice(-1)[0]; if(candidate) parts.push(`<strong>Submitted candidate</strong>${candidateBlock(candidate.payload.candidate)}`);
+  if(manifest.status==='running'&&!parts.length) parts.push('<span class="muted">The baseline is waiting to start...</span>');
+  if(manifest.status && manifest.status!=='running' && !parts.length) parts.push(`<div class="status failed">Baseline ended: ${esc(manifest.status)}</div><p>${esc(manifest.outcome?.error||manifest.outcome?.provisional?.validation_error||'No baseline candidate was submitted.')}</p>`);
+  baselineContent.innerHTML=parts.join('')||'<span class="muted">The baseline has not started yet.</span>';
+  const final=manifest.outcome?.final || (events.filter(e=>e.event_type==='candidate_submitted'&&e.payload?.label==='final').slice(-1)[0]?.payload) || manifest.outcome?.provisional;
+  const finalCard=document.getElementById('baseline-final-card'), finalContent=document.getElementById('baseline-final-content'); finalCard.hidden=!final&&!manifest.status; finalCard.classList.toggle('incomplete',manifest.terminal_state==='failed'); if(final) { const status=manifest.terminal_state==='failed'?'Baseline submitted its latest candidate despite a terminal issue.':'Baseline response'; finalContent.innerHTML=`<div class="final-answer">${status}</div>${candidateBlock(final.candidate)}<p class="small muted">Execution IDs: ${esc((final.execution_ids||[]).join(', ')||'none')} · This is the single-agent response; no reviewer verdict is assigned.</p>`; } else if(manifest.status&&manifest.status!=='running') finalContent.innerHTML=`<div class="status failed">Baseline ended: ${esc(manifest.status)}</div>`;
+  document.getElementById('baseline-raw-events').textContent=JSON.stringify(events,null,2);
+}
+function render(snapshot) {
+  const team=snapshot?.team||snapshot; renderTeam(team); renderBaseline(snapshot?.baseline||null);
+  if(snapshot?.team) { document.getElementById('submitted-question').textContent=snapshot.question||team.manifest?.question||''; ask.disabled=!!snapshot.active; if(snapshot.active && team.manifest?.status!=='running') setNotice('The single-agent baseline is working…'); }
+}
+function selectTab(name) { const team=name==='team'; document.getElementById('team-panel').hidden=!team; document.getElementById('baseline-panel').hidden=team; document.getElementById('tab-team').classList.toggle('selected',team); document.getElementById('tab-baseline').classList.toggle('selected',!team); document.getElementById('tab-team').setAttribute('aria-selected',String(team)); document.getElementById('tab-baseline').setAttribute('aria-selected',String(!team)); localStorage.setItem('interactiveTab',name); }
+async function fetchRun() { if(!runId&&!sessionId) return; try { const path=sessionId?`/api/sessions/${encodeURIComponent(sessionId)}`:`/api/runs/${encodeURIComponent(runId)}`; const r=await fetch(path,{cache:'no-store'}); if(r.ok) { const s=await r.json(); render(s); if(s.active) timer=setTimeout(fetchRun,450); else timer=null; } } catch(e) { setNotice('The browser could not reconnect to the local demo server.',true); timer=setTimeout(fetchRun,1200); } }
+async function submit() { if(ask.disabled) return; setNotice('Starting the controller…'); ask.disabled=true; try { const r=await fetch('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.value})}); const data=await r.json(); if(!r.ok) { if(data.run_id) { runId=data.run_id; sessionId=data.session_id||null; if(sessionId) localStorage.setItem('interactiveSessionId',sessionId); localStorage.setItem('interactiveRunId',runId); await fetchRun(); } else { ask.disabled=false; setNotice(data.error||'Could not start the run.',true); } return; } runId=data.run_id; sessionId=data.session_id||null; localStorage.setItem('interactiveRunId',runId); if(sessionId) localStorage.setItem('interactiveSessionId',sessionId); await fetchRun(); } catch(e) { ask.disabled=false; setNotice('Could not reach the local demo server.',true); } }
+example.onclick=()=>{ question.value=EXAMPLE; question.focus(); };
+ask.onclick=submit; question.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')submit();});
+document.getElementById('tab-team').onclick=()=>selectTab('team'); document.getElementById('tab-baseline').onclick=()=>selectTab('baseline');
+(async function reconnect(){ document.getElementById('mode').textContent=location.hostname==='127.0.0.1' ? 'Local controller' : ''; selectTab(localStorage.getItem('interactiveTab')||'team'); try { const active=await (await fetch('/api/active',{cache:'no-store'})).json(); const savedSession=localStorage.getItem('interactiveSessionId'), savedRun=localStorage.getItem('interactiveRunId'); if(active.session_id) { sessionId=active.session_id; runId=active.run_id; } else if(savedSession) sessionId=savedSession; else if(active.run_id) runId=active.run_id; else if(savedRun) runId=savedRun; if(runId||sessionId) await fetchRun(); } catch(e) { setNotice('Start the demo server with .\\demo.ps1.',true); } })();
+</script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+{
+  "run_id": "team-interactive-interactive-abf8edd0ae",
+  "condition": "team-interactive",
+  "question_id": "interactive",
+  "question": "Which month had the highest percentage of flights arriving at least 30 minutes late?",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "interactive-live",
+  "configuration_revision": "interactive-demo-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 7947,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-ad1a999356a54452b982b58053953571",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 7946,
+          "execution_id": "exec-44231e46e6bc42729bd0d88a37b0f058",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 1837,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-867002975f054f5383ed34611bdf7d2e",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 1836,
+          "execution_id": "exec-bf677b990e69401c9f0e2e8ec4f1bf4f",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 9861
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 108367,
+    "output_tokens": 5663,
+    "estimated_cost_usd": 0.136682,
+    "model_calls": 12,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T15:52:22.696858+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "month_with_highest_pct": 7,
+        "highest_percentage": 23.77,
+        "tied_months": 1
+      },
+      "evidence": {
+        "total_eligible_flights": 327346,
+        "total_flights_in_dataset": 336776,
+        "missing_arr_delay": 9430,
+        "eligibility_rule": "Non-missing arr_delay values only",
+        "30_minute_late_definition": "arr_delay >= 30 minutes",
+        "top_5_months": [
+          {
+            "month": 7,
+            "total_flights": 28293,
+            "late_30_plus": 6725,
+            "pct_30_plus": 23.77
+          },
+          {
+            "month": 6,
+            "total_flights": 27075,
+            "late_30_plus": 6319,
+            "pct_30_plus": 23.34
+          },
+          {
+            "month": 12,
+            "total_flights": 27020,
+            "late_30_plus": 5875,
+            "pct_30_plus": 21.74
+          },
+          {
+            "month": 4,
+            "total_flights": 27564,
+            "late_30_plus": 5317,
+            "pct_30_plus": 19.29
+          },
+          {
+            "month": 8,
+            "total_flights": 28756,
+            "late_30_plus": 4656,
+            "pct_30_plus": 16.19
+          }
+        ],
+        "all_months_detail": [
+          {
+            "month": 7,
+            "total_flights": 28293,
+            "late_30_plus": 6725,
+            "pct_30_plus": 23.77
+          },
+          {
+            "month": 6,
+            "total_flights": 27075,
+            "late_30_plus": 6319,
+            "pct_30_plus": 23.34
+          },
+          {
+            "month": 12,
+            "total_flights": 27020,
+            "late_30_plus": 5875,
+            "pct_30_plus": 21.74
+          },
+          {
+            "month": 4,
+            "total_flights": 27564,
+            "late_30_plus": 5317,
+            "pct_30_plus": 19.29
+          },
+          {
+            "month": 8,
+            "total_flights": 28756,
+            "late_30_plus": 4656,
+            "pct_30_plus": 16.19
+          },
+          {
+            "month": 3,
+            "total_flights": 27902,
+            "late_30_plus": 4385,
+            "pct_30_plus": 15.72
+          },
+          {
+            "month": 5,
+            "total_flights": 28128,
+            "late_30_plus": 4294,
+            "pct_30_plus": 15.27
+          },
+          {
+            "month": 2,
+            "total_flights": 23611,
+            "late_30_plus": 3461,
+            "pct_30_plus": 14.66
+          },
+          {
+            "month": 1,
+            "total_flights": 26398,
+            "late_30_plus": 3843,
+            "pct_30_plus": 14.56
+          },
+          {
+            "month": 11,
+            "total_flights": 26971,
+            "late_30_plus": 2745,
+            "pct_30_plus": 10.18
+          },
+          {
+            "month": 10,
+            "total_flights": 28618,
+            "late_30_plus": 2805,
+            "pct_30_plus": 9.8
+          },
+          {
+            "month": 9,
+            "total_flights": 27010,
+            "late_30_plus": 2377,
+            "pct_30_plus": 8.8
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-bb31de50b70c4e3c88b7cf6dbd492bad",
+    "comparison": {
+      "independent_execution_id": "exec-bb31de50b70c4e3c88b7cf6dbd492bad",
+      "candidate_execution_id": "exec-5e75924a34b943d1b44c964d809ea765",
+      "answer_matches": false,
+      "evidence_matches": false,
+      "assumptions_match": true,
+      "matches": false,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both candidates identify **July (month 7)** as the month with the highest percentage of flights arriving at least 30 minutes late, at **23.77%**. \n\n**Detailed Comparison:**\n\n*Answer Agreement:*\n- Both answer: month 7, percentage 23.77%, no ties\n- Both agree on the scalar result\n\n*Evidence Agreement:*\n- Both report 327,346 eligible flights (non-missing arr_delay)\n- Both report 9,430 missing arr_delay values excluded\n- Both use threshold: arr_delay >= 30 (inclusive)\n- Both provide complete monthly breakdown with identical counts:\n  - July: 6,725 of 28,293 flights = 23.77%\n  - June: 6,319 of 27,075 flights = 23.34%\n  - December: 5,875 of 27,020 flights = 21.74%\n  - All 12 months match exactly across both analyses\n\n*Methodology Agreement:*\n- Identical eligibility rule: non-missing arr_delay only\n- Identical threshold definition: >= 30 minutes\n- Identical calculation: (count late 30+ / total eligible) \u00d7 100\n\n*Presentation Differences Only:*\n- Reviewer uses more compact field naming (\"pct_30_plus\" vs \"percentage_late\")\n- Programmer includes descriptive note about July's performance\n- Reviewer includes \"tied_months: 1\" flag; programmer does not explicitly flag this\n- Both structures are JSON objects as required\n\n**Conclusion:** The candidates are analytically identical. Both executed the same calculation correctly and arrived at the same verifiable result. The minor presentation differences do not constitute a substantive discrepancy. The reviewer's independent execution (exec-bb31de50b70c4e3c88b7cf6dbd492bad) confirms the analysis is correct.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": false
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "month_highest_pct_late": 7,
+          "percentage_late": 23.77
+        },
+        "evidence": {
+          "methodology": "Computed for each month: flights with non-missing arr_delay (denominator), flights with arr_delay >= 30 (numerator), and percentage.",
+          "missing_values_handling": "Excluded 9430 rows with missing arr_delay; analyzed 327346 flights with valid arrival delay values.",
+          "eligibility_rule": "Included only flights with non-missing arr_delay values in denominator.",
+          "threshold_definition": "At least 30 minutes late means arr_delay >= 30 (inclusive).",
+          "monthly_breakdown": [
+            {
+              "month": 1,
+              "total_flights_eligible": 26398,
+              "flights_at_least_30_min_late": 3843,
+              "percentage_late": 14.56
+            },
+            {
+              "month": 2,
+              "total_flights_eligible": 23611,
+              "flights_at_least_30_min_late": 3461,
+              "percentage_late": 14.66
+            },
+            {
+              "month": 3,
+              "total_flights_eligible": 27902,
+              "flights_at_least_30_min_late": 4385,
+              "percentage_late": 15.72
+            },
+            {
+              "month": 4,
+              "total_flights_eligible": 27564,
+              "flights_at_least_30_min_late": 5317,
+              "percentage_late": 19.29
+            },
+            {
+              "month": 5,
+              "total_flights_eligible": 28128,
+              "flights_at_least_30_min_late": 4294,
+              "percentage_late": 15.27
+            },
+            {
+              "month": 6,
+              "total_flights_eligible": 27075,
+              "flights_at_least_30_min_late": 6319,
+              "percentage_late": 23.34
+            },
+            {
+              "month": 7,
+              "total_flights_eligible": 28293,
+              "flights_at_least_30_min_late": 6725,
+              "percentage_late": 23.77
+            },
+            {
+              "month": 8,
+              "total_flights_eligible": 28756,
+              "flights_at_least_30_min_late": 4656,
+              "percentage_late": 16.19
+            },
+            {
+              "month": 9,
+              "total_flights_eligible": 27010,
+              "flights_at_least_30_min_late": 2377,
+              "percentage_late": 8.8
+            },
+            {
+              "month": 10,
+              "total_flights_eligible": 28618,
+              "flights_at_least_30_min_late": 2805,
+              "percentage_late": 9.8
+            },
+            {
+              "month": 11,
+              "total_flights_eligible": 26971,
+              "flights_at_least_30_min_late": 2745,
+              "percentage_late": 10.18
+            },
+            {
+              "month": 12,
+              "total_flights_eligible": 27020,
+              "flights_at_least_30_min_late": 5875,
+              "percentage_late": 21.74
+            }
+          ],
+          "highest_month_detail": {
+            "month": 7,
+            "total_flights_eligible": 28293,
+            "flights_at_least_30_min_late": 6725,
+            "percentage_late": 23.77
+          },
+          "note": "Month 7 (July) had the highest percentage at 23.77%, with 6725 flights arriving at least 30 minutes late out of 28293 eligible flights with recorded arrival delays."
+        }
+      },
+      "execution_ids": [
+        "exec-5e75924a34b943d1b44c964d809ea765"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "model_action",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "month_highest_pct_late": 7,
+          "percentage_late": 23.77
+        },
+        "evidence": {
+          "methodology": "Computed for each month: flights with non-missing arr_delay (denominator), flights with arr_delay >= 30 (numerator), and percentage.",
+          "missing_values_handling": "Excluded 9430 rows with missing arr_delay; analyzed 327346 flights with valid arrival delay values.",
+          "eligibility_rule": "Included only flights with non-missing arr_delay values in denominator.",
+          "threshold_definition": "At least 30 minutes late means arr_delay >= 30 (inclusive).",
+          "monthly_breakdown": [
+            {
+              "month": 1,
+              "total_flights_eligible": 26398,
+              "flights_at_least_30_min_late": 3843,
+              "percentage_late": 14.56
+            },
+            {
+              "month": 2,
+              "total_flights_eligible": 23611,
+              "flights_at_least_30_min_late": 3461,
+              "percentage_late": 14.66
+            },
+            {
+              "month": 3,
+              "total_flights_eligible": 27902,
+              "flights_at_least_30_min_late": 4385,
+              "percentage_late": 15.72
+            },
+            {
+              "month": 4,
+              "total_flights_eligible": 27564,
+              "flights_at_least_30_min_late": 5317,
+              "percentage_late": 19.29
+            },
+            {
+              "month": 5,
+              "total_flights_eligible": 28128,
+              "flights_at_least_30_min_late": 4294,
+              "percentage_late": 15.27
+            },
+            {
+              "month": 6,
+              "total_flights_eligible": 27075,
+              "flights_at_least_30_min_late": 6319,
+              "percentage_late": 23.34
+            },
+            {
+              "month": 7,
+              "total_flights_eligible": 28293,
+              "flights_at_least_30_min_late": 6725,
+              "percentage_late": 23.77
+            },
+            {
+              "month": 8,
+              "total_flights_eligible": 28756,
+              "flights_at_least_30_min_late": 4656,
+              "percentage_late": 16.19
+            },
+            {
+              "month": 9,
+              "total_flights_eligible": 27010,
+              "flights_at_least_30_min_late": 2377,
+              "percentage_late": 8.8
+            },
+            {
+              "month": 10,
+              "total_flights_eligible": 28618,
+              "flights_at_least_30_min_late": 2805,
+              "percentage_late": 9.8
+            },
+            {
+              "month": 11,
+              "total_flights_eligible": 26971,
+              "flights_at_least_30_min_late": 2745,
+              "percentage_late": 10.18
+            },
+            {
+              "month": 12,
+              "total_flights_eligible": 27020,
+              "flights_at_least_30_min_late": 5875,
+              "percentage_late": 21.74
+            }
+          ],
+          "highest_month_detail": {
+            "month": 7,
+            "total_flights_eligible": 28293,
+            "flights_at_least_30_min_late": 6725,
+            "percentage_late": 23.77
+          },
+          "note": "Month 7 (July) had the highest percentage at 23.77%, with 6725 flights arriving at least 30 minutes late out of 28293 eligible flights with recorded arrival delays."
+        }
+      },
+      "execution_ids": [
+        "exec-5e75924a34b943d1b44c964d809ea765"
+      ],
+      "score": null,
+      "status": "submitted",
+      "submission_method": "review_approved",
+      "scoring_note": "interactive question: no private benchmark reference answer was used"
+    },
+    "execution_ids": [
+      "exec-f24e420354b84b70a609fd4a925f969e",
+      "exec-083c06648def48c6b40a1576883e4d49",
+      "exec-7f39668371c3474abbf51a1c9d7bba08",
+      "exec-5e75924a34b943d1b44c964d809ea765",
+      "exec-4cca040e622240ca9c9cf63f4759063c",
+      "exec-bb31de50b70c4e3c88b7cf6dbd492bad"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-f24e420354b84b70a609fd4a925f969e",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type int64 is not JSON serializable\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-4cca040e622240ca9c9cf63f4759063c",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T15:53:42.833207+00:00"
+}
