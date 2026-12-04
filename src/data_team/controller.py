@@ -189,9 +189,11 @@ class SharedController:
             return False
         return len(parts) == 1 or SharedController._path_present(value[parts[0]], parts[1])
 
-    def _candidate_from_result(self, result: ToolResult | None) -> dict[str, Any] | None:
-        if result is None or result.status != "success":
-            return None
+    def _candidate_validation(self, result: ToolResult | None) -> tuple[dict[str, Any] | None, str | None]:
+        if result is None:
+            return None, "no execution was referenced for submission"
+        if result.status != "success":
+            return None, f"execution {result.execution_id or '<unknown>'} has status {result.status}: {result.errors or 'no execution output'}"
         output = result.actual_output
         if isinstance(output, dict):
             candidate = output
@@ -199,17 +201,26 @@ class SharedController:
             try:
                 candidate = json.loads(output)
             except json.JSONDecodeError:
-                return None
+                return None, f"execution {result.execution_id or '<unknown>'} did not emit valid JSON; rerun with print(json.dumps({{'answer': ..., 'evidence': ...}}))"
         else:
-            return None
-        if not isinstance(candidate, dict) or not isinstance(candidate.get("answer"), dict) or not isinstance(candidate.get("evidence"), dict):
-            return None
+            return None, f"execution {result.execution_id or '<unknown>'} did not emit a JSON object"
+        if not isinstance(candidate, dict):
+            return None, f"execution {result.execution_id or '<unknown>'} emitted JSON that is not an object"
+        if not isinstance(candidate.get("answer"), dict):
+            return None, f"execution {result.execution_id or '<unknown>'} is missing an answer object"
+        if not isinstance(candidate.get("evidence"), dict):
+            return None, f"execution {result.execution_id or '<unknown>'} is missing an evidence object"
         contract = self.question.get("output_contract", {})
-        if not all(self._path_present(candidate["answer"], field) for field in contract.get("answer_fields", [])):
-            return None
-        if not all(self._path_present(candidate["evidence"], field) for field in contract.get("evidence_fields", [])):
-            return None
-        return candidate
+        missing_answer = [field for field in contract.get("answer_fields", []) if not self._path_present(candidate["answer"], field)]
+        if missing_answer:
+            return None, f"execution {result.execution_id or '<unknown>'} answer is missing required fields: {', '.join(missing_answer)}"
+        missing_evidence = [field for field in contract.get("evidence_fields", []) if not self._path_present(candidate["evidence"], field)]
+        if missing_evidence:
+            return None, f"execution {result.execution_id or '<unknown>'} evidence is missing required fields: {', '.join(missing_evidence)}"
+        return candidate, None
+
+    def _candidate_from_result(self, result: ToolResult | None) -> dict[str, Any] | None:
+        return self._candidate_validation(result)[0]
 
     def _result_for_action(self, action: dict[str, Any], *, first: ToolResult | None, last: ToolResult | None, default: ToolResult | None, allowed_stages: set[str] | None = None) -> ToolResult | None:
         execution_id = action.get("execution_id")
@@ -251,15 +262,84 @@ class SharedController:
         )
         return result if result is not None and result.status == "success" else None
 
+    def _latest_successful_execution(self, stage: str) -> ToolResult | None:
+        for result in reversed(self.execution_results):
+            if result.status == "success" and self.execution_metadata.get(result.execution_id or "", {}).get("stage") == stage:
+                return result
+        return None
+
+    def _execution_reference_from_code(self, code: Any, *, allowed_stages: set[str]) -> tuple[bool, ToolResult | None, str | None]:
+        if not isinstance(code, str):
+            return False, None, None
+        try:
+            encoded = json.loads(code)
+        except json.JSONDecodeError:
+            return False, None, None
+        if not isinstance(encoded, dict) or "execution_id" not in encoded:
+            return False, None, None
+        execution_id = encoded.get("execution_id")
+        result = self._result_for_action({"execution_id": execution_id}, first=None, last=None, default=None, allowed_stages=allowed_stages)
+        if result is None:
+            return True, None, f"execution reference {execution_id!r} is unknown or not allowed for this check"
+        self.recorder.event("execution_reference_resolved", role="controller", payload={"execution_id": execution_id, "status": result.status, "source_stage": self.execution_metadata.get(execution_id, {}).get("stage")}, visible_to=["controller", "reviewer"])
+        return True, result, None
+
+    def _comparison_validation(self, result: ToolResult | None, independent_execution_id: str | None, candidate_execution_id: str | None) -> tuple[dict[str, Any] | None, str | None]:
+        if result is None or result.status != "success":
+            return None, "reviewer check did not complete successfully"
+        if result.actual_output is None or (isinstance(result.actual_output, str) and not result.actual_output.strip()):
+            return None, "reviewer check was empty and provides no verification evidence"
+        output = result.actual_output
+        if isinstance(output, str):
+            try:
+                output = json.loads(output)
+            except json.JSONDecodeError:
+                return None, "reviewer check must emit JSON containing comparison and both execution IDs"
+        if not isinstance(output, dict):
+            return None, "reviewer check must emit a JSON object containing comparison and both execution IDs"
+        required = ["comparison", "independent_execution_id", "candidate_execution_id", "matches"]
+        missing = [field for field in required if field not in output]
+        if missing:
+            return None, f"reviewer check is missing required comparison fields: {', '.join(missing)}"
+        if independent_execution_id and output.get("independent_execution_id") != independent_execution_id:
+            return None, "reviewer check cited the wrong independent execution ID"
+        if candidate_execution_id and output.get("candidate_execution_id") != candidate_execution_id:
+            return None, "reviewer check cited the wrong candidate execution ID"
+        if not isinstance(output.get("matches"), bool):
+            return None, "reviewer check field matches must be boolean"
+        return output, None
+
+    def _record_reference_error(self, role: str, execution_id: Any, error: str) -> ToolResult:
+        result = ToolResult("execute_python", f"reference-{uuid.uuid4().hex}", "error", None, error, 0, execution_id=f"exec-reference-error-{uuid.uuid4().hex}")
+        self.recorder.event("execution_reference_rejected", role=role, payload={"execution_id": execution_id, "error": error}, visible_to=[role, "controller"])
+        return result
+
     def _submit(self, role: str, label: str, result: ToolResult | None, candidate: dict[str, Any] | None = None, *, submission_method: str = "model_action") -> dict[str, Any]:
-        candidate = copy.deepcopy(candidate if candidate is not None else self._candidate_from_result(result))
+        validation_error = None
+        if candidate is None:
+            candidate, validation_error = self._candidate_validation(result)
+        candidate = copy.deepcopy(candidate)
         score = None
         if candidate is not None:
             # Scoring stays controller-side; this score is never placed in a later model context.
             score = score_response(self.question["id"], candidate, self.key)
         record = {"label": label, "candidate": candidate, "execution_ids": [result.execution_id] if result and result.execution_id else [], "score": score, "status": "submitted" if candidate is not None else "unsupported", "submission_method": submission_method}
+        if validation_error:
+            record["validation_error"] = validation_error
         self.recorder.event("candidate_submitted", role=role, payload=record, visible_to=[role, "controller"])
         return record
+
+    def _retry_submission(self, adapter: ScriptedModelAdapter, role: str, stage: str, first: ToolResult | None, last: ToolResult | None, provisional: dict[str, Any], *, allowed_stages: set[str]) -> tuple[dict[str, Any], ToolResult | None]:
+        if provisional.get("candidate") is not None or not provisional.get("validation_error") or self.correction_cycles >= self.limits.max_correction_cycles:
+            return provisional, last
+        self.correction_cycles += 1
+        self.recorder.event("submission_validation_error", role=role, payload={"stage": stage, "execution_ids": provisional.get("execution_ids", []), "error": provisional["validation_error"]}, visible_to=[role, "controller"])
+        retry_action = self._ask(adapter, role, stage, {"submission_error": provisional["validation_error"], "submission_instruction": "Use execute_python to emit one structured JSON answer/evidence object with json.dumps, then submit its successful execution_id."})
+        retry_result = self._result_for_action(retry_action, first=first, last=last, default=None, allowed_stages=allowed_stages)
+        if retry_result is None and isinstance(retry_action.get("code"), str):
+            retry_result = self._execution_action_result(retry_action, allowed_stages=allowed_stages)
+        retry = self._submit(role, "provisional", retry_result, submission_method="model_action_retry")
+        return retry, retry_result
 
     def recover_structured_candidate(self, role: str, reason: str, *, status: str, allowed_stages: set[str]) -> dict[str, Any] | None:
         """Submit the latest valid current-attempt execution after a model response failure."""
@@ -294,6 +374,11 @@ class SharedController:
         provisional_action = self._ask(adapter, "baseline", "baseline.submit_provisional")
         provisional_result = self._result_for_action(provisional_action, first=first_execution, last=first_execution, default=None, allowed_stages={"baseline.execute", "baseline.self_check"})
         provisional = self._submit("baseline", "provisional", provisional_result)
+        provisional, provisional_result = self._retry_submission(adapter, "baseline", "baseline.submit_provisional", first_execution, first_execution, provisional, allowed_stages={"baseline.execute", "baseline.self_check"})
+        if provisional.get("candidate") is None:
+            outcome = {"status": "submission_error", "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids)}
+            self.recorder.finish("submission_error", outcome)
+            return outcome
         check_action = self._ask(adapter, "baseline", "baseline.self_check")
         check_execution = self._execute("baseline", check_action["code"])
         final_action = self._ask(adapter, "baseline", "baseline.submit_final")
@@ -321,17 +406,48 @@ class SharedController:
         provisional_action = self._ask(adapter, "programmer", "team.programmer_submit_provisional")
         provisional_result = self._result_for_action(provisional_action, first=programmer_execution, last=programmer_execution, default=None, allowed_stages={"team.programmer_execute", "team.correction"})
         provisional = self._submit("programmer", "provisional", provisional_result)
+        provisional, provisional_result = self._retry_submission(adapter, "programmer", "team.programmer_submit_provisional", programmer_execution, programmer_execution, provisional, allowed_stages={"team.programmer_execute", "team.correction"})
+        if provisional.get("candidate") is None:
+            outcome = {"status": "submission_error", "verdict": None, "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": []}
+            self.recorder.finish("submission_error", outcome)
+            return outcome
 
         reviewer_pre_action = self._ask(adapter, "reviewer", "team.reviewer_before_disclosure")
-        self.recorder.event("reviewer_independent_check_committed", role="reviewer", payload={"check": reviewer_pre_action.get("independent_check"), "history_stages": [item["stage"] for item in self.role_histories["reviewer"]]}, visible_to=["reviewer", "controller"])
+        independent_execution = self._latest_successful_execution("team.reviewer_before_disclosure")
+        independent_execution_id = independent_execution.execution_id if independent_execution else None
+        self.recorder.event("reviewer_independent_check_committed", role="reviewer", payload={"check": reviewer_pre_action.get("independent_check"), "execution_id": independent_execution_id, "history_stages": [item["stage"] for item in self.role_histories["reviewer"]]}, visible_to=["reviewer", "controller"])
         self.recorder.event("disclosure", role="controller", payload={"disclosed_to": "reviewer", "items": ["analyst_plan", "programmer_code", "programmer_output", "provisional_candidate"]}, visible_to=["reviewer"])
         self.role_histories["reviewer"].append({"stage": "team.disclosure", "context": {"analyst_plan": plan_action.get("plan"), "programmer_code": programmer_action.get("code"), "programmer_output": programmer_execution.as_dict(), "provisional_candidate": provisional.get("candidate")}})
 
-        reviewer_check_action = self._ask(adapter, "reviewer", "team.reviewer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan"), "programmer_output": programmer_execution.as_dict(), "provisional_candidate": provisional.get("candidate"), "independent_check": reviewer_pre_action.get("independent_check")})
-        reviewer_execution = self._execute("reviewer", reviewer_check_action["code"])
-        verdict_action = self._ask(adapter, "reviewer", "team.reviewer_verdict", {"reviewer_output": reviewer_execution.as_dict()})
+        review_context = {**self.public_context, "analyst_plan": plan_action.get("plan"), "programmer_output": programmer_execution.as_dict(), "provisional_candidate": provisional.get("candidate"), "independent_check": reviewer_pre_action.get("independent_check"), "independent_check_execution_id": independent_execution_id, "candidate_execution_id": provisional_result.execution_id if provisional_result else None, "review_comparison_contract": {"required_fields": ["comparison", "independent_execution_id", "candidate_execution_id", "matches"], "instruction": "Print JSON that compares the independent result with the submitted candidate and cites both execution IDs. A referenced execution must be non-empty and itself contain the comparison."}}
+        reviewer_check_action = self._ask(adapter, "reviewer", "team.reviewer_execute", review_context)
+        referenced, reviewer_execution, reference_error = self._execution_reference_from_code(reviewer_check_action.get("code"), allowed_stages={"team.programmer_execute", "team.reviewer_before_disclosure", "team.reviewer_execute"})
+        if referenced:
+            reviewer_execution = reviewer_execution or self._record_reference_error("reviewer", reviewer_check_action.get("code"), reference_error or "execution reference could not be resolved")
+        else:
+            reviewer_execution = self._execute("reviewer", reviewer_check_action["code"])
+        reviewer_comparison, review_error = self._comparison_validation(reviewer_execution, independent_execution_id, provisional_result.execution_id if provisional_result else None)
+        if review_error and self.correction_cycles < self.limits.max_correction_cycles:
+            self.correction_cycles += 1
+            self.recorder.event("review_validation_error", role="reviewer", payload={"error": review_error, "independent_execution_id": independent_execution_id, "candidate_execution_id": provisional_result.execution_id if provisional_result else None}, visible_to=["reviewer", "controller"])
+            retry_context = {**review_context, "review_validation_error": review_error, "review_retry_instruction": "Run a targeted non-empty check or print the existing independent comparison as JSON; do not execute an execution-ID object as Python."}
+            reviewer_check_action = self._ask(adapter, "reviewer", "team.reviewer_execute", retry_context)
+            referenced, reviewer_execution, reference_error = self._execution_reference_from_code(reviewer_check_action.get("code"), allowed_stages={"team.programmer_execute", "team.reviewer_before_disclosure", "team.reviewer_execute"})
+            if referenced:
+                reviewer_execution = reviewer_execution or self._record_reference_error("reviewer", reviewer_check_action.get("code"), reference_error or "execution reference could not be resolved")
+            else:
+                reviewer_execution = self._execute("reviewer", reviewer_check_action["code"])
+            reviewer_comparison, review_error = self._comparison_validation(reviewer_execution, independent_execution_id, provisional_result.execution_id if provisional_result else None)
+        if review_error:
+            self.recorder.event("review_validation_failed", role="controller", payload={"error": review_error}, visible_to=["controller", "reviewer"])
+            final = provisional
+            verdict = "unresolved"
+            verdict_action = {"decision": "unresolved"}
+        else:
+            self.recorder.event("reviewer_comparison_validated", role="reviewer", payload={"execution_id": reviewer_execution.execution_id if reviewer_execution else None, "independent_execution_id": independent_execution_id, "candidate_execution_id": provisional_result.execution_id if provisional_result else None, "matches": reviewer_comparison.get("matches")}, visible_to=["reviewer", "controller"])
+            verdict_action = self._ask(adapter, "reviewer", "team.reviewer_verdict", {"reviewer_output": reviewer_execution.as_dict(), "review_comparison": reviewer_comparison})
+            verdict = verdict_action.get("decision")
         final = provisional
-        verdict = verdict_action.get("decision")
         if verdict == "request_correction" and self.correction_cycles < self.limits.max_correction_cycles:
             self.correction_cycles += 1
             issue_type = verdict_action.get("issue_type", "implementation")

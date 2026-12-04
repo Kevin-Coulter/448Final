@@ -391,20 +391,23 @@ class AnthropicModelAdapter:
                     raise exc
                 action["_usage"] = dict(self.usage)
                 return action
-            if tool_dispatch is None and not any(block.get("name") == stage_tool_name for block in tool_blocks):
+            if tool_dispatch is None and any(block.get("name") != stage_tool_name for block in tool_blocks):
                 raise RuntimeError("model requested a tool but no controller dispatcher was provided")
             observations = []
+            stage_action = None
             for block in tool_blocks:
                 name, tool_input, tool_id = block.get("name"), block.get("input", {}), block.get("id")
                 if name == stage_tool_name:
                     if not isinstance(tool_input, dict):
                         raise ModelResponseError(f"native stage action {name} did not contain an object", status="invalid_stage_action", stop_reason=stop_reason, usage=self.usage)
+                    if stage_action is not None:
+                        raise ModelResponseError(f"model returned multiple native stage actions for {stage}", status="invalid_stage_action", stop_reason=stop_reason, usage=self.usage)
                     action = dict(tool_input)
                     action["stage"] = stage
                     _validate_stage_action(stage, action)
-                    history.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": tool_id, "content": json.dumps({"status": "accepted", "stage": stage})}]})
-                    action["_usage"] = dict(self.usage)
-                    return action
+                    stage_action = action
+                    observations.append({"type": "tool_result", "tool_use_id": tool_id, "content": json.dumps({"status": "accepted", "stage": stage})})
+                    continue
                 if name not in {tool["name"] for tool in anthropic_tools()} or not isinstance(tool_input, dict):
                     result = {"status": "error", "errors": "invalid or unpermitted tool request"}
                 elif tool_dispatch is None:
@@ -414,5 +417,8 @@ class AnthropicModelAdapter:
                 self.last_tool_results.append({"name": name, "input": tool_input, "result": result})
                 observations.append({"type": "tool_result", "tool_use_id": tool_id, "content": json.dumps(result, ensure_ascii=False)})
             history.append({"role": "user", "content": observations})
+            if stage_action is not None:
+                stage_action["_usage"] = dict(self.usage)
+                return stage_action
         raise RuntimeError(f"tool-use exchange exceeded {self.max_tool_rounds} rounds at {stage}")
 

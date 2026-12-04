@@ -14,7 +14,9 @@ from typing import Any
 from unittest.mock import patch
 
 from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, STAGE_ACTION_TOOL_NAMES, SpendingLedger, _validate_stage_action
-from .tools import detect_isolation_backend, resolve_container_executable
+from .tools import ToolResult, detect_isolation_backend, resolve_container_executable
+from .controller import SharedController
+from benchmark.evaluator import load_key, score_response
 
 
 class FakeTransport:
@@ -118,6 +120,62 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert continued_messages[2]["content"][0]["type"] == "tool_result"
         assert continued_messages[2]["content"][0]["tool_use_id"] == "toolu_stage"
         native_stage_continuation = {"native_stage_tool_result_inserted": True, "tool_use_id_preserved": True}
+
+        multi_transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 20, "output_tokens": 12}, "content": [
+                {"type": "tool_use", "id": "toolu_exec", "name": "execute_python", "input": {"code": "print('candidate')"}},
+                {"type": "tool_use", "id": "toolu_execute_stage", "name": STAGE_ACTION_TOOL_NAMES["team.programmer_execute"], "input": {"execution_id": "exec-saved"}},
+            ]},
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 24, "output_tokens": 9}, "content": [{"type": "tool_use", "id": "toolu_submit", "name": STAGE_ACTION_TOOL_NAMES["team.programmer_submit_provisional"], "input": {"execution_id": "exec-saved"}}]},
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 26, "output_tokens": 9}, "content": [{"type": "tool_use", "id": "toolu_reviewer", "name": STAGE_ACTION_TOOL_NAMES["team.reviewer_before_disclosure"], "input": {"independent_check": "count destinations independently"}}]},
+        ])
+        dispatched: list[str] = []
+        multi_adapter = AnthropicModelAdapter(transport=multi_transport)
+        execute_stage = multi_adapter.next("team.programmer_execute", {"role": "programmer", "question": "public"}, lambda name, _args: (dispatched.append(name) or {"status": "success", "actual_output": '{"answer":{"distinct_count":105},"evidence":{"destinations":["AAA"]}}', "execution_id": "exec-saved"}))
+        assert execute_stage["execution_id"] == "exec-saved"
+        submit_stage = multi_adapter.next("team.programmer_submit_provisional", {"role": "programmer", "question": "public"})
+        assert submit_stage["execution_id"] == "exec-saved"
+        multi_adapter.next("team.reviewer_before_disclosure", {"role": "reviewer", "question": "public"})
+        first_request_messages = multi_transport.requests[1]["messages"]
+        assistant_index = next(index for index, message in enumerate(first_request_messages) if message["role"] == "assistant")
+        assistant_tool_ids = [block["id"] for block in first_request_messages[assistant_index]["content"] if block.get("type") == "tool_use"]
+        immediate_results = first_request_messages[assistant_index + 1]
+        result_ids = [block["tool_use_id"] for block in immediate_results["content"] if block.get("type") == "tool_result"]
+        assert assistant_tool_ids == ["toolu_exec", "toolu_execute_stage"]
+        assert result_ids == assistant_tool_ids and all(result_ids.count(tool_id) == 1 for tool_id in assistant_tool_ids)
+        assert dispatched == ["execute_python"]
+        multi_tool_continuation = {"multiple_tool_results_immediate": True, "saved_execution_reused": True, "reviewer_advanced_without_rerun": True}
+
+        validation_controller = object.__new__(SharedController)
+        validation_controller.question = {"output_contract": {"answer_fields": ["distinct_count"], "evidence_fields": ["destinations"]}}
+        repr_result = ToolResult("execute_python", "request-repr", "success", "{'answer': {'distinct_count': 105}, 'evidence': {'destinations': ['ABQ']}}", None, 1, execution_id="exec-repr")
+        rejected_candidate, rejected_reason = validation_controller._candidate_validation(repr_result)
+        assert rejected_candidate is None and "valid JSON" in rejected_reason
+        key_path = Path(__file__).resolve().parents[2] / "benchmark" / "private" / "reference_answer_key.json"
+        p01_key = load_key(key_path)["pilots"]["P01"]
+        structured_candidate = {"answer": p01_key["answer"], "evidence": p01_key["evidence"]}
+        structured_result = ToolResult("execute_python", "request-json", "success", json.dumps(structured_candidate), None, 1, execution_id="exec-json")
+        accepted_candidate, accepted_reason = validation_controller._candidate_validation(structured_result)
+        assert accepted_candidate == structured_candidate and accepted_reason is None
+        assert score_response("P01", accepted_candidate, load_key(key_path))["fully_correct"] is True
+
+        class OfflineRecorder:
+            def __init__(self) -> None:
+                self.events: list[tuple[str, Any]] = []
+
+            def event(self, event_type: str, **kwargs: Any) -> None:
+                self.events.append((event_type, kwargs))
+
+        reference_controller = object.__new__(SharedController)
+        reference_controller.recorder = OfflineRecorder()
+        reference_controller.execution_results = [structured_result]
+        reference_controller.execution_metadata = {"exec-json": {"stage": "team.programmer_execute"}}
+        referenced, resolved, reference_error = reference_controller._execution_reference_from_code(json.dumps({"execution_id": "exec-json"}), allowed_stages={"team.programmer_execute"})
+        assert referenced is True and resolved is structured_result and reference_error is None
+        empty_result = ToolResult("execute_python", "request-empty", "success", "", None, 1, execution_id="exec-empty")
+        empty_comparison, empty_reason = reference_controller._comparison_validation(empty_result, "exec-independent", "exec-json")
+        assert empty_comparison is None and "empty" in empty_reason
+        controller_failure_recovery = {"repr_rejected_with_specific_error": True, "structured_candidate_scored": True, "execution_reference_not_executed": True, "empty_review_cannot_approve": True}
 
         malformed_transport = FakeTransport([
             {"stop_reason": "end_turn", "usage": {"input_tokens": 15, "output_tokens": 7}, "content": [{"type": "text", "text": "prose"}]},
@@ -244,5 +302,5 @@ def run_offline_adapter_checks() -> dict[str, Any]:
             assert fallback_backend["executable"] == str(fallback_path.resolve())
             assert commands == [[str(fallback_path.resolve()), "info"], [str(fallback_path.resolve()), "image", "inspect", "cmpsc448-worker:offline"]]
         docker_fallback = {"path_fallback": True, "path_precedence_preserved": True, "absolute_path_reused_for_probes": True}
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "native_stage_continuation": native_stage_continuation, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "provider_error_capture": provider_error_capture, "reviewer_disclosure": disclosure, "docker_fallback": docker_fallback, "api_calls": 0, "api_cost_usd": 0.0}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "native_stage_continuation": native_stage_continuation, "multi_tool_continuation": multi_tool_continuation, "controller_failure_recovery": controller_failure_recovery, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "provider_error_capture": provider_error_capture, "reviewer_disclosure": disclosure, "docker_fallback": docker_fallback, "api_calls": 0, "api_cost_usd": 0.0}
 

@@ -1,0 +1,70 @@
+{
+  "run_id": "team-P01-dfc86bf806",
+  "condition": "team",
+  "question_id": "P01",
+  "question": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 105441,
+    "output_tokens": 2995,
+    "estimated_cost_usd": 0.120416,
+    "model_calls": 13,
+    "stop_reason": "tool_use"
+  },
+  "status": "execution_error",
+  "started_at": "2026-12-04T00:35:12.774126+00:00",
+  "outcome": {
+    "status": "execution_error",
+    "verdict": "approve",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [
+        "exec-9ab00412378d481fa3e999c6816230d2"
+      ],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": null,
+      "execution_ids": [
+        "exec-9ab00412378d481fa3e999c6816230d2"
+      ],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-c51d2e739ba54383a6697c1026a08101",
+      "exec-9ab00412378d481fa3e999c6816230d2",
+      "exec-1bbaf85648f94e6ea7aa6caa12f82100",
+      "exec-0ee0ba8b49624c82bdc5418f5bc7ffda",
+      "exec-93e76070749940e6ab60f6a160a0ad42",
+      "exec-ee53b7b6c94b41d782320f8a40e343e1",
+      "exec-9fcf7f1b8b06491cb41bc582caa67a85",
+      "exec-14b53c9898de4a55839d720edd2e22c3"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_verdict"
+    ]
+  },
+  "ended_at": "2026-12-04T00:36:07.027986+00:00"
+}
