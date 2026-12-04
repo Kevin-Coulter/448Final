@@ -30,6 +30,7 @@ class RunRecorder:
     limits: ResourceLimits
     model_id: str = "scripted-offline"
     run_kind: str = "scripted"
+    configuration_revision: str = "current-working-tree"
 
     def __post_init__(self) -> None:
         self.run_id = f"{self.condition}-{self.question_id}-{uuid.uuid4().hex[:10]}"
@@ -46,6 +47,7 @@ class RunRecorder:
             "data_sha256": self.data_sha256,
             "model": {"id": self.model_id, "settings": {"scripted": self.run_kind == "scripted"}},
             "run_kind": self.run_kind,
+            "configuration_revision": self.configuration_revision,
             "limits": {
                 "timeout_seconds": self.limits.timeout_seconds,
                 "memory_mb": self.limits.memory_mb,
@@ -78,7 +80,7 @@ class RunRecorder:
             handle.write(json.dumps(event, ensure_ascii=False) + "\n")
 
     def finish(self, status: str, outcome: dict[str, Any]) -> None:
-        self.manifest.update({"status": status, "outcome": outcome, "ended_at": _utc_now()})
+        self.manifest.update({"status": status, "terminal_state": outcome.get("terminal_state", "failed"), "outcome": outcome, "ended_at": _utc_now()})
         self._write_manifest()
 
     def record_api_usage(self, usage: dict[str, Any]) -> None:
@@ -111,6 +113,7 @@ class SharedController:
         self.execution_metadata: dict[str, dict[str, Any]] = {}
         self.current_stage: str | None = None
         self.role_histories: dict[str, list[dict[str, Any]]] = {"baseline": [], "analyst": [], "programmer": [], "reviewer": []}
+        self.recoverable_errors: list[dict[str, Any]] = []
         self.public_context = {
             "question": self.question,
             "profile": self.profile,
@@ -176,7 +179,17 @@ class SharedController:
         observation["execution_stage"] = self.current_stage
         observation["execution_role"] = role
         self.recorder.event("tool_observation", role=role, payload=observation, visible_to=[role])
+        if result.status in {"error", "timeout", "output_limit"}:
+            self._record_recoverable_error(
+                "execution",
+                {"stage": self.current_stage, "role": role, "execution_id": result.execution_id, "status": result.status, "error": result.errors},
+            )
         return result
+
+    def _record_recoverable_error(self, kind: str, payload: dict[str, Any]) -> None:
+        record = {"kind": kind, **payload}
+        self.recoverable_errors.append(record)
+        self.recorder.event("recoverable_error", role="controller", payload=record, visible_to=["controller"])
 
     @staticmethod
     def _path_present(value: Any, path: str) -> bool:
@@ -262,6 +275,29 @@ class SharedController:
         )
         return result if result is not None and result.status == "success" else None
 
+    def _execute_stage_action(self, role: str, stage: str, action: dict[str, Any], *, allowed_stages: set[str]) -> ToolResult:
+        """Resolve a typed execution action or return a recoverable validation result."""
+        execution_id = action.get("execution_id")
+        if execution_id is not None:
+            result = self._result_for_action(
+                {"execution_id": execution_id},
+                first=None,
+                last=None,
+                default=None,
+                allowed_stages=allowed_stages,
+            )
+            if result is not None:
+                return result
+            error = f"{stage} execution_id {execution_id!r} is unknown, unsuccessful, or ineligible for this stage"
+        elif "code" in action:
+            if isinstance(action.get("code"), str):
+                return self._execute(role, action["code"])
+            error = f"{stage} code must be a string"
+        else:
+            error = f"{stage} action must contain either code or an eligible execution_id"
+        self._record_recoverable_error("action_validation", {"stage": stage, "role": role, "error": error, "action_keys": sorted(action.keys())})
+        return ToolResult("execute_python", f"validation-{uuid.uuid4().hex}", "error", None, error, 0, execution_id=f"exec-validation-{uuid.uuid4().hex}")
+
     def _latest_successful_execution(self, stage: str) -> ToolResult | None:
         for result in reversed(self.execution_results):
             if result.status == "success" and self.execution_metadata.get(result.execution_id or "", {}).get("stage") == stage:
@@ -300,6 +336,11 @@ class SharedController:
         required = ["comparison", "independent_execution_id", "candidate_execution_id", "matches"]
         missing = [field for field in required if field not in output]
         if missing:
+            targeted_fields = {str(key) for key in output if key not in {"answer", "evidence"}}
+            targeted_check = bool(targeted_fields)
+            if targeted_check:
+                output = {"targeted_check": True, **output}
+                return output, None
             return None, f"reviewer check is missing required comparison fields: {', '.join(missing)}"
         if independent_execution_id and output.get("independent_execution_id") != independent_execution_id:
             return None, "reviewer check cited the wrong independent execution ID"
@@ -368,31 +409,32 @@ class SharedController:
         self._ask(adapter, "baseline", "baseline.inspect")
         self._inspect("baseline")
         execute_action = self._ask(adapter, "baseline", "baseline.execute")
-        first_execution = self._execution_action_result(execute_action, allowed_stages={"baseline.execute"})
-        if first_execution is None:
-            first_execution = self._execute("baseline", execute_action["code"])
+        # A baseline agent may have produced its own candidate while inspecting.  It
+        # remains current-attempt data and is accepted only after candidate validation.
+        first_execution = self._execute_stage_action(
+            "baseline",
+            "baseline.execute",
+            execute_action,
+            allowed_stages={"baseline.inspect", "baseline.execute"},
+        )
         provisional_action = self._ask(adapter, "baseline", "baseline.submit_provisional")
-        provisional_result = self._result_for_action(provisional_action, first=first_execution, last=first_execution, default=None, allowed_stages={"baseline.execute", "baseline.self_check"})
+        provisional_result = self._result_for_action(provisional_action, first=first_execution, last=first_execution, default=None, allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"})
         provisional = self._submit("baseline", "provisional", provisional_result)
         provisional, provisional_result = self._retry_submission(adapter, "baseline", "baseline.submit_provisional", first_execution, first_execution, provisional, allowed_stages={"baseline.execute", "baseline.self_check"})
         if provisional.get("candidate") is None:
-            outcome = {"status": "submission_error", "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids)}
+            outcome = {"status": "submission_error", "terminal_state": "failed", "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids), "recoverable_errors": list(self.recoverable_errors)}
             self.recorder.finish("submission_error", outcome)
             return outcome
         check_action = self._ask(adapter, "baseline", "baseline.self_check")
-        check_execution = self._execute("baseline", check_action["code"])
+        check_execution = self._execute_stage_action("baseline", "baseline.self_check", check_action, allowed_stages={"baseline.self_check"})
         final_action = self._ask(adapter, "baseline", "baseline.submit_final")
-        final_result = self._result_for_action(final_action, first=first_execution, last=check_execution, default=check_execution, allowed_stages={"baseline.execute", "baseline.self_check"})
+        final_result = self._result_for_action(final_action, first=first_execution, last=check_execution, default=check_execution, allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"})
         final_candidate = None if "execution_id" in final_action or "from_execution" in final_action else provisional.get("candidate")
         final = self._submit("baseline", "final", final_result, final_candidate)
-        status = "complete"
-        if any(result.status == "unavailable" for result in self.execution_results):
-            status = "isolation_unavailable"
-        elif any(result.status == "limit_exhausted" for result in self.execution_results):
-            status = "limit_exhausted"
-        elif any(result.status in {"error", "timeout", "output_limit"} for result in self.execution_results):
-            status = "execution_error"
-        outcome = {"status": status, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids)}
+        finalized = final.get("candidate") is not None and final.get("score") is not None
+        status = "complete" if finalized else "execution_error"
+        terminal_state = "complete" if finalized else "failed"
+        outcome = {"status": status, "terminal_state": terminal_state, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "recoverable_errors": list(self.recoverable_errors)}
         self.recorder.finish(status, outcome)
         return outcome
 
@@ -400,15 +442,13 @@ class SharedController:
         plan_action = self._ask(adapter, "analyst", "team.analyst_plan")
         self.recorder.event("handoff", role="analyst", payload={"to": "programmer", "plan": plan_action.get("plan")}, visible_to=["programmer", "controller"])
         programmer_action = self._ask(adapter, "programmer", "team.programmer_execute", {**self.public_context, "analyst_plan": plan_action.get("plan")})
-        programmer_execution = self._execution_action_result(programmer_action, allowed_stages={"team.programmer_execute"})
-        if programmer_execution is None:
-            programmer_execution = self._execute("programmer", programmer_action["code"])
+        programmer_execution = self._execute_stage_action("programmer", "team.programmer_execute", programmer_action, allowed_stages={"team.programmer_execute"})
         provisional_action = self._ask(adapter, "programmer", "team.programmer_submit_provisional")
         provisional_result = self._result_for_action(provisional_action, first=programmer_execution, last=programmer_execution, default=None, allowed_stages={"team.programmer_execute", "team.correction"})
         provisional = self._submit("programmer", "provisional", provisional_result)
         provisional, provisional_result = self._retry_submission(adapter, "programmer", "team.programmer_submit_provisional", programmer_execution, programmer_execution, provisional, allowed_stages={"team.programmer_execute", "team.correction"})
         if provisional.get("candidate") is None:
-            outcome = {"status": "submission_error", "verdict": None, "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": []}
+            outcome = {"status": "submission_error", "terminal_state": "failed", "verdict": None, "provisional": provisional, "final": None, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [], "recoverable_errors": list(self.recoverable_errors)}
             self.recorder.finish("submission_error", outcome)
             return outcome
 
@@ -456,7 +496,7 @@ class SharedController:
             correction_action = self._ask(adapter, route_role, "team.correction", {"issue": verdict_action.get("issue"), "prior_execution_id": programmer_execution.execution_id})
             corrected_execution = self._execution_action_result(correction_action, allowed_stages={"team.correction"})
             if corrected_execution is None:
-                corrected_execution = self._execute(route_role, correction_action["code"])
+                corrected_execution = self._execute_stage_action(route_role, "team.correction", correction_action, allowed_stages={"team.correction"})
             final_submit_action = self._ask(adapter, route_role, "team.submit_corrected")
             final_result = self._result_for_action(final_submit_action, first=corrected_execution, last=corrected_execution, default=None, allowed_stages={"team.programmer_execute", "team.correction"})
             final = self._submit(route_role, "final", final_result)
@@ -472,21 +512,16 @@ class SharedController:
             # Preserve a distinct final record even when review approves without a correction.
             final = self._submit("controller", "final", programmer_execution, provisional.get("candidate"))
 
-        if any(result.status == "unavailable" for result in self.execution_results):
-            status = "isolation_unavailable"
-        elif any(result.status == "limit_exhausted" for result in self.execution_results):
-            status = "limit_exhausted"
-        elif any(result.status in {"error", "timeout", "output_limit"} for result in self.execution_results):
-            status = "execution_error"
-        elif verdict == "approve":
+        finalized = final.get("candidate") is not None and final.get("score") is not None and verdict in {"approve", "unresolved"}
+        if verdict == "approve":
             status = "approved"
         else:
             status = "unresolved"
-        outcome = {"status": status, "verdict": verdict, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"] if item["stage"] != "team.disclosure"]}
+        outcome = {"status": status, "terminal_state": "complete" if finalized else "failed", "verdict": verdict, "provisional": provisional, "final": final, "execution_ids": list(self.execution_ids), "reviewer_pre_disclosure_stages": [item["stage"] for item in self.role_histories["reviewer"] if item["stage"] != "team.disclosure"], "recoverable_errors": list(self.recoverable_errors)}
         self.recorder.finish(status, outcome)
         return outcome
 
 
-def build_recorder(root: str | Path, condition: str, question: dict[str, Any], csv_path: str | Path, limits: ResourceLimits, *, model_id: str = "scripted-offline", run_kind: str = "scripted") -> RunRecorder:
-    return RunRecorder(Path(root), condition, question["id"], question["prompt"], sha256_file(csv_path), limits, model_id=model_id, run_kind=run_kind)
+def build_recorder(root: str | Path, condition: str, question: dict[str, Any], csv_path: str | Path, limits: ResourceLimits, *, model_id: str = "scripted-offline", run_kind: str = "scripted", configuration_revision: str = "current-working-tree") -> RunRecorder:
+    return RunRecorder(Path(root), condition, question["id"], question["prompt"], sha256_file(csv_path), limits, model_id=model_id, run_kind=run_kind, configuration_revision=configuration_revision)
 

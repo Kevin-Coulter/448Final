@@ -125,26 +125,31 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
     unresolved = unresolved_controller.run_team(ScriptedModelAdapter(unresolved_actions))
     assert unresolved["status"] == "unresolved", unresolved
 
-    error_recorder = build_recorder(root, "baseline-regression-python-error", question, csv_path, limits)
-    error_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"status": "error", "errors": "synthetic Python error"}, {"status": "error", "errors": "synthetic Python error"}]), error_recorder, limits)
+    error_limits = ResourceLimits(max_correction_cycles=0)
+    error_recorder = build_recorder(root, "baseline-regression-python-error", question, csv_path, error_limits)
+    error_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"status": "error", "errors": "synthetic Python error"}, {"status": "error", "errors": "synthetic Python error"}]), error_recorder, error_limits)
     error_outcome = error_controller.run_baseline(ScriptedModelAdapter([{"stage": "baseline.inspect", "role": "baseline"}, {"stage": "baseline.execute", "role": "baseline", "code": "raise RuntimeError('synthetic')"}, {"stage": "baseline.submit_provisional", "role": "baseline", "from_execution": "last"}, {"stage": "baseline.self_check", "role": "baseline", "code": "raise RuntimeError('synthetic')"}, {"stage": "baseline.submit_final", "role": "baseline", "from_execution": "first"}]))
-    assert error_outcome["status"] == "execution_error", error_outcome
+    assert error_outcome["status"] == "submission_error", error_outcome
+    assert error_outcome["terminal_state"] == "failed" and error_outcome["recoverable_errors"], error_outcome
 
-    exhausted_limits = ResourceLimits(max_python_calls=0)
+    exhausted_limits = ResourceLimits(max_python_calls=0, max_correction_cycles=0)
     exhausted_recorder = build_recorder(root, "baseline-regression-exhausted", question, csv_path, exhausted_limits)
     exhausted_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([]), exhausted_recorder, exhausted_limits)
     exhausted = exhausted_controller.run_baseline(ScriptedModelAdapter(baseline_actions()))
-    assert exhausted["status"] == "limit_exhausted", exhausted
+    assert exhausted["status"] == "submission_error" and exhausted["terminal_state"] == "failed", exhausted
 
     structured_recorder = build_recorder(root, "baseline-regression-execution-id", question, csv_path, limits)
     structured_executor = DeterministicToolExecutor([
-        {"execution_id": "exec-structured", "actual_output": correct["actual_output"]},
         {"execution_id": "exec-check", "actual_output": json.dumps({"verified": True})},
     ])
     structured_controller = SharedController(csv_path, question, profile, dictionary, key, structured_executor, structured_recorder, limits)
+    structured_result = ToolResult("execute_python", "request-structured", "success", correct["actual_output"], None, 0, execution_id="exec-structured")
+    structured_controller.execution_results.append(structured_result)
+    structured_controller.execution_ids.append("exec-structured")
+    structured_controller.execution_metadata["exec-structured"] = {"role": "controller-tool", "stage": "baseline.inspect"}
     structured = structured_controller.run_baseline(ScriptedModelAdapter([
         {"stage": "baseline.inspect", "role": "baseline"},
-        {"stage": "baseline.execute", "role": "baseline", "code": "# structured candidate"},
+        {"stage": "baseline.execute", "role": "baseline", "execution_id": "exec-structured"},
         {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": "exec-structured"},
         {"stage": "baseline.self_check", "role": "baseline", "code": "# structured check"},
         {"stage": "baseline.submit_final", "role": "baseline", "execution_id": "exec-structured"},
@@ -163,7 +168,7 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
     team_recorder = build_recorder(root, "team-regression-stage-completion", question, csv_path, limits)
     team_executor = DeterministicToolExecutor([
         {"execution_id": "exec-programmer", "actual_output": correct["actual_output"]},
-        {"execution_id": "exec-reviewer", "actual_output": correct["actual_output"]},
+        {"execution_id": "exec-reviewer", "actual_output": json.dumps({"verified": True, "distinct_count": 50.0})},
     ])
     team_controller = SharedController(csv_path, question, profile, dictionary, key, team_executor, team_recorder, limits)
     team_stage = team_controller.run_team(ScriptedModelAdapter([

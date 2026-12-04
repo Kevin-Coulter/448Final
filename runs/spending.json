@@ -2,7 +2,7 @@
   "allocation_usd": 7.83,
   "demo_reserve_usd": 2.0,
   "reserved_usd": 0.0,
-  "actual_cost_usd": 0.5559189999999999,
+  "actual_cost_usd": 0.633728,
   "attempts": [
     {
       "reservation_id": "443762aa21e94c23a848189d9063098c",
@@ -964,6 +964,104 @@
       "actual_usage": {
         "input_tokens": 11454,
         "output_tokens": 108
+      }
+    },
+    {
+      "reservation_id": "2e23983ae86f481f8cb9da03ba249e85",
+      "reserved_usd": 0.009437000000000001,
+      "status": "settled",
+      "input_tokens": 4801,
+      "output_tokens": 108,
+      "model_calls": 1,
+      "estimated_usd": 0.005340999999999999,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 4801,
+        "output_tokens": 108
+      }
+    },
+    {
+      "reservation_id": "75c72bcc262444a7bb670da6a3394c2d",
+      "reserved_usd": 0.010089,
+      "status": "settled",
+      "input_tokens": 5593,
+      "output_tokens": 207,
+      "model_calls": 1,
+      "estimated_usd": 0.006628,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 5593,
+        "output_tokens": 207
+      }
+    },
+    {
+      "reservation_id": "f392bfdea84f41838a759c85096ad5d9",
+      "reserved_usd": 0.010585,
+      "status": "settled",
+      "input_tokens": 6142,
+      "output_tokens": 167,
+      "model_calls": 1,
+      "estimated_usd": 0.006977,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 6142,
+        "output_tokens": 167
+      }
+    },
+    {
+      "reservation_id": "a6913dcca7aa45628cb32778f542c9a0",
+      "reserved_usd": 0.011321000000000001,
+      "status": "settled",
+      "input_tokens": 7138,
+      "output_tokens": 483,
+      "model_calls": 1,
+      "estimated_usd": 0.009553,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 7138,
+        "output_tokens": 483
+      }
+    },
+    {
+      "reservation_id": "f4d72abd94a94cb283d6a01777977dea",
+      "reserved_usd": 0.014878,
+      "status": "settled",
+      "input_tokens": 11751,
+      "output_tokens": 107,
+      "model_calls": 1,
+      "estimated_usd": 0.012286,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 11751,
+        "output_tokens": 107
+      }
+    },
+    {
+      "reservation_id": "8614c26fae57458c889be13afc7e8f9c",
+      "reserved_usd": 0.018168999999999998,
+      "status": "settled",
+      "input_tokens": 15908,
+      "output_tokens": 82,
+      "model_calls": 1,
+      "estimated_usd": 0.016318,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 15908,
+        "output_tokens": 82
+      }
+    },
+    {
+      "reservation_id": "80b0d553e34a44b5bf411d600ed3ceb0",
+      "reserved_usd": 0.021498,
+      "status": "settled",
+      "input_tokens": 20106,
+      "output_tokens": 120,
+      "model_calls": 1,
+      "estimated_usd": 0.020706,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 20106,
+        "output_tokens": 120
       }
     }
   ],

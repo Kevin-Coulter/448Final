@@ -1,0 +1,30 @@
+{
+  "run_id": "baseline-regression-python-error-Q07-fbd68f56b9",
+  "condition": "baseline-regression-python-error",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "run_kind": "scripted",
+  "configuration_revision": "current-working-tree",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "running",
+  "started_at": "2026-12-04T00:58:33.034308+00:00"
+}

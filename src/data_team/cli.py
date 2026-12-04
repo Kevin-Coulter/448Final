@@ -13,6 +13,7 @@ from .dictionary import build_dictionary
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+DEVELOPMENT_CONFIGURATION_REVISION = "post-fix-development-v1"
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -68,7 +69,7 @@ def run_anthropic_offline_check() -> int:
     return 0
 
 
-def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path) -> int:
+def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path, *, baseline_only: bool = False, baseline_first: bool = False) -> int:
     from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, SpendingLedger
     from .controller import SharedController, build_recorder
     from benchmark.evaluator import load_key
@@ -88,9 +89,6 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         return 2
     ledger = SpendingLedger(spending_path)
     key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
-    team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
-    team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
-
     def record_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception) -> dict[str, Any]:
         if isinstance(exc, urllib.error.HTTPError) and exc.code == 401:
             status = "authentication_rejected"
@@ -100,6 +98,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         recorder.record_api_usage(usage)
         outcome = {
             "status": status,
+            "terminal_state": "failed",
             "error": f"{type(exc).__name__}: {exc}",
             "model_calls": usage.get("model_calls", 0),
             "input_tokens": usage.get("input_tokens", 0),
@@ -121,6 +120,28 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
             outcome = record_condition_failure(recorder, adapter, exc)
         return outcome, 0 if outcome["status"] == "authentication_rejected" else 1
 
+    def run_baseline_condition() -> dict[str, Any]:
+        baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
+        baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot", configuration_revision=DEVELOPMENT_CONFIGURATION_REVISION)
+        baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
+        try:
+            return baseline_controller.run_baseline(baseline_adapter)
+        except Exception as exc:
+            baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"}) if isinstance(exc, ModelResponseError) else None
+            return baseline if baseline is not None else record_condition_failure(baseline_recorder, baseline_adapter, exc)
+
+    baseline = None
+    if baseline_only or baseline_first:
+        baseline = run_baseline_condition()
+        if baseline_only:
+            print(json.dumps({"status": "completed" if baseline.get("terminal_state") == "complete" else baseline.get("status", "baseline_incomplete"), "preflight": preflight, "team": None, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
+            return 0 if baseline.get("terminal_state") == "complete" else 1
+        if baseline.get("terminal_state") != "complete":
+            print(json.dumps({"status": baseline.get("status", "baseline_incomplete"), "preflight": preflight, "team": None, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
+            return 1
+
+    team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
+    team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot", configuration_revision=DEVELOPMENT_CONFIGURATION_REVISION)
     team_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits)
     try:
         team = team_controller.run_team(team_adapter)
@@ -138,15 +159,8 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         print(json.dumps({"status": team.get("status", "team_incomplete"), "preflight": preflight, "team": team, "baseline": None, "spending": ledger.display_state()}, indent=2))
         return 1
 
-    baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
-    baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot")
-    baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
-    try:
-        baseline = baseline_controller.run_baseline(baseline_adapter)
-    except Exception as exc:
-        baseline = baseline_controller.recover_structured_candidate("baseline", getattr(exc, "status", type(exc).__name__), status="controller_recovered", allowed_stages={"baseline.inspect", "baseline.execute", "baseline.self_check"}) if isinstance(exc, ModelResponseError) else None
-        if baseline is None:
-            baseline = record_condition_failure(baseline_recorder, baseline_adapter, exc)
+    if baseline is None:
+        baseline = run_baseline_condition()
     print(json.dumps({"status": "completed", "preflight": preflight, "team": team, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
     return 0 if baseline.get("status") not in {"authentication_rejected", "model_error"} else 1
 
@@ -185,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:
     live.add_argument("--question", default="P01", choices=["P01", "P02"])
     live.add_argument("--model", default="claude-haiku-4-5-20251001")
     live.add_argument("--spending", default=str(REPO_ROOT / "runs" / "spending.json"))
+    live.add_argument("--baseline-only", action="store_true", help="run only the baseline condition")
+    live.add_argument("--baseline-first", action="store_true", help="run the baseline before the team condition")
 
     args = parser.parse_args(argv)
     if args.command == "verify-dataset":
@@ -198,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "anthropic-offline-check":
         return run_anthropic_offline_check()
     if args.command == "live-pair":
-        return run_live_pair(Path(args.repo_root), Path(args.output_root), args.question, args.model, Path(args.spending))
+        return run_live_pair(Path(args.repo_root), Path(args.output_root), args.question, args.model, Path(args.spending), baseline_only=args.baseline_only, baseline_first=args.baseline_first)
     return run_checks(Path(args.csv), Path(args.questions), Path(args.key))
 
 

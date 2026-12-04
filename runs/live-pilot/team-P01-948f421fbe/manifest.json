@@ -1,0 +1,35 @@
+{
+  "run_id": "team-P01-948f421fbe",
+  "condition": "team",
+  "question_id": "P01",
+  "question": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "post-fix-development-v1",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "not_started",
+  "terminal_state": "not_started",
+  "outcome": {
+    "status": "not_started",
+    "reason": "baseline-only path created this recorder before the branch; no model or worker calls occurred"
+  },
+  "started_at": "2026-12-04T01:02:35.901899+00:00"
+}
