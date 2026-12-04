@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import json
 import copy
+import os
+import subprocess
 import tempfile
 import urllib.error
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, STAGE_ACTION_TOOL_NAMES, SpendingLedger
+from .tools import detect_isolation_backend, resolve_container_executable
 
 
 class FakeTransport:
@@ -158,5 +162,29 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert "analyst_plan" in after and "provisional_candidate" in after
         disclosure = {"before_private_team_context": True, "after_disclosure_context": True, "private_scoring_absent": all('"score":' not in json.dumps(request) for request in disclosure_transport.requests)}
         assert disclosure["private_scoring_absent"]
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "reviewer_disclosure": disclosure, "api_calls": 0, "api_cost_usd": 0.0}
+        with tempfile.TemporaryDirectory(prefix="cmpsc448-docker-fallback-") as fallback_root:
+            fallback_path = Path(fallback_root) / "Programs" / "DockerDesktop" / "resources" / "bin" / "docker.exe"
+            fallback_path.parent.mkdir(parents=True)
+            fallback_path.write_text("offline-test-executable", encoding="utf-8")
+            path_executable = Path(fallback_root) / "path-docker.exe"
+            path_executable.write_text("path-executable", encoding="utf-8")
+            commands: list[list[str]] = []
+
+            def fake_run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+                commands.append(command)
+                return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+            with patch("data_team.tools.os.name", "nt"), patch.dict(os.environ, {"LOCALAPPDATA": fallback_root}, clear=False), patch("data_team.tools.shutil.which", return_value=str(path_executable)):
+                path_resolved = resolve_container_executable("docker")
+            assert path_resolved == str(path_executable.resolve())
+
+            with patch("data_team.tools.os.name", "nt"), patch.dict(os.environ, {"LOCALAPPDATA": fallback_root}, clear=False), patch("data_team.tools.shutil.which", return_value=None), patch("data_team.tools.subprocess.run", side_effect=fake_run):
+                resolved = resolve_container_executable("docker")
+                fallback_backend = detect_isolation_backend()
+            assert resolved == str(fallback_path.resolve())
+            assert fallback_backend["available"] is True
+            assert fallback_backend["executable"] == str(fallback_path.resolve())
+            assert commands == [[str(fallback_path.resolve()), "info"], [str(fallback_path.resolve()), "image", "inspect", "cmpsc448-worker:offline"]]
+        docker_fallback = {"path_fallback": True, "path_precedence_preserved": True, "absolute_path_reused_for_probes": True}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "reviewer_disclosure": disclosure, "docker_fallback": docker_fallback, "api_calls": 0, "api_cost_usd": 0.0}
 

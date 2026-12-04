@@ -7,6 +7,7 @@ available, execute() returns an explicit ``unavailable`` result.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -37,6 +38,20 @@ TOOL_DOCUMENTATION = {
     },
 }
 DEFAULT_WORKER_IMAGE = "cmpsc448-worker:offline"
+
+
+def resolve_container_executable(name: str) -> str | None:
+    """Resolve a container CLI, preferring PATH and then local Docker Desktop."""
+    found = shutil.which(name)
+    if found:
+        return str(Path(found).resolve())
+    if os.name == "nt" and name == "docker":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        if local_app_data:
+            fallback = Path(local_app_data) / "Programs" / "DockerDesktop" / "resources" / "bin" / "docker.exe"
+            if fallback.is_file():
+                return str(fallback.resolve())
+    return None
 
 
 @dataclass(frozen=True)
@@ -106,7 +121,7 @@ def detect_isolation_backend(image: str = DEFAULT_WORKER_IMAGE) -> dict[str, Any
     """Detect a usable local container CLI without downloading or running code."""
     candidates = []
     for name in ("docker", "podman"):
-        executable = shutil.which(name)
+        executable = resolve_container_executable(name)
         if executable:
             candidates.append({"name": name, "executable": executable})
     if not candidates:
