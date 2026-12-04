@@ -109,6 +109,8 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         if isinstance(exc, urllib.error.HTTPError):
             outcome["provider_http_status"] = exc.code
             outcome["provider_reported_usage"] = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0} if exc.code == 401 else None
+            if getattr(adapter, "last_provider_error", None) is not None:
+                outcome["provider_diagnostics"] = adapter.last_provider_error
         recorder.event("run_error", role="controller", payload=outcome, visible_to=["controller"])
         recorder.finish(status, outcome)
         return outcome

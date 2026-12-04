@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import copy
+import io
 import os
 import subprocess
 import tempfile
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, STAGE_ACTION_TOOL_NAMES, SpendingLedger
+from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, STAGE_ACTION_TOOL_NAMES, SpendingLedger, _validate_stage_action
 from .tools import detect_isolation_backend, resolve_container_executable
 
 
@@ -28,6 +29,16 @@ class FakeTransport:
 class RejectedTransport:
     def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
         raise urllib.error.HTTPError("https://api.anthropic.invalid/v1/messages", 401, "Unauthorized", {}, None)
+
+
+class Rejected400Transport:
+    def __init__(self) -> None:
+        self.requests: list[dict[str, Any]] = []
+
+    def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
+        self.requests.append(copy.deepcopy(payload))
+        body = json.dumps({"type": "error", "error": {"type": "invalid_request_error", "message": "synthetic invalid tool schema"}}).encode("utf-8")
+        raise urllib.error.HTTPError("https://api.anthropic.invalid/v1/messages", 400, "Bad Request", {"request-id": "req-offline-400"}, io.BytesIO(body))
 
 
 def _text(action: dict[str, Any]) -> dict[str, Any]:
@@ -95,6 +106,19 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert {tool["name"] for tool in handoff_transport.requests[2]["tools"]} >= {"inspect_dataset", "execute_python", STAGE_ACTION_TOOL_NAMES["team.analyst_plan"]}
         handoff = {"python_then_prose_then_native_plan": True, "completion_tool_required": True, "plan_parsed_directly": True}
 
+        native_stage_transport = FakeTransport([
+            {"stop_reason": "tool_use", "usage": {"input_tokens": 20, "output_tokens": 8}, "content": [{"type": "tool_use", "id": "toolu_stage", "name": STAGE_ACTION_TOOL_NAMES["team.programmer_execute"], "input": {"execution_id": "exec-programmer"}}]},
+            _text({"stage": "team.programmer_submit_provisional", "execution_id": "exec-programmer"}),
+        ])
+        native_stage_adapter = AnthropicModelAdapter(transport=native_stage_transport)
+        first_stage = native_stage_adapter.next("team.programmer_execute", {"role": "programmer", "question": "public"})
+        assert first_stage["execution_id"] == "exec-programmer"
+        native_stage_adapter.next("team.programmer_submit_provisional", {"role": "programmer", "question": "public"})
+        continued_messages = native_stage_transport.requests[1]["messages"]
+        assert continued_messages[2]["content"][0]["type"] == "tool_result"
+        assert continued_messages[2]["content"][0]["tool_use_id"] == "toolu_stage"
+        native_stage_continuation = {"native_stage_tool_result_inserted": True, "tool_use_id_preserved": True}
+
         malformed_transport = FakeTransport([
             {"stop_reason": "end_turn", "usage": {"input_tokens": 15, "output_tokens": 7}, "content": [{"type": "text", "text": "prose"}]},
             {"stop_reason": "end_turn", "usage": {"input_tokens": 17, "output_tokens": 9}, "content": [{"type": "text", "text": "still prose"}]},
@@ -152,6 +176,40 @@ def run_offline_adapter_checks() -> dict[str, Any]:
         assert rejected_attempt["provider_reported_usage"] == {"input_tokens": 0, "output_tokens": 0, "model_calls": 0}
         authentication_rejection = {"status": "rejected", "provider_usage": 0, "charged_usd": 0.0, "open_reservations": 0}
 
+        rejected400_ledger = SpendingLedger(Path(directory) / "rejected-400.json")
+        rejected400_transport = Rejected400Transport()
+        rejected400_adapter = AnthropicModelAdapter(transport=rejected400_transport, ledger=rejected400_ledger)
+        try:
+            rejected400_adapter.next("team.programmer_execute", {"role": "programmer", "question": "public", "analyst_plan": {"goal": "count destinations"}})
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 400
+        else:
+            raise AssertionError("synthetic HTTP 400 was not propagated")
+        diagnostic = rejected400_adapter.last_provider_error
+        assert diagnostic is not None
+        assert diagnostic["provider_request_id"] == "req-offline-400"
+        assert diagnostic["provider_error_type"] == "invalid_request_error"
+        assert diagnostic["provider_error_message"] == "synthetic invalid tool schema"
+        request = diagnostic["request"]
+        assert request["stage"] == "team.programmer_execute"
+        assert request["tool_choice"] == {"type": "auto"}
+        assert [tool["name"] for tool in request["tools"]] == ["inspect_dataset", "execute_python", STAGE_ACTION_TOOL_NAMES["team.programmer_execute"]]
+        assert request["tools"][-1]["input_schema"]["has_anyOf"] is False
+        assert request["tools"][-1]["input_schema"]["property_types"] == {"code": "string", "execution_id": "string"}
+        assert [message["role"] for message in request["messages"]] == ["user"]
+        assert all(block.get("id") is None and block.get("tool_use_id") is None for message in request["messages"] for block in message["content"])
+        try:
+            _validate_stage_action("team.programmer_execute", {"stage": "team.programmer_execute"})
+        except ModelResponseError as exc:
+            assert exc.status == "invalid_stage_action"
+        else:
+            raise AssertionError("controller did not enforce the required-any programmer action")
+        rejected400_attempt = rejected400_ledger.state["attempts"][-1]
+        assert rejected400_attempt["status"] == "rejected_conservative"
+        assert rejected400_attempt["provider_reported_usage"] is None
+        assert rejected400_attempt["conservative_estimate_usd"] == rejected400_attempt["estimated_usd"]
+        provider_error_capture = {"sanitized_body_and_request": True, "programmer_request_shape_regression": True, "top_level_anyOf_removed": True, "controller_required_any_preserved": True, "conservative_ledger_label": True}
+
         disclosure_transport = FakeTransport([_text({"stage": "team.reviewer_before_disclosure", "independent_check": "private reviewer work"}), _text({"stage": "team.reviewer_execute", "code": "print(1)"})])
         disclosure_adapter = AnthropicModelAdapter(transport=disclosure_transport)
         disclosure_adapter.next("team.reviewer_before_disclosure", {"role": "reviewer", "question": "public", "independent_check": "private reviewer work"})
@@ -186,5 +244,5 @@ def run_offline_adapter_checks() -> dict[str, Any]:
             assert fallback_backend["executable"] == str(fallback_path.resolve())
             assert commands == [[str(fallback_path.resolve()), "info"], [str(fallback_path.resolve()), "image", "inspect", "cmpsc448-worker:offline"]]
         docker_fallback = {"path_fallback": True, "path_precedence_preserved": True, "absolute_path_reused_for_probes": True}
-        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "reviewer_disclosure": disclosure, "docker_fallback": docker_fallback, "api_calls": 0, "api_cost_usd": 0.0}
+        return {"status": "passed", "tool_call_candidate": success, "tool_error": tool_error, "truncated_response": truncation, "analyst_handoff": handoff, "native_stage_continuation": native_stage_continuation, "malformed_completion": malformed, "budget_exhaustion": budget, "balance_calculation": balance, "authentication_rejection": authentication_rejection, "provider_error_capture": provider_error_capture, "reviewer_disclosure": disclosure, "docker_fallback": docker_fallback, "api_calls": 0, "api_cost_usd": 0.0}
 

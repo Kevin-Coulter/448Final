@@ -1,0 +1,215 @@
+{
+  "run_id": "team-P01-a8e235d100",
+  "condition": "team",
+  "question_id": "P01",
+  "question": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 22050,
+    "output_tokens": 807,
+    "estimated_cost_usd": 0.026084999999999997,
+    "model_calls": 4,
+    "stop_reason": "tool_use"
+  },
+  "status": 400,
+  "started_at": "2026-12-04T00:24:20.783149+00:00",
+  "outcome": {
+    "status": 400,
+    "error": "HTTPError: HTTP Error 400: Bad Request",
+    "model_calls": 4,
+    "input_tokens": 22050,
+    "output_tokens": 807,
+    "estimated_cost_usd": 0.026084999999999997,
+    "provider_http_status": 400,
+    "provider_reported_usage": null,
+    "provider_diagnostics": {
+      "http_status": 400,
+      "provider_request_id": "req_011ChfjXYVWjhnYRj5byyFQg",
+      "provider_error_type": "invalid_request_error",
+      "provider_error_message": "messages.6: `tool_use` ids were found without `tool_result` blocks immediately after: toolu_01VpfxeCnCZq7ibw6BHCgwnj. Each `tool_use` block must have a corresponding `tool_result` block in the next message.",
+      "request": {
+        "stage": "team.programmer_submit_provisional",
+        "request_number": 1,
+        "model": "claude-haiku-4-5-20251001",
+        "max_tokens": 1200,
+        "system": {
+          "present": true,
+          "length": 139
+        },
+        "tool_choice": {
+          "type": "auto"
+        },
+        "tools": [
+          {
+            "name": "inspect_dataset",
+            "input_schema": {
+              "type": "object",
+              "required": [
+                "operation"
+              ],
+              "property_types": {
+                "operation": "string",
+                "columns": "array",
+                "sample_rows": "integer"
+              },
+              "has_anyOf": false,
+              "anyOf_required": []
+            }
+          },
+          {
+            "name": "execute_python",
+            "input_schema": {
+              "type": "object",
+              "required": [
+                "code"
+              ],
+              "property_types": {
+                "code": "string"
+              },
+              "has_anyOf": false,
+              "anyOf_required": []
+            }
+          },
+          {
+            "name": "complete_team_programmer_submit_provisional",
+            "input_schema": {
+              "type": "object",
+              "required": [],
+              "property_types": {
+                "execution_id": "string",
+                "from_execution": "string"
+              },
+              "has_anyOf": false,
+              "anyOf_required": []
+            }
+          }
+        ],
+        "messages": [
+          {
+            "index": 0,
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "length": 12244
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text"
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_01RwdGmVVp4zxyZbRkVKhxFa",
+                "name": "execute_python",
+                "input_keys": [
+                  "code"
+                ]
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_01RwdGmVVp4zxyZbRkVKhxFa",
+                "content": [
+                  {
+                    "type": "text",
+                    "length": 929
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text"
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_01XmFjb1D9ykDgcxMjXdWKfD",
+                "name": "execute_python",
+                "input_keys": [
+                  "code"
+                ]
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_01XmFjb1D9ykDgcxMjXdWKfD",
+                "content": [
+                  {
+                    "type": "text",
+                    "length": 1650
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text"
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_01VpfxeCnCZq7ibw6BHCgwnj",
+                "name": "complete_team_programmer_execute",
+                "input_keys": [
+                  "execution_id"
+                ]
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "length": 11416
+              }
+            ]
+          }
+        ]
+      },
+      "ledger_classification": {
+        "status": "rejected_conservative",
+        "conservative_estimate_usd": 0.014227,
+        "provider_reported_usage": null
+      }
+    }
+  },
+  "ended_at": "2026-12-04T00:24:35.381237+00:00"
+}

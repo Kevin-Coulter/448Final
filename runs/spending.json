@@ -2,7 +2,7 @@
   "allocation_usd": 7.83,
   "demo_reserve_usd": 2.0,
   "reserved_usd": 0.0,
-  "actual_cost_usd": 0.209096,
+  "actual_cost_usd": 0.26559,
   "attempts": [
     {
       "reservation_id": "443762aa21e94c23a848189d9063098c",
@@ -417,6 +417,106 @@
       },
       "estimated_usd": 0.009694,
       "stop_reason": "transport_error"
+    },
+    {
+      "reservation_id": "9ebc2d4e7ec4419a9969b187736f1994",
+      "reserved_usd": 0.009477,
+      "status": "settled",
+      "input_tokens": 4863,
+      "output_tokens": 325,
+      "model_calls": 1,
+      "estimated_usd": 0.006488,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 4863,
+        "output_tokens": 325
+      }
+    },
+    {
+      "reservation_id": "fee8f65b0164437f94b66ad3b0024fbe",
+      "reserved_usd": 0.009694,
+      "status": "rejected_conservative",
+      "input_tokens": 3694,
+      "output_tokens": 1200,
+      "model_calls": 1,
+      "estimated_usd": 0.009694,
+      "stop_reason": "http_400",
+      "provider_reported_usage": null,
+      "usage_basis": "conservative_estimate",
+      "conservative_estimate_usd": 0.009694,
+      "estimated_input_tokens": 3694,
+      "estimated_output_tokens_ceiling": 1200
+    },
+    {
+      "reservation_id": "7cf2cc1863f04c9eb932976cd15b011b",
+      "reserved_usd": 0.009477,
+      "status": "settled",
+      "input_tokens": 4863,
+      "output_tokens": 321,
+      "model_calls": 1,
+      "estimated_usd": 0.006468,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 4863,
+        "output_tokens": 321
+      }
+    },
+    {
+      "reservation_id": "487e964a98a547ec91e631c6313fbd23",
+      "reserved_usd": 0.009706,
+      "status": "settled",
+      "input_tokens": 5027,
+      "output_tokens": 204,
+      "model_calls": 1,
+      "estimated_usd": 0.006047,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 5027,
+        "output_tokens": 204
+      }
+    },
+    {
+      "reservation_id": "5e8ff7bc81e4400bad6233037d373744",
+      "reserved_usd": 0.010218000000000001,
+      "status": "settled",
+      "input_tokens": 5575,
+      "output_tokens": 188,
+      "model_calls": 1,
+      "estimated_usd": 0.006515,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 5575,
+        "output_tokens": 188
+      }
+    },
+    {
+      "reservation_id": "214217b1ed7641f990f0d045fe140d2b",
+      "reserved_usd": 0.01099,
+      "status": "settled",
+      "input_tokens": 6585,
+      "output_tokens": 94,
+      "model_calls": 1,
+      "estimated_usd": 0.007055,
+      "stop_reason": "tool_use",
+      "actual_usage": {
+        "input_tokens": 6585,
+        "output_tokens": 94
+      }
+    },
+    {
+      "reservation_id": "3d181c1805464d11be07117a31cd6d54",
+      "reserved_usd": 0.014227,
+      "status": "rejected_conservative",
+      "input_tokens": 8227,
+      "output_tokens": 1200,
+      "model_calls": 1,
+      "estimated_usd": 0.014227,
+      "stop_reason": "http_400",
+      "provider_reported_usage": null,
+      "usage_basis": "conservative_estimate",
+      "conservative_estimate_usd": 0.014227,
+      "estimated_input_tokens": 8227,
+      "estimated_output_tokens_ceiling": 1200
     }
   ],
   "reconciliations": [

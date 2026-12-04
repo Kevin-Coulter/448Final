@@ -46,6 +46,86 @@ STAGE_ACTIONS: dict[str, dict[str, Any]] = {
 STAGE_ACTION_TOOL_NAMES = {stage: f"complete_{stage.replace('.', '_')}" for stage in STAGE_ACTIONS}
 
 
+def _schema_summary(schema: dict[str, Any]) -> dict[str, Any]:
+    properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+    return {
+        "type": schema.get("type") if isinstance(schema, dict) else None,
+        "required": list(schema.get("required", [])) if isinstance(schema, dict) else [],
+        "property_types": {name: value.get("type") for name, value in properties.items() if isinstance(value, dict)},
+        "has_anyOf": bool(isinstance(schema, dict) and schema.get("anyOf")),
+        "anyOf_required": [list(item.get("required", [])) for item in schema.get("anyOf", []) if isinstance(item, dict)] if isinstance(schema, dict) else [],
+    }
+
+
+def _content_summary(content: Any) -> list[dict[str, Any]]:
+    if isinstance(content, str):
+        return [{"type": "text", "length": len(content)}]
+    if not isinstance(content, list):
+        return [{"type": type(content).__name__}]
+    summary = []
+    for block in content:
+        if not isinstance(block, dict):
+            summary.append({"type": type(block).__name__})
+            continue
+        item = {"type": block.get("type")}
+        for key in ("id", "name", "tool_use_id"):
+            if key in block:
+                item[key] = block[key]
+        if isinstance(block.get("input"), dict):
+            item["input_keys"] = sorted(block["input"])
+        if "content" in block:
+            item["content"] = _content_summary(block["content"])
+        summary.append(item)
+    return summary
+
+
+def summarize_provider_request(payload: dict[str, Any], *, stage: str, request_number: int) -> dict[str, Any]:
+    """Return request structure without prompt values, credentials, or headers."""
+    return {
+        "stage": stage,
+        "request_number": request_number,
+        "model": payload.get("model"),
+        "max_tokens": payload.get("max_tokens"),
+        "system": {"present": isinstance(payload.get("system"), str), "length": len(payload.get("system", "")) if isinstance(payload.get("system"), str) else 0},
+        "tool_choice": payload.get("tool_choice"),
+        "tools": [{"name": tool.get("name"), "input_schema": _schema_summary(tool.get("input_schema", {}))} for tool in payload.get("tools", [])],
+        "messages": [{"index": index, "role": message.get("role"), "content": _content_summary(message.get("content"))} for index, message in enumerate(payload.get("messages", []))],
+    }
+
+
+def _header_value(headers: Any, *names: str) -> str | None:
+    if headers is None:
+        return None
+    for name in names:
+        value = headers.get(name) if hasattr(headers, "get") else None
+        if value:
+            return str(value)
+    return None
+
+
+def summarize_provider_error(exc: urllib.error.HTTPError, request: dict[str, Any]) -> dict[str, Any]:
+    """Extract the provider error body and request ID without retaining headers."""
+    body: Any = None
+    try:
+        raw = exc.read(64_000)
+        decoded = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw)
+        body = json.loads(decoded) if decoded else None
+    except Exception:
+        body = None
+    provider_error = body.get("error", {}) if isinstance(body, dict) else {}
+    if not isinstance(provider_error, dict):
+        provider_error = {}
+    request_id = _header_value(getattr(exc, "headers", None), "request-id", "x-request-id", "anthropic-request-id")
+    request_id = request_id or (body.get("request_id") if isinstance(body, dict) else None)
+    return {
+        "http_status": exc.code,
+        "provider_request_id": request_id,
+        "provider_error_type": provider_error.get("type") if provider_error else None,
+        "provider_error_message": provider_error.get("message") if provider_error else None,
+        "request": request,
+    }
+
+
 class AnthropicTransport(Protocol):
     def create(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]: ...
 
@@ -110,14 +190,18 @@ class SpendingLedger:
         self._save()
         return token
 
-    def settle(self, reservation_id: str, *, input_tokens: int, output_tokens: int, model_calls: int, stop_reason: str, interrupted: bool = False) -> dict[str, Any]:
+    def settle(self, reservation_id: str, *, input_tokens: int, output_tokens: int, model_calls: int, stop_reason: str, interrupted: bool = False, provider_rejected: bool = False) -> dict[str, Any]:
         attempt = next(item for item in self.state["attempts"] if item["reservation_id"] == reservation_id)
         actual = self.estimate(input_tokens, output_tokens)
         if interrupted:
             actual = max(actual, float(attempt["reserved_usd"]))
         self.state["reserved_usd"] -= attempt["reserved_usd"]
         self.state["actual_cost_usd"] += actual
-        attempt.update({"input_tokens": input_tokens, "output_tokens": output_tokens, "model_calls": model_calls, "actual_usage": {"input_tokens": input_tokens, "output_tokens": output_tokens}, "estimated_usd": actual, "stop_reason": stop_reason, "status": "interrupted" if interrupted else "settled"})
+        attempt.update({"input_tokens": input_tokens, "output_tokens": output_tokens, "model_calls": model_calls, "estimated_usd": actual, "stop_reason": stop_reason, "status": "rejected_conservative" if provider_rejected else ("interrupted" if interrupted else "settled")})
+        if provider_rejected:
+            attempt.update({"provider_reported_usage": None, "usage_basis": "conservative_estimate", "conservative_estimate_usd": actual, "estimated_input_tokens": input_tokens, "estimated_output_tokens_ceiling": output_tokens})
+        else:
+            attempt["actual_usage"] = {"input_tokens": input_tokens, "output_tokens": output_tokens}
         self._save()
         return attempt
 
@@ -211,8 +295,6 @@ def _stage_action_tool(stage: str) -> dict[str, Any]:
     schema: dict[str, Any] = {"type": "object", "properties": properties, "additionalProperties": False}
     if spec.get("required"):
         schema["required"] = spec["required"]
-    elif spec.get("required_any"):
-        schema["anyOf"] = [{"required": [key]} for key in spec["required_any"]]
     return {"name": STAGE_ACTION_TOOL_NAMES[stage], "description": f"Complete {stage} with the controller action. {spec['description']}", "input_schema": schema}
 
 
@@ -238,6 +320,8 @@ class AnthropicModelAdapter:
         self.max_output_tokens, self.max_tool_rounds = max_output_tokens, max_tool_rounds
         self.histories: dict[str, list[dict[str, Any]]] = {}
         self.last_tool_results: list[dict[str, Any]] = []
+        self.last_request_diagnostics: dict[str, Any] | None = None
+        self.last_provider_error: dict[str, Any] | None = None
         self.usage = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0, "actual_cost_usd": 0.0, "stop_reason": None}
 
     def preflight(self, executor: Any) -> dict[str, Any]:
@@ -257,19 +341,22 @@ class AnthropicModelAdapter:
         history.append({"role": "user", "content": json.dumps(prompt, ensure_ascii=False)})
         self.last_tool_results = []
         completion_turn_used = False
-        for _ in range(self.max_tool_rounds):
+        for round_number in range(1, self.max_tool_rounds + 1):
             stage_tool_name = STAGE_ACTION_TOOL_NAMES.get(stage)
             payload = {"model": self.model_id, "max_tokens": self.max_output_tokens, "system": "You are a data-science role in a controlled experiment. Use only public context and permitted tools. Never request or infer private scores.", "messages": history, "tools": anthropic_tools(stage), "tool_choice": {"type": "tool", "name": stage_tool_name} if completion_turn_used and stage_tool_name else {"type": "auto"}}
+            self.last_request_diagnostics = summarize_provider_request(payload, stage=stage, request_number=round_number)
             input_estimate = max(1, len(json.dumps(payload)) // 4)
             reservation = self.ledger.reserve(self.ledger.estimate(input_estimate, self.max_output_tokens)) if self.ledger else None
             try:
                 response = self.transport.create(payload, self.api_key)
             except urllib.error.HTTPError as exc:
+                self.last_provider_error = summarize_provider_error(exc, self.last_request_diagnostics)
                 if self.ledger and reservation:
                     if exc.code == 401:
                         self.ledger.reject_provider_request(reservation, http_status=exc.code, reason="authentication rejected; provider reported no usage")
                     else:
-                        self.ledger.settle(reservation, input_tokens=input_estimate, output_tokens=self.max_output_tokens, model_calls=1, stop_reason="transport_error", interrupted=True)
+                        settled = self.ledger.settle(reservation, input_tokens=input_estimate, output_tokens=self.max_output_tokens, model_calls=1, stop_reason=f"http_{exc.code}", interrupted=True, provider_rejected=True)
+                        self.last_provider_error["ledger_classification"] = {"status": settled["status"], "conservative_estimate_usd": settled["conservative_estimate_usd"], "provider_reported_usage": settled["provider_reported_usage"]}
                 raise
             except Exception:
                 if self.ledger and reservation:
@@ -304,7 +391,7 @@ class AnthropicModelAdapter:
                     raise exc
                 action["_usage"] = dict(self.usage)
                 return action
-            if tool_dispatch is None:
+            if tool_dispatch is None and not any(block.get("name") == stage_tool_name for block in tool_blocks):
                 raise RuntimeError("model requested a tool but no controller dispatcher was provided")
             observations = []
             for block in tool_blocks:
@@ -315,10 +402,13 @@ class AnthropicModelAdapter:
                     action = dict(tool_input)
                     action["stage"] = stage
                     _validate_stage_action(stage, action)
+                    history.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": tool_id, "content": json.dumps({"status": "accepted", "stage": stage})}]})
                     action["_usage"] = dict(self.usage)
                     return action
                 if name not in {tool["name"] for tool in anthropic_tools()} or not isinstance(tool_input, dict):
                     result = {"status": "error", "errors": "invalid or unpermitted tool request"}
+                elif tool_dispatch is None:
+                    result = {"status": "error", "errors": "tool dispatcher unavailable"}
                 else:
                     result = tool_dispatch(name, tool_input)
                 self.last_tool_results.append({"name": name, "input": tool_input, "result": result})

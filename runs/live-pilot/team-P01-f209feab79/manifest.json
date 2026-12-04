@@ -1,0 +1,129 @@
+{
+  "run_id": "team-P01-f209feab79",
+  "condition": "team",
+  "question_id": "P01",
+  "question": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "limits": {
+    "timeout_seconds": 10.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 4863,
+    "output_tokens": 325,
+    "estimated_cost_usd": 0.006488,
+    "model_calls": 1,
+    "stop_reason": "tool_use"
+  },
+  "status": 400,
+  "started_at": "2026-12-04T00:09:37.369236+00:00",
+  "outcome": {
+    "status": 400,
+    "error": "HTTPError: HTTP Error 400: Bad Request",
+    "model_calls": 1,
+    "input_tokens": 4863,
+    "output_tokens": 325,
+    "estimated_cost_usd": 0.006488,
+    "provider_http_status": 400,
+    "provider_reported_usage": null,
+    "provider_diagnostics": {
+      "http_status": 400,
+      "provider_request_id": "req_011ChfiPfsgqzrs3XYer2yNV",
+      "provider_error_type": "invalid_request_error",
+      "provider_error_message": "tools.2.custom.input_schema: input_schema does not support oneOf, allOf, or anyOf at the top level",
+      "request": {
+        "stage": "team.programmer_execute",
+        "request_number": 1,
+        "model": "claude-haiku-4-5-20251001",
+        "max_tokens": 1200,
+        "system": {
+          "present": true,
+          "length": 139
+        },
+        "tool_choice": {
+          "type": "auto"
+        },
+        "tools": [
+          {
+            "name": "inspect_dataset",
+            "input_schema": {
+              "type": "object",
+              "required": [
+                "operation"
+              ],
+              "property_types": {
+                "operation": "string",
+                "columns": "array",
+                "sample_rows": "integer"
+              },
+              "has_anyOf": false,
+              "anyOf_required": []
+            }
+          },
+          {
+            "name": "execute_python",
+            "input_schema": {
+              "type": "object",
+              "required": [
+                "code"
+              ],
+              "property_types": {
+                "code": "string"
+              },
+              "has_anyOf": false,
+              "anyOf_required": []
+            }
+          },
+          {
+            "name": "complete_team_programmer_execute",
+            "input_schema": {
+              "type": "object",
+              "required": [],
+              "property_types": {
+                "code": "string",
+                "execution_id": "string"
+              },
+              "has_anyOf": true,
+              "anyOf_required": [
+                [
+                  "code"
+                ],
+                [
+                  "execution_id"
+                ]
+              ]
+            }
+          }
+        ],
+        "messages": [
+          {
+            "index": 0,
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "length": 12132
+              }
+            ]
+          }
+        ]
+      },
+      "ledger_classification": {
+        "status": "rejected_conservative",
+        "conservative_estimate_usd": 0.009694,
+        "provider_reported_usage": null
+      }
+    }
+  },
+  "ended_at": "2026-12-04T00:09:41.763424+00:00"
+}
