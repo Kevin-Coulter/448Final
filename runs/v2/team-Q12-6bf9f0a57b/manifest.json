@@ -1,0 +1,513 @@
+{
+  "run_id": "team-Q12-6bf9f0a57b",
+  "condition": "team",
+  "question_id": "Q12",
+  "question": "Which origin had the largest increase in delayed-arrival rate from Q1 to Q3? Use scheduled quarter and recorded arrival delays. Return quarterly numerators, denominators, rates to two decimals, and Q3 minus Q1 in percentage points for each origin. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_origins as an array, change_by_origin as an object keyed by origin, and bounded rows for origin-quarter and Q3-minus-Q1 summaries.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 3228,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-5cbc4c321e064b609cb0e3d6ac54c9c4",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3225,
+          "execution_id": "exec-198d24989b5f432f8c99a41516d2387b",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 3237,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-0ce9d6aaf48f4e0aaff9049ae8cd660a",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3229,
+          "execution_id": "exec-d515009d83024f009ab6992811f71748",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 6510
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 90827,
+    "output_tokens": 7435,
+    "estimated_cost_usd": 0.12800199999999998,
+    "model_calls": 11,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T03:26:35.227716+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "winning_origins": [
+          "JFK"
+        ],
+        "maximum_change_percentage_points": 4.06,
+        "change_by_origin": {
+          "EWR": -5.08,
+          "JFK": 4.06,
+          "LGA": 1.72
+        }
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "quarter": 1,
+            "late_count": 7912,
+            "observed_count": 28206,
+            "rate_percentage": 28.05
+          },
+          {
+            "origin": "EWR",
+            "quarter": 3,
+            "late_count": 6806,
+            "observed_count": 29632,
+            "rate_percentage": 22.97
+          },
+          {
+            "origin": "JFK",
+            "quarter": 1,
+            "late_count": 5691,
+            "observed_count": 26535,
+            "rate_percentage": 21.45
+          },
+          {
+            "origin": "JFK",
+            "quarter": 3,
+            "late_count": 7250,
+            "observed_count": 28415,
+            "rate_percentage": 25.51
+          },
+          {
+            "origin": "LGA",
+            "quarter": 1,
+            "late_count": 4799,
+            "observed_count": 23170,
+            "rate_percentage": 20.71
+          },
+          {
+            "origin": "LGA",
+            "quarter": 3,
+            "late_count": 5834,
+            "observed_count": 26012,
+            "rate_percentage": 22.43
+          }
+        ],
+        "change_rows": [
+          {
+            "origin": "EWR",
+            "q3_minus_q1_percentage_points": -5.08
+          },
+          {
+            "origin": "JFK",
+            "q3_minus_q1_percentage_points": 4.06
+          },
+          {
+            "origin": "LGA",
+            "q3_minus_q1_percentage_points": 1.72
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-5a5af606b7a94d8ca79a48e8682c0b0b",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_origins": [
+            "JFK"
+          ],
+          "maximum_change_percentage_points": 4.06,
+          "change_by_origin": {
+            "EWR": -5.08,
+            "JFK": 4.06,
+            "LGA": 1.72
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "quarter": 1,
+              "late_count": 7912,
+              "observed_count": 28206,
+              "rate_percentage": 28.05
+            },
+            {
+              "origin": "EWR",
+              "quarter": 2,
+              "late_count": 8891,
+              "observed_count": 30270,
+              "rate_percentage": 29.37
+            },
+            {
+              "origin": "EWR",
+              "quarter": 3,
+              "late_count": 6806,
+              "observed_count": 29632,
+              "rate_percentage": 22.97
+            },
+            {
+              "origin": "EWR",
+              "quarter": 4,
+              "late_count": 7238,
+              "observed_count": 29019,
+              "rate_percentage": 24.94
+            },
+            {
+              "origin": "JFK",
+              "quarter": 1,
+              "late_count": 5691,
+              "observed_count": 26535,
+              "rate_percentage": 21.45
+            },
+            {
+              "origin": "JFK",
+              "quarter": 2,
+              "late_count": 7347,
+              "observed_count": 27465,
+              "rate_percentage": 26.75
+            },
+            {
+              "origin": "JFK",
+              "quarter": 3,
+              "late_count": 7250,
+              "observed_count": 28415,
+              "rate_percentage": 25.51
+            },
+            {
+              "origin": "JFK",
+              "quarter": 4,
+              "late_count": 5561,
+              "observed_count": 26664,
+              "rate_percentage": 20.86
+            },
+            {
+              "origin": "LGA",
+              "quarter": 1,
+              "late_count": 4799,
+              "observed_count": 23170,
+              "rate_percentage": 20.71
+            },
+            {
+              "origin": "LGA",
+              "quarter": 2,
+              "late_count": 6598,
+              "observed_count": 25032,
+              "rate_percentage": 26.36
+            },
+            {
+              "origin": "LGA",
+              "quarter": 3,
+              "late_count": 5834,
+              "observed_count": 26012,
+              "rate_percentage": 22.43
+            },
+            {
+              "origin": "LGA",
+              "quarter": 4,
+              "late_count": 6173,
+              "observed_count": 26926,
+              "rate_percentage": 22.93
+            }
+          ],
+          "change_rows": [
+            {
+              "origin": "EWR",
+              "q3_minus_q1_percentage_points": -5.08
+            },
+            {
+              "origin": "JFK",
+              "q3_minus_q1_percentage_points": 4.06
+            },
+            {
+              "origin": "LGA",
+              "q3_minus_q1_percentage_points": 1.72
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-3ab96cdf02e6454ba2afe8247a4b8678"
+      ],
+      "score": {
+        "question_id": "Q12",
+        "answer_correct": false,
+        "evidence_correct": false,
+        "answer_mismatches": [
+          "answer.maximum_change_percentage_points: expected 4.067547664048568 (within 0.005), got 4.06",
+          "answer.change_by_origin.JFK: expected 4.067547664048568 (within 0.005), got 4.06"
+        ],
+        "evidence_mismatches": [
+          "evidence.change_rows[('JFK',)].q3_minus_q1_percentage_points: expected 4.067547664048568 (within 0.005), got 4.06"
+        ],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_origins": [
+            "JFK"
+          ],
+          "maximum_change_percentage_points": 4.06,
+          "change_by_origin": {
+            "EWR": -5.08,
+            "JFK": 4.06,
+            "LGA": 1.72
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "quarter": 1,
+              "late_count": 7912,
+              "observed_count": 28206,
+              "rate_percentage": 28.05
+            },
+            {
+              "origin": "EWR",
+              "quarter": 2,
+              "late_count": 8891,
+              "observed_count": 30270,
+              "rate_percentage": 29.37
+            },
+            {
+              "origin": "EWR",
+              "quarter": 3,
+              "late_count": 6806,
+              "observed_count": 29632,
+              "rate_percentage": 22.97
+            },
+            {
+              "origin": "EWR",
+              "quarter": 4,
+              "late_count": 7238,
+              "observed_count": 29019,
+              "rate_percentage": 24.94
+            },
+            {
+              "origin": "JFK",
+              "quarter": 1,
+              "late_count": 5691,
+              "observed_count": 26535,
+              "rate_percentage": 21.45
+            },
+            {
+              "origin": "JFK",
+              "quarter": 2,
+              "late_count": 7347,
+              "observed_count": 27465,
+              "rate_percentage": 26.75
+            },
+            {
+              "origin": "JFK",
+              "quarter": 3,
+              "late_count": 7250,
+              "observed_count": 28415,
+              "rate_percentage": 25.51
+            },
+            {
+              "origin": "JFK",
+              "quarter": 4,
+              "late_count": 5561,
+              "observed_count": 26664,
+              "rate_percentage": 20.86
+            },
+            {
+              "origin": "LGA",
+              "quarter": 1,
+              "late_count": 4799,
+              "observed_count": 23170,
+              "rate_percentage": 20.71
+            },
+            {
+              "origin": "LGA",
+              "quarter": 2,
+              "late_count": 6598,
+              "observed_count": 25032,
+              "rate_percentage": 26.36
+            },
+            {
+              "origin": "LGA",
+              "quarter": 3,
+              "late_count": 5834,
+              "observed_count": 26012,
+              "rate_percentage": 22.43
+            },
+            {
+              "origin": "LGA",
+              "quarter": 4,
+              "late_count": 6173,
+              "observed_count": 26926,
+              "rate_percentage": 22.93
+            }
+          ],
+          "change_rows": [
+            {
+              "origin": "EWR",
+              "q3_minus_q1_percentage_points": -5.08
+            },
+            {
+              "origin": "JFK",
+              "q3_minus_q1_percentage_points": 4.06
+            },
+            {
+              "origin": "LGA",
+              "q3_minus_q1_percentage_points": 1.72
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-3ab96cdf02e6454ba2afe8247a4b8678"
+      ],
+      "score": {
+        "question_id": "Q12",
+        "answer_correct": false,
+        "evidence_correct": false,
+        "answer_mismatches": [
+          "answer.maximum_change_percentage_points: expected 4.067547664048568 (within 0.005), got 4.06",
+          "answer.change_by_origin.JFK: expected 4.067547664048568 (within 0.005), got 4.06"
+        ],
+        "evidence_mismatches": [
+          "evidence.change_rows[('JFK',)].q3_minus_q1_percentage_points: expected 4.067547664048568 (within 0.005), got 4.06"
+        ],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "submitted_without_review"
+    },
+    "execution_ids": [
+      "exec-c20636102af848fcadf64f0601d74717",
+      "exec-03be4675d36446519548e38557fcc2a9",
+      "exec-0c4e764615e743ed8c2e458d795df80a",
+      "exec-3ab96cdf02e6454ba2afe8247a4b8678",
+      "exec-64f4799c665448c7b26276e7247659cd",
+      "exec-5a5af606b7a94d8ca79a48e8682c0b0b"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-c20636102af848fcadf64f0601d74717",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-0c4e764615e743ed8c2e458d795df80a",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-64f4799c665448c7b26276e7247659cd",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ],
+    "review_failure": "disagreement must identify programmer, reviewer, or unclear candidate"
+  },
+  "ended_at": "2026-12-04T03:28:01.231668+00:00"
+}

@@ -1,0 +1,263 @@
+{
+  "run_id": "team-Q01-98a30ad7ab",
+  "condition": "team",
+  "question_id": "Q01",
+  "question": "How many flight records originated at each NYC airport? Return counts for EWR, JFK, and LGA plus the total. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return answer.counts_by_origin as an object keyed by airport, not a list. Evidence has one row per airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 3232,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-9cbd51680ad845d3863b1643df7daf30",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3230,
+          "execution_id": "exec-056afe2292f24b05b8a65456ee10f004",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2728,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-896e9cd19a67404db1368d250c03a7dd",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2727,
+          "execution_id": "exec-fae88c145d1644319fa73e2ced62ca84",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 6011
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 72363,
+    "output_tokens": 2901,
+    "estimated_cost_usd": 0.086868,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:08:52.834809+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "counts_by_origin": {
+          "EWR": 120835,
+          "JFK": 111279,
+          "LGA": 104662
+        },
+        "total_count": 336776
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "count": 120835
+          },
+          {
+            "origin": "JFK",
+            "count": 111279
+          },
+          {
+            "origin": "LGA",
+            "count": 104662
+          }
+        ],
+        "total_count": 336776
+      }
+    },
+    "independent_execution_id": "exec-0c6f854c33cb4301a8713d54e1336042",
+    "comparison": {
+      "independent_execution_id": "exec-0c6f854c33cb4301a8713d54e1336042",
+      "candidate_execution_id": "exec-e708c10d59dc4d2ba37a4d93b0c53acc",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both the independent reviewer execution (exec-0c6f854c33cb4301a8713d54e1336042) and the programmer candidate execution (exec-e708c10d59dc4d2ba37a4d93b0c53acc) produced identical results.\n\n**Answer Agreement:**\n- counts_by_origin: {\"EWR\": 120835, \"JFK\": 111279, \"LGA\": 104662} \u2713\n- total_count: 336776 \u2713\n\n**Evidence Agreement:**\n- Three rows with matching origin codes and counts:\n  - EWR: 120835 \u2713\n  - JFK: 111279 \u2713\n  - LGA: 104662 \u2713\n- total_count in evidence: 336776 \u2713\n\n**Units and Format Agreement:**\n- Both correctly return answer.counts_by_origin as a keyed object (not a list) \u2713\n- Both report counts in flight records (exact integers) \u2713\n- Both provide evidence as a bounded array of three rows with origin and count fields \u2713\n- Both include total_count matching the sum of all three airports \u2713\n\n**Assumptions Agreement:**\n- Both applied no deduplication, counting all 336,776 records as-is \u2713\n- Both correctly interpreted \"originated\" as records where origin = EWR, JFK, or LGA \u2713\n- Both verified the sum equals the dataset total row count \u2713\n\n**Conclusion:**\nPerfect agreement on all numerical results, field structure, and analytical approach. Both executions satisfy the output contract with identical, correct results.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": {
+            "EWR": 120835,
+            "JFK": 111279,
+            "LGA": 104662
+          },
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-e708c10d59dc4d2ba37a4d93b0c53acc"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": {
+            "EWR": 120835,
+            "JFK": 111279,
+            "LGA": 104662
+          },
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-e708c10d59dc4d2ba37a4d93b0c53acc"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-e708c10d59dc4d2ba37a4d93b0c53acc",
+      "exec-0c6f854c33cb4301a8713d54e1336042"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:09:30.942720+00:00"
+}

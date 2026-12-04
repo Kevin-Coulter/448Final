@@ -1,0 +1,405 @@
+{
+  "run_id": "team-Q06-d9ffabbd01",
+  "condition": "team",
+  "question_id": "Q06",
+  "question": "Among carriers with at least 1,000 recorded arrival delays, which had the lowest mean signed arrival delay? Return eligible carriers, observation counts, and means in minutes to two decimals; rank using unrounded means. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_carriers as an array. Evidence has one row per eligible carrier.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2263,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-e09aa924b40945e7be90ca1c207c661a",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2260,
+          "execution_id": "exec-5ef17ad6bf764cfca20aef8cba6a6bb0",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2065,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-09546aadf8bc41d8865d02478c744a4f",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2063,
+          "execution_id": "exec-c8eb7aeac4ec4d96b9e1d70620e28293",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4375
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 106430,
+    "output_tokens": 4746,
+    "estimated_cost_usd": 0.13016,
+    "model_calls": 13,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:16:22.623330+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "winning_carriers": [
+          "AA"
+        ],
+        "lowest_mean_minutes": 0.36
+      },
+      "evidence": {
+        "rows": [
+          {
+            "carrier": "AA",
+            "observation_count": 31947,
+            "mean_minutes": 0.36
+          },
+          {
+            "carrier": "DL",
+            "observation_count": 47658,
+            "mean_minutes": 1.64
+          },
+          {
+            "carrier": "VX",
+            "observation_count": 5116,
+            "mean_minutes": 1.76
+          },
+          {
+            "carrier": "US",
+            "observation_count": 19831,
+            "mean_minutes": 2.13
+          },
+          {
+            "carrier": "UA",
+            "observation_count": 57782,
+            "mean_minutes": 3.56
+          },
+          {
+            "carrier": "9E",
+            "observation_count": 17294,
+            "mean_minutes": 7.38
+          },
+          {
+            "carrier": "B6",
+            "observation_count": 54049,
+            "mean_minutes": 9.46
+          },
+          {
+            "carrier": "WN",
+            "observation_count": 12044,
+            "mean_minutes": 9.65
+          },
+          {
+            "carrier": "MQ",
+            "observation_count": 25037,
+            "mean_minutes": 10.77
+          },
+          {
+            "carrier": "EV",
+            "observation_count": 51108,
+            "mean_minutes": 15.8
+          },
+          {
+            "carrier": "FL",
+            "observation_count": 3175,
+            "mean_minutes": 20.12
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-c7a3546c73c4460896963acd9248cfa7",
+    "comparison": {
+      "independent_execution_id": "exec-c7a3546c73c4460896963acd9248cfa7",
+      "candidate_execution_id": "exec-b7951c34ac7f46c08e644946da6ddea0",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both the independent reviewer execution (exec-c7a3546c73c4460896963acd9248cfa7) and the programmer candidate execution (exec-b7951c34ac7f46c08e644946da6ddea0) produced identical results.\n\n**Answer Agreement:**\n- winning_carriers: [\"AA\"] (identical)\n- lowest_mean_minutes: 0.36 (identical)\n\n**Evidence Agreement:**\n- Both include all 11 eligible carriers (those with \u22651,000 recorded arrival delays)\n- All carrier identifiers match exactly\n- All observation_count values match exactly (e.g., AA: 31947, DL: 47658, VX: 5116, etc.)\n- All mean_minutes values match exactly to 2 decimal precision (e.g., AA: 0.36, DL: 1.64, FL: 20.12)\n- Both evidence tables are sorted identically by unrounded mean in ascending order\n\n**Methodology Alignment:**\n- Both filtered for non-missing arr_delay (recorded arrival delays per public definition)\n- Both grouped by carrier and calculated counts and means\n- Both applied the \u22651,000 threshold correctly\n- Both ranked on unrounded means to identify the winner\n- Both correctly identified AA as the sole carrier with the minimum mean (0.36 minutes)\n\n**Output Contract Compliance:**\n- Both follow the required JSON structure with answer and evidence objects\n- Field shapes match (winning_carriers as array, lowest_mean_minutes as number, evidence.rows as array)\n- Precision requirements met (2 decimals for means and final answer, exact integers for counts)\n- All required fields present and correctly named\n\nNo discrepancies detected. The results are mathematically and structurally identical.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "AA"
+          ],
+          "lowest_mean_minutes": 0.36
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "AA",
+              "observation_count": 31947,
+              "mean_minutes": 0.36
+            },
+            {
+              "carrier": "DL",
+              "observation_count": 47658,
+              "mean_minutes": 1.64
+            },
+            {
+              "carrier": "VX",
+              "observation_count": 5116,
+              "mean_minutes": 1.76
+            },
+            {
+              "carrier": "US",
+              "observation_count": 19831,
+              "mean_minutes": 2.13
+            },
+            {
+              "carrier": "UA",
+              "observation_count": 57782,
+              "mean_minutes": 3.56
+            },
+            {
+              "carrier": "9E",
+              "observation_count": 17294,
+              "mean_minutes": 7.38
+            },
+            {
+              "carrier": "B6",
+              "observation_count": 54049,
+              "mean_minutes": 9.46
+            },
+            {
+              "carrier": "WN",
+              "observation_count": 12044,
+              "mean_minutes": 9.65
+            },
+            {
+              "carrier": "MQ",
+              "observation_count": 25037,
+              "mean_minutes": 10.77
+            },
+            {
+              "carrier": "EV",
+              "observation_count": 51108,
+              "mean_minutes": 15.8
+            },
+            {
+              "carrier": "FL",
+              "observation_count": 3175,
+              "mean_minutes": 20.12
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-b7951c34ac7f46c08e644946da6ddea0"
+      ],
+      "score": {
+        "question_id": "Q06",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "AA"
+          ],
+          "lowest_mean_minutes": 0.36
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "AA",
+              "observation_count": 31947,
+              "mean_minutes": 0.36
+            },
+            {
+              "carrier": "DL",
+              "observation_count": 47658,
+              "mean_minutes": 1.64
+            },
+            {
+              "carrier": "VX",
+              "observation_count": 5116,
+              "mean_minutes": 1.76
+            },
+            {
+              "carrier": "US",
+              "observation_count": 19831,
+              "mean_minutes": 2.13
+            },
+            {
+              "carrier": "UA",
+              "observation_count": 57782,
+              "mean_minutes": 3.56
+            },
+            {
+              "carrier": "9E",
+              "observation_count": 17294,
+              "mean_minutes": 7.38
+            },
+            {
+              "carrier": "B6",
+              "observation_count": 54049,
+              "mean_minutes": 9.46
+            },
+            {
+              "carrier": "WN",
+              "observation_count": 12044,
+              "mean_minutes": 9.65
+            },
+            {
+              "carrier": "MQ",
+              "observation_count": 25037,
+              "mean_minutes": 10.77
+            },
+            {
+              "carrier": "EV",
+              "observation_count": 51108,
+              "mean_minutes": 15.8
+            },
+            {
+              "carrier": "FL",
+              "observation_count": 3175,
+              "mean_minutes": 20.12
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-b7951c34ac7f46c08e644946da6ddea0"
+      ],
+      "score": {
+        "question_id": "Q06",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-910ce4ea073d47ac90a22b40c59f1f67",
+      "exec-a4b3a5350679496c9a38bdc9c0fb512b",
+      "exec-5e0108f51de24da78fe941d5a2704c6e",
+      "exec-77b826e9f7f54aceac4585311540d92e",
+      "exec-0dc6f54b8bd2454aa27252f656105ac7",
+      "exec-b7951c34ac7f46c08e644946da6ddea0",
+      "exec-c7a3546c73c4460896963acd9248cfa7"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-910ce4ea073d47ac90a22b40c59f1f67",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-77b826e9f7f54aceac4585311540d92e",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nNameError: name 'eligible' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T03:17:28.398754+00:00"
+}

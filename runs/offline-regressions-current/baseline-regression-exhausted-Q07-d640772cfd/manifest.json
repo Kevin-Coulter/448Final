@@ -1,0 +1,54 @@
+{
+  "run_id": "baseline-regression-exhausted-Q07-d640772cfd",
+  "condition": "baseline-regression-exhausted",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "run_kind": "scripted",
+  "configuration_revision": "current-working-tree",
+  "preflight": null,
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 0,
+    "max_correction_cycles": 0
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "submission_error",
+  "started_at": "2026-12-04T02:01:57.616147+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "submission_error",
+    "terminal_state": "failed",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [
+        "exec-limit-46084fb36a604500adf30ba3c07a36ab"
+      ],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action",
+      "validation_error": "execution exec-limit-46084fb36a604500adf30ba3c07a36ab has status limit_exhausted: maximum Python-call limit exhausted"
+    },
+    "final": null,
+    "execution_ids": [
+      "exec-limit-46084fb36a604500adf30ba3c07a36ab"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T02:01:58.382046+00:00"
+}

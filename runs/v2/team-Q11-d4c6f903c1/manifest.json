@@ -1,0 +1,229 @@
+{
+  "run_id": "team-Q11-d4c6f903c1",
+  "condition": "team",
+  "question_id": "Q11",
+  "question": "At EWR, what is the flight-weighted mean arrival delay minus the equally weighted mean of daily means? Use observed delays and scheduled dates. Return that difference in minutes to two decimals as the answer. Support it with the two component means, eligible flight count, and eligible day count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return the scalar difference and a bounded summary object containing only the requested component means and counts.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2711,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-c3a4ca5e7b204b78a0f7b70b47b34468",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2709,
+          "execution_id": "exec-7c0d5494d30043a080b919c216b2317a",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2355,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-13c27043f3c04f498bda549fcf5dfb18",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2353,
+          "execution_id": "exec-4e7d844bab564249b2279a58db864fcd",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 5112
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 66294,
+    "output_tokens": 3540,
+    "estimated_cost_usd": 0.083994,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T03:25:36.889891+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "difference_minutes": 0.05
+      },
+      "evidence": {
+        "summary": {
+          "flight_weighted_mean_minutes": 9.11,
+          "day_weighted_mean_minutes": 9.06,
+          "eligible_flights": 117127,
+          "eligible_days": 365
+        }
+      }
+    },
+    "independent_execution_id": "exec-7e9de8a078ef4e3495e5696ec03a015e",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "difference_minutes": 0.05
+        },
+        "evidence": {
+          "summary": {
+            "flight_weighted_mean_minutes": 9.11,
+            "day_weighted_mean_minutes": 9.06,
+            "eligible_flights": 117127,
+            "eligible_days": 365
+          }
+        }
+      },
+      "execution_ids": [
+        "exec-d3593d08049f4199a98ee9c60619b76d"
+      ],
+      "score": {
+        "question_id": "Q11",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "difference_minutes": 0.05
+        },
+        "evidence": {
+          "summary": {
+            "flight_weighted_mean_minutes": 9.11,
+            "day_weighted_mean_minutes": 9.06,
+            "eligible_flights": 117127,
+            "eligible_days": 365
+          }
+        }
+      },
+      "execution_ids": [
+        "exec-d3593d08049f4199a98ee9c60619b76d"
+      ],
+      "score": {
+        "question_id": "Q11",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "submitted_without_review"
+    },
+    "execution_ids": [
+      "exec-361707e0307a4ebb86b51efa295399f8",
+      "exec-d3593d08049f4199a98ee9c60619b76d",
+      "exec-6a94b83310b445869e75b4a1eee02204",
+      "exec-7e9de8a078ef4e3495e5696ec03a015e"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-361707e0307a4ebb86b51efa295399f8",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-6a94b83310b445869e75b4a1eee02204",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ],
+    "review_failure": "reviewer comparison cited the wrong execution ID"
+  },
+  "ended_at": "2026-12-04T03:26:25.029651+00:00"
+}

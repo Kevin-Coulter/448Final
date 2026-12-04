@@ -1,0 +1,407 @@
+{
+  "run_id": "team-Q10-2987ddd43c",
+  "condition": "team",
+  "question_id": "Q10",
+  "question": "Which scheduled departure hour had the most flight records? Treat midnight as hour zero. Return hourly counts and all tied peak hours. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_hours as an array. Evidence has one row per hour, not one row per flight.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2158,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-f56b7561754e4f69bb46113b2cb60187",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2157,
+          "execution_id": "exec-b27badf786104de1bad7e59714683d12",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2234,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-7d7d9e0202784ed391a3baa6acb440fd",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2231,
+          "execution_id": "exec-1f4a43fd061d4294b2edb9a9f88d513a",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4437
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 73462,
+    "output_tokens": 2760,
+    "estimated_cost_usd": 0.087262,
+    "model_calls": 11,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T03:23:12.041052+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": null,
+    "independent_execution_id": "exec-800b606702bb48f2a46649f3960f3163",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_hours": [
+            8
+          ],
+          "max_count": 27242
+        },
+        "evidence": {
+          "rows": [
+            {
+              "hour": 0,
+              "count": 0
+            },
+            {
+              "hour": 1,
+              "count": 1
+            },
+            {
+              "hour": 2,
+              "count": 0
+            },
+            {
+              "hour": 3,
+              "count": 0
+            },
+            {
+              "hour": 4,
+              "count": 0
+            },
+            {
+              "hour": 5,
+              "count": 1953
+            },
+            {
+              "hour": 6,
+              "count": 25951
+            },
+            {
+              "hour": 7,
+              "count": 22821
+            },
+            {
+              "hour": 8,
+              "count": 27242
+            },
+            {
+              "hour": 9,
+              "count": 20312
+            },
+            {
+              "hour": 10,
+              "count": 16708
+            },
+            {
+              "hour": 11,
+              "count": 16033
+            },
+            {
+              "hour": 12,
+              "count": 18181
+            },
+            {
+              "hour": 13,
+              "count": 19956
+            },
+            {
+              "hour": 14,
+              "count": 21706
+            },
+            {
+              "hour": 15,
+              "count": 23888
+            },
+            {
+              "hour": 16,
+              "count": 23002
+            },
+            {
+              "hour": 17,
+              "count": 24426
+            },
+            {
+              "hour": 18,
+              "count": 21783
+            },
+            {
+              "hour": 19,
+              "count": 21441
+            },
+            {
+              "hour": 20,
+              "count": 16739
+            },
+            {
+              "hour": 21,
+              "count": 10933
+            },
+            {
+              "hour": 22,
+              "count": 2639
+            },
+            {
+              "hour": 23,
+              "count": 1061
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-03a5061490a4477789f5a2a3bb64aa11"
+      ],
+      "score": {
+        "question_id": "Q10",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_hours": [
+            8
+          ],
+          "max_count": 27242
+        },
+        "evidence": {
+          "rows": [
+            {
+              "hour": 0,
+              "count": 0
+            },
+            {
+              "hour": 1,
+              "count": 1
+            },
+            {
+              "hour": 2,
+              "count": 0
+            },
+            {
+              "hour": 3,
+              "count": 0
+            },
+            {
+              "hour": 4,
+              "count": 0
+            },
+            {
+              "hour": 5,
+              "count": 1953
+            },
+            {
+              "hour": 6,
+              "count": 25951
+            },
+            {
+              "hour": 7,
+              "count": 22821
+            },
+            {
+              "hour": 8,
+              "count": 27242
+            },
+            {
+              "hour": 9,
+              "count": 20312
+            },
+            {
+              "hour": 10,
+              "count": 16708
+            },
+            {
+              "hour": 11,
+              "count": 16033
+            },
+            {
+              "hour": 12,
+              "count": 18181
+            },
+            {
+              "hour": 13,
+              "count": 19956
+            },
+            {
+              "hour": 14,
+              "count": 21706
+            },
+            {
+              "hour": 15,
+              "count": 23888
+            },
+            {
+              "hour": 16,
+              "count": 23002
+            },
+            {
+              "hour": 17,
+              "count": 24426
+            },
+            {
+              "hour": 18,
+              "count": 21783
+            },
+            {
+              "hour": 19,
+              "count": 21441
+            },
+            {
+              "hour": 20,
+              "count": 16739
+            },
+            {
+              "hour": 21,
+              "count": 10933
+            },
+            {
+              "hour": 22,
+              "count": 2639
+            },
+            {
+              "hour": 23,
+              "count": 1061
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-03a5061490a4477789f5a2a3bb64aa11"
+      ],
+      "score": {
+        "question_id": "Q10",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "submitted_without_review"
+    },
+    "execution_ids": [
+      "exec-840a90789eb049e98e61ad83bb42970c",
+      "exec-ba8e60c29e0b4f71b78cd5c43cd9958e",
+      "exec-03a5061490a4477789f5a2a3bb64aa11",
+      "exec-ce05d08546554c4190f25051f8e32423",
+      "exec-1f341089d77740a8b78708a37e88518e",
+      "exec-800b606702bb48f2a46649f3960f3163"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-840a90789eb049e98e61ad83bb42970c",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 6, in <module>\nKeyError: '__import__'\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-ce05d08546554c4190f25051f8e32423",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 28, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type int64 is not JSON serializable\n"
+      }
+    ],
+    "review_failure": "execution exec-800b606702bb48f2a46649f3960f3163 did not emit valid JSON; rerun with print(json.dumps({'answer': ..., 'evidence': ...}))"
+  },
+  "ended_at": "2026-12-04T03:23:59.761778+00:00"
+}

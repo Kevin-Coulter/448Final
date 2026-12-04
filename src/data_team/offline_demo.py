@@ -14,8 +14,8 @@ from .scripted import PILOT_P01_CHECK_CODE, PILOT_P01_CODE, PILOT_P02_CHECK_CODE
 from .tools import DEFAULT_WORKER_IMAGE, DeterministicToolExecutor, IsolatedPythonExecutor, ResourceLimits, ToolResult
 
 
-def _load_public(repo_root: Path, question_id: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    questions = json.loads((repo_root / "benchmark" / "questions.json").read_text(encoding="utf-8"))
+def _load_public(repo_root: Path, question_id: str, questions_path: Path | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    questions = json.loads((questions_path or (repo_root / "benchmark" / "questions.json")).read_text(encoding="utf-8"))
     question = next(item for group in ("pilots", "scored") for item in questions[group] if item["id"] == question_id)
     profile = json.loads((repo_root / "data" / "manifest.json").read_text(encoding="utf-8"))
     dictionary = json.loads((repo_root / "data" / "dictionary.json").read_text(encoding="utf-8"))
@@ -158,6 +158,40 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
     assert structured["final"]["score"]["fully_correct"] is True, structured
     assert structured["final"]["execution_ids"] == [historical_execution_id], structured
 
+    wrong_recorder = build_recorder(root, "baseline-regression-valid-wrong", question, csv_path, limits)
+    wrong_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([]), wrong_recorder, limits)
+    wrong_result = ToolResult("execute_python", "request-valid-wrong", "success", json_candidate_output({
+        "answer": {"rate_by_origin": {"EWR": 49.0}},
+        "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 49.0}]},
+    }), None, 0, execution_id="exec-valid-wrong")
+    wrong_submission = wrong_controller._submit("baseline", "final", wrong_result)
+    assert wrong_submission["status"] == "submitted", wrong_submission
+    assert wrong_submission["score"]["answer_correct"] is False, wrong_submission
+    assert wrong_submission["score"]["evidence_correct"] is False, wrong_submission
+    assert wrong_submission["score"]["fully_correct"] is False, wrong_submission
+
+    retry_recorder = build_recorder(root, "baseline-regression-submit-retry-stage", question, csv_path, limits)
+    retry_executor = DeterministicToolExecutor([{"execution_id": "exec-retry-check", "actual_output": json.dumps({"verified": True})}])
+    retry_controller = SharedController(csv_path, question, profile, dictionary, key, retry_executor, retry_recorder, limits)
+    repr_execution_id = "exec-baseline-repr"
+    corrected_execution_id = "exec-baseline-submit-retry"
+    retry_controller.execution_results.extend([
+        ToolResult("execute_python", "request-repr", "success", repr({"answer": {"rate_by_origin": {"EWR": 50.0}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 50.0}]}}), None, 0, execution_id=repr_execution_id),
+        ToolResult("execute_python", "request-retry", "success", correct["actual_output"], None, 0, execution_id=corrected_execution_id),
+    ])
+    retry_controller.execution_ids.extend([repr_execution_id, corrected_execution_id])
+    retry_controller.execution_metadata[repr_execution_id] = {"role": "controller-tool", "stage": "baseline.inspect"}
+    retry_controller.execution_metadata[corrected_execution_id] = {"role": "controller-tool", "stage": "baseline.submit_provisional"}
+    retried = retry_controller.run_baseline(ScriptedModelAdapter([
+        {"stage": "baseline.inspect", "role": "baseline"},
+        {"stage": "baseline.execute", "role": "baseline", "execution_id": repr_execution_id},
+        {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": repr_execution_id},
+        {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": corrected_execution_id},
+        {"stage": "baseline.self_check", "role": "baseline", "code": "# retry check"},
+        {"stage": "baseline.submit_final", "role": "baseline", "execution_id": corrected_execution_id},
+    ]))
+    assert retried["status"] == "complete" and retried["final"]["score"]["fully_correct"] is True, retried
+
     recovery_recorder = build_recorder(root, "baseline-regression-recovery", question, csv_path, limits)
     recovery_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"execution_id": "exec-recover", "actual_output": correct["actual_output"]}]), recovery_recorder, limits)
     recovery_controller.current_stage = "baseline.inspect"
@@ -199,7 +233,90 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
     analyst_controller.current_stage = "team.analyst_plan"
     analyst_controller._execute("controller-tool", "# invalid analyst candidate")
     assert analyst_controller.recover_structured_candidate("programmer", "invalid_json_response", status="controller_recovered", allowed_stages={"team.programmer_execute", "team.correction"}) is None
-    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"], "execution_id_submission": structured["final"]["score"]["fully_correct"], "candidate_recovery": recovered["final"]["score"]["fully_correct"], "team_stage_completion": team_stage["status"], "execution_id_action_reused": True, "analyst_candidate_blocked": True}
+    return {"direct_approval": approval["status"], "unresolved_after_revision_limit": unresolved["status"], "python_error": error_outcome["status"], "exhausted_limit": exhausted["status"], "execution_id_submission": structured["final"]["score"]["fully_correct"], "baseline_submit_retry_stage": retried["final"]["score"]["fully_correct"], "valid_wrong_submission": {"submitted": wrong_submission["status"] == "submitted", "answer_correct": wrong_submission["score"]["answer_correct"], "evidence_correct": wrong_submission["score"]["evidence_correct"], "fully_correct": wrong_submission["score"]["fully_correct"]}, "candidate_recovery": recovered["final"]["score"]["fully_correct"], "team_stage_completion": team_stage["status"], "execution_id_action_reused": True, "analyst_candidate_blocked": True}
+
+
+def run_v2_controller_regressions(root: Path, csv_path: Path, question: dict[str, Any], profile: dict[str, Any], dictionary: dict[str, Any], limits: ResourceLimits) -> dict[str, Any]:
+    """Exercise V2 comparison, correction, reviewer failure, and worker errors offline."""
+    v2_question = copy.deepcopy(question)
+    v2_question["workflow_revision"] = "v2"
+    v2_question.setdefault("output_contract", {})["field_shapes"] = {"answer.rate_by_origin": "object", "evidence.rows": "array"}
+    key = _fixture_key()
+    correct = {"answer": {"rate_by_origin": {"EWR": 50.0}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 2, "percentage": 50.0}]}}
+    wrong = {"answer": {"rate_by_origin": {"EWR": 33.33}}, "evidence": {"rows": [{"origin": "EWR", "late_count": 1, "observed_count": 3, "percentage": 33.33}]}}
+
+    def run(name: str, results: list[dict[str, Any]], actions: list[dict[str, Any]]) -> tuple[dict[str, Any], RunRecorder]:
+        recorder = build_recorder(root, name, v2_question, csv_path, limits)
+        controller = SharedController(csv_path, v2_question, profile, dictionary, key, DeterministicToolExecutor(results), recorder, limits)
+        return controller.run_team(ScriptedModelAdapter(actions)), recorder
+
+    prefix = [
+        {"stage": "team.analyst_plan", "role": "analyst", "plan": {"goal": "compute the public rate", "steps": ["filter observed delays", "count late", "divide"], "output_format": "compact answer and evidence JSON"}},
+        {"stage": "team.programmer_execute", "role": "programmer", "code": "# compact programmer calculation"},
+        {"stage": "team.programmer_submit_provisional", "role": "programmer", "from_execution": "last"},
+        {"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "Independently compute numerator, denominator, rate, and the exclusion assumption.", "code": "# independent compact calculation"},
+    ]
+    agreement, agreement_recorder = run("team-v2-regression-agreement", [
+        {"execution_id": "exec-programmer", "actual_output": json_candidate_output(correct)},
+        {"execution_id": "exec-reviewer", "actual_output": json_candidate_output(correct)},
+    ], prefix + [
+        {"stage": "team.reviewer_compare", "role": "reviewer", "independent_execution_id": "exec-reviewer", "candidate_execution_id": "exec-programmer", "matches": True, "explanation": "Both saved candidates have the same requested rate and evidence."},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"},
+    ])
+    assert agreement["status"] == "approved" and agreement["review_status"] == "completed", agreement
+
+    correction, correction_recorder = run("team-v2-regression-review-corrects", [
+        {"execution_id": "exec-programmer", "actual_output": json_candidate_output(wrong)},
+        {"execution_id": "exec-reviewer", "actual_output": json_candidate_output(correct)},
+        {"execution_id": "exec-corrected", "actual_output": json_candidate_output(correct)},
+    ], prefix + [
+        {"stage": "team.reviewer_compare", "role": "reviewer", "independent_execution_id": "exec-reviewer", "candidate_execution_id": "exec-programmer", "matches": False, "correct_candidate": "reviewer", "explanation": "The programmer used denominator 3; the independent execution excludes the unknown delay and uses denominator 2."},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "request_correction", "issue_type": "implementation", "issue": "Use the observed-delay denominator from the independent execution."},
+        {"stage": "team.correction", "role": "programmer", "code": "# corrected compact calculation"},
+        {"stage": "team.submit_corrected", "role": "programmer", "from_execution": "last"},
+        {"stage": "team.reviewer_final_verdict", "role": "reviewer", "decision": "approve"},
+    ])
+    assert correction["provisional"]["score"]["fully_correct"] is False and correction["final"]["score"]["fully_correct"] is True, correction
+
+    reviewer_wrong, reviewer_wrong_recorder = run("team-v2-regression-review-wrong", [
+        {"execution_id": "exec-programmer", "actual_output": json_candidate_output(correct)},
+        {"execution_id": "exec-reviewer", "actual_output": json_candidate_output(wrong)},
+    ], prefix + [
+        {"stage": "team.reviewer_compare", "role": "reviewer", "independent_execution_id": "exec-reviewer", "candidate_execution_id": "exec-programmer", "matches": False, "correct_candidate": "programmer", "explanation": "The programmer's executed denominator and rate are supported; the independent check is the discrepant candidate."},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"},
+    ])
+    assert reviewer_wrong["final"]["score"]["fully_correct"] is True and reviewer_wrong["verdict"] == "approve", reviewer_wrong
+
+    incomplete, incomplete_recorder = run("team-v2-regression-review-incomplete", [
+        {"execution_id": "exec-programmer", "actual_output": json_candidate_output(correct)},
+    ], prefix[:3] + [{"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "I could not complete the independent calculation."}])
+    assert incomplete["status"] == "submitted_without_review" and incomplete["review_status"] == "incomplete" and incomplete["final"]["score"]["fully_correct"] is True, incomplete
+
+    recovered, recovered_recorder = run("team-v2-regression-output-recovery", [
+        {"status": "output_limit", "errors": "stdout or stderr exceeded the configured output limit", "execution_id": "exec-too-large"},
+        {"execution_id": "exec-compact", "actual_output": json_candidate_output(correct)},
+        {"execution_id": "exec-reviewer", "actual_output": json_candidate_output(correct)},
+    ], prefix[:3] + [
+        {"stage": "team.programmer_submit_provisional", "role": "programmer", "code": "# compact retry"},
+        {"stage": "team.reviewer_before_disclosure", "role": "reviewer", "independent_check": "Independently compute numerator, denominator, and rate.", "code": "# independent compact calculation"},
+        {"stage": "team.reviewer_compare", "role": "reviewer", "independent_execution_id": "exec-reviewer", "candidate_execution_id": "exec-compact", "matches": True, "explanation": "The compact retry and independent candidate agree."},
+        {"stage": "team.reviewer_verdict", "role": "reviewer", "decision": "approve"},
+    ])
+    assert recovered["status"] == "approved" and recovered["final"]["score"]["fully_correct"] is True, recovered
+
+    def reviewer_contexts(recorder: RunRecorder) -> list[dict[str, Any]]:
+        return [json.loads(line)["payload"]["visible_context"] for line in recorder.events_path.read_text(encoding="utf-8").splitlines() if json.loads(line)["event_type"] == "model_message" and json.loads(line)["payload"]["stage"] == "team.reviewer_before_disclosure"]
+    pre_context = reviewer_contexts(agreement_recorder)[0]
+    assert "analyst_plan" not in pre_context and "provisional_candidate" not in pre_context
+    return {
+        "independent_agreement": agreement["status"] == "approved",
+        "reviewer_corrected_wrong_programmer": correction["provisional"]["score"]["fully_correct"] is False and correction["final"]["score"]["fully_correct"] is True,
+        "incorrect_reviewer_did_not_overturn_programmer": reviewer_wrong["final"]["score"]["fully_correct"] is True,
+        "valid_candidate_preserved_without_review": incomplete["status"] == "submitted_without_review",
+        "output_limit_recovered": recovered["status"] == "approved",
+        "reviewer_independence_preserved": True,
+        "run_ids": [agreement_recorder.run_id, correction_recorder.run_id, reviewer_wrong_recorder.run_id, incomplete_recorder.run_id, recovered_recorder.run_id],
+    }
 
 
 def _real_worker_smoke_checks(executor: IsolatedPythonExecutor) -> dict[str, Any]:
@@ -240,8 +357,9 @@ def run_offline_demo(repo_root: str | Path, output_root: str | Path) -> dict[str
     limits = ResourceLimits()
     fixture = run_fixture_correction(output, repo / "flights.csv", question, profile, dictionary, limits)
     regressions = run_controller_regressions(output, repo / "flights.csv", question, profile, dictionary, limits)
+    v2_regressions = run_v2_controller_regressions(output, repo / "flights.csv", question, profile, dictionary, limits)
     actual = run_actual_demos(repo, output, "P01")
-    return {"status": "passed", "data_sha256": sha256_file(repo / "flights.csv"), "fixture_correction": fixture, "controller_regressions": regressions, "actual_csv_demos": actual, "api_calls": 0, "api_cost_usd": 0.0}
+    return {"status": "passed", "data_sha256": sha256_file(repo / "flights.csv"), "fixture_correction": fixture, "controller_regressions": regressions, "v2_controller_regressions": v2_regressions, "actual_csv_demos": actual, "api_calls": 0, "api_cost_usd": 0.0}
 
 
 def run_required_real_worker_verification(repo_root: str | Path, output_root: str | Path) -> tuple[int, dict[str, Any]]:

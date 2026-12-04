@@ -1,0 +1,212 @@
+{
+  "run_id": "team-Q09-dd87a94a0d",
+  "condition": "team",
+  "question_id": "Q09",
+  "question": "Among flights departing at least 15 minutes late with known arrival delay, what percentage arrived early? Return eligible count, negative-arrival-delay count, and percentage to two decimals.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2392,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-a2684a8fbf7c4d798ec632ca544d3d8d",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2390,
+          "execution_id": "exec-785702a9477c4dafa06e26e8ad8c31b5",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2465,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-8be8bfc8bddb44f48b697b4cb8ee2169",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2463,
+          "execution_id": "exec-89ae8f2273a64404ba4e6049560b4ff5",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4903
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 90671,
+    "output_tokens": 3021,
+    "estimated_cost_usd": 0.10577599999999998,
+    "model_calls": 11,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T02:20:55.492427+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        },
+        "evidence": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        }
+      },
+      "execution_ids": [
+        "exec-3b879811d358468f837400e7d24f3642"
+      ],
+      "score": {
+        "question_id": "Q09",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        },
+        "evidence": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        }
+      },
+      "execution_ids": [
+        "exec-3b879811d358468f837400e7d24f3642"
+      ],
+      "score": {
+        "question_id": "Q09",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-9b5a415b335c4491998059da06f6da8b",
+      "exec-3b879811d358468f837400e7d24f3642",
+      "exec-ba32d01cd19440128a2f6d3ab3869b93",
+      "exec-2fe7eba72fe6473693d767244ff39921",
+      "exec-71c11d5844264d8dac3f88cb5519c1c9"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-9b5a415b335c4491998059da06f6da8b",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-ba32d01cd19440128a2f6d3ab3869b93",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:21:38.589939+00:00"
+}

@@ -1,0 +1,363 @@
+{
+  "run_id": "team-Q02-c7e859bf44",
+  "condition": "team",
+  "question_id": "Q02",
+  "question": "Which calendar month had the most scheduled flight records? Return monthly counts and all tied winning months. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_months as an array. Evidence has one row per month, not one row per flight.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2625,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-b93da147263a4005833481fb2569ec2e",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2622,
+          "execution_id": "exec-9903e37c727d4411af9a3d0cc7d33346",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2779,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-d84bdce66feb4616a963d68838650584",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2776,
+          "execution_id": "exec-abf3a2afe91f454896a2eaf7fd45606b",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 5451
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 71473,
+    "output_tokens": 2583,
+    "estimated_cost_usd": 0.08438799999999999,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:09:39.464564+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "winning_months": [
+          7
+        ],
+        "max_count": 29425
+      },
+      "evidence": {
+        "rows": [
+          {
+            "month": 1,
+            "count": 27004
+          },
+          {
+            "month": 2,
+            "count": 24951
+          },
+          {
+            "month": 3,
+            "count": 28834
+          },
+          {
+            "month": 4,
+            "count": 28330
+          },
+          {
+            "month": 5,
+            "count": 28796
+          },
+          {
+            "month": 6,
+            "count": 28243
+          },
+          {
+            "month": 7,
+            "count": 29425
+          },
+          {
+            "month": 8,
+            "count": 29327
+          },
+          {
+            "month": 9,
+            "count": 27574
+          },
+          {
+            "month": 10,
+            "count": 28889
+          },
+          {
+            "month": 11,
+            "count": 27268
+          },
+          {
+            "month": 12,
+            "count": 28135
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-dab2fb2888ea4d05897cc7ed9cfddf4d",
+    "comparison": {
+      "independent_execution_id": "exec-dab2fb2888ea4d05897cc7ed9cfddf4d",
+      "candidate_execution_id": "exec-a9a9fa8da0c84b4fbf80495ee658a669",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "DIRECT COMPARISON:\n\nBoth candidates produce identical results:\n\n**Answer Agreement:**\n- Both report winning_months: [7] (July is the sole winner)\n- Both report max_count: 29425 flight records\n\n**Evidence Agreement:**\n- Both provide evidence.rows with 12 keyed rows, one per calendar month (1\u201312)\n- All 12 month/count pairs are identical:\n  - Month 1: 27004, Month 2: 24951, Month 3: 28834, Month 4: 28330\n  - Month 5: 28796, Month 6: 28243, Month 7: 29425, Month 8: 29327\n  - Month 9: 27574, Month 10: 28889, Month 11: 27268, Month 12: 28135\n\n**Output Contract Compliance:**\n- Both follow field_shapes exactly: answer.winning_months is an array, answer.max_count is an integer, evidence.rows is an array of keyed objects\n- Both include required evidence fields: rows.month and rows.count\n- Counts are exact integers; winning_months are exact identifiers\n\n**Methodology Alignment:**\n- Both grouped all 336,776 flight records by the 'month' field\n- Both counted records per month correctly\n- Both identified the maximum (July with 29,425) and correctly determined no ties\n\n**Result:**\nNo discrepancies. The reviewer (independent) execution exec-dab2fb2888ea4d05897cc7ed9cfddf4d and programmer candidate execution exec-a9a9fa8da0c84b4fbf80495ee658a669 are in perfect agreement across answer, evidence, units, and assumptions.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_months": [
+            7
+          ],
+          "max_count": 29425
+        },
+        "evidence": {
+          "rows": [
+            {
+              "month": 1,
+              "count": 27004
+            },
+            {
+              "month": 2,
+              "count": 24951
+            },
+            {
+              "month": 3,
+              "count": 28834
+            },
+            {
+              "month": 4,
+              "count": 28330
+            },
+            {
+              "month": 5,
+              "count": 28796
+            },
+            {
+              "month": 6,
+              "count": 28243
+            },
+            {
+              "month": 7,
+              "count": 29425
+            },
+            {
+              "month": 8,
+              "count": 29327
+            },
+            {
+              "month": 9,
+              "count": 27574
+            },
+            {
+              "month": 10,
+              "count": 28889
+            },
+            {
+              "month": 11,
+              "count": 27268
+            },
+            {
+              "month": 12,
+              "count": 28135
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-a9a9fa8da0c84b4fbf80495ee658a669"
+      ],
+      "score": {
+        "question_id": "Q02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_months": [
+            7
+          ],
+          "max_count": 29425
+        },
+        "evidence": {
+          "rows": [
+            {
+              "month": 1,
+              "count": 27004
+            },
+            {
+              "month": 2,
+              "count": 24951
+            },
+            {
+              "month": 3,
+              "count": 28834
+            },
+            {
+              "month": 4,
+              "count": 28330
+            },
+            {
+              "month": 5,
+              "count": 28796
+            },
+            {
+              "month": 6,
+              "count": 28243
+            },
+            {
+              "month": 7,
+              "count": 29425
+            },
+            {
+              "month": 8,
+              "count": 29327
+            },
+            {
+              "month": 9,
+              "count": 27574
+            },
+            {
+              "month": 10,
+              "count": 28889
+            },
+            {
+              "month": 11,
+              "count": 27268
+            },
+            {
+              "month": 12,
+              "count": 28135
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-a9a9fa8da0c84b4fbf80495ee658a669"
+      ],
+      "score": {
+        "question_id": "Q02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-cd9bf891444c43afb3b6f986e326c0d6",
+      "exec-a9a9fa8da0c84b4fbf80495ee658a669",
+      "exec-dab2fb2888ea4d05897cc7ed9cfddf4d"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:10:15.966660+00:00"
+}

@@ -1,0 +1,297 @@
+{
+  "run_id": "baseline-Q06-b27bd4f174",
+  "condition": "baseline",
+  "question_id": "Q06",
+  "question": "Among carriers with at least 1,000 recorded arrival delays, which had the lowest mean signed arrival delay? Return eligible carriers, observation counts, and means in minutes to two decimals; rank using unrounded means. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_carriers as an array. Evidence has one row per eligible carrier.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2263,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-e09aa924b40945e7be90ca1c207c661a",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2260,
+          "execution_id": "exec-5ef17ad6bf764cfca20aef8cba6a6bb0",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2065,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-09546aadf8bc41d8865d02478c744a4f",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2063,
+          "execution_id": "exec-c8eb7aeac4ec4d96b9e1d70620e28293",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4375
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 116451,
+    "output_tokens": 2252,
+    "estimated_cost_usd": 0.127711,
+    "model_calls": 8,
+    "stop_reason": "tool_use"
+  },
+  "status": "complete",
+  "started_at": "2026-12-04T03:17:28.491136+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "complete",
+    "terminal_state": "complete",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "AA"
+          ],
+          "lowest_mean_minutes": 0.36
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "9E",
+              "observation_count": 17294,
+              "mean_minutes": 7.38
+            },
+            {
+              "carrier": "AA",
+              "observation_count": 31947,
+              "mean_minutes": 0.36
+            },
+            {
+              "carrier": "B6",
+              "observation_count": 54049,
+              "mean_minutes": 9.46
+            },
+            {
+              "carrier": "DL",
+              "observation_count": 47658,
+              "mean_minutes": 1.64
+            },
+            {
+              "carrier": "EV",
+              "observation_count": 51108,
+              "mean_minutes": 15.8
+            },
+            {
+              "carrier": "FL",
+              "observation_count": 3175,
+              "mean_minutes": 20.12
+            },
+            {
+              "carrier": "MQ",
+              "observation_count": 25037,
+              "mean_minutes": 10.77
+            },
+            {
+              "carrier": "UA",
+              "observation_count": 57782,
+              "mean_minutes": 3.56
+            },
+            {
+              "carrier": "US",
+              "observation_count": 19831,
+              "mean_minutes": 2.13
+            },
+            {
+              "carrier": "VX",
+              "observation_count": 5116,
+              "mean_minutes": 1.76
+            },
+            {
+              "carrier": "WN",
+              "observation_count": 12044,
+              "mean_minutes": 9.65
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-dd4778a526954c1599932d1af64a2dbc"
+      ],
+      "score": {
+        "question_id": "Q06",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "AA"
+          ],
+          "lowest_mean_minutes": 0.36
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "9E",
+              "observation_count": 17294,
+              "mean_minutes": 7.38
+            },
+            {
+              "carrier": "AA",
+              "observation_count": 31947,
+              "mean_minutes": 0.36
+            },
+            {
+              "carrier": "B6",
+              "observation_count": 54049,
+              "mean_minutes": 9.46
+            },
+            {
+              "carrier": "DL",
+              "observation_count": 47658,
+              "mean_minutes": 1.64
+            },
+            {
+              "carrier": "EV",
+              "observation_count": 51108,
+              "mean_minutes": 15.8
+            },
+            {
+              "carrier": "FL",
+              "observation_count": 3175,
+              "mean_minutes": 20.12
+            },
+            {
+              "carrier": "MQ",
+              "observation_count": 25037,
+              "mean_minutes": 10.77
+            },
+            {
+              "carrier": "UA",
+              "observation_count": 57782,
+              "mean_minutes": 3.56
+            },
+            {
+              "carrier": "US",
+              "observation_count": 19831,
+              "mean_minutes": 2.13
+            },
+            {
+              "carrier": "VX",
+              "observation_count": 5116,
+              "mean_minutes": 1.76
+            },
+            {
+              "carrier": "WN",
+              "observation_count": 12044,
+              "mean_minutes": 9.65
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-dd4778a526954c1599932d1af64a2dbc"
+      ],
+      "score": {
+        "question_id": "Q06",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-dd4778a526954c1599932d1af64a2dbc",
+      "exec-4323bcb71d8445d7a84529cf3bc0b70a",
+      "exec-3cfd16eeeda54ba5bc93cb9b819ef12a"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:18:02.040838+00:00"
+}

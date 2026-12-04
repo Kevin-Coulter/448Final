@@ -1,0 +1,124 @@
+{
+  "run_id": "team-fixture-correction-Q07-a32947c0a7",
+  "condition": "team-fixture-correction",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "run_kind": "scripted",
+  "configuration_revision": "current-working-tree",
+  "preflight": null,
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:34:25.122564+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 33.33
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "late_count": 1,
+              "observed_count": 3,
+              "origin": "EWR",
+              "percentage": 33.33
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-scripted-0c0a0228deea42989d1548265ff113f6"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": false,
+        "evidence_correct": false,
+        "answer_mismatches": [
+          "answer.rate_by_origin.EWR: expected 50.0 (within 0.005), got 33.33"
+        ],
+        "evidence_mismatches": [
+          "evidence.rows[('EWR',)].observed_count: expected exact value 2, got 3",
+          "evidence.rows[('EWR',)].percentage: expected 50.0 (within 0.005), got 33.33"
+        ],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 50.0
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "late_count": 1,
+              "observed_count": 2,
+              "origin": "EWR",
+              "percentage": 50.0
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-scripted-77f89f9eb6184f0aac6be2393520a039"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-scripted-0c0a0228deea42989d1548265ff113f6",
+      "exec-scripted-f513a802fbbb409bb88ea9cab78c16a0",
+      "exec-scripted-77f89f9eb6184f0aac6be2393520a039",
+      "exec-scripted-a89c3ca4e8534574973e574e8c65dc0f"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_verdict",
+      "team.reviewer_final_check",
+      "team.reviewer_final_verdict"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:34:25.145562+00:00"
+}

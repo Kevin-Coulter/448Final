@@ -1,0 +1,339 @@
+{
+  "run_id": "team-Q04-05501ad5b2",
+  "condition": "team",
+  "question_id": "Q04",
+  "question": "Which carrier served the most distinct destinations from JFK? Return distinct-destination counts by carrier and all tied winners. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_carriers as an array. Evidence has one row per carrier.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2454,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-57793f981fa045709e65de0e4f70cfef",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2452,
+          "execution_id": "exec-2be8a8bb85264788b08d9f99a5af8cfc",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2249,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-8422dc0895384d79a6f73436e9927294",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2247,
+          "execution_id": "exec-3b748fafc0324660ae9fed4c313c54c9",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4750
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 72172,
+    "output_tokens": 3220,
+    "estimated_cost_usd": 0.08827200000000002,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:12:58.845651+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "winning_carriers": [
+          "B6"
+        ],
+        "max_distinct_destinations": 42
+      },
+      "evidence": {
+        "rows": [
+          {
+            "carrier": "B6",
+            "distinct_destinations": 42
+          },
+          {
+            "carrier": "9E",
+            "distinct_destinations": 34
+          },
+          {
+            "carrier": "DL",
+            "distinct_destinations": 29
+          },
+          {
+            "carrier": "AA",
+            "distinct_destinations": 17
+          },
+          {
+            "carrier": "MQ",
+            "distinct_destinations": 11
+          },
+          {
+            "carrier": "VX",
+            "distinct_destinations": 5
+          },
+          {
+            "carrier": "US",
+            "distinct_destinations": 3
+          },
+          {
+            "carrier": "EV",
+            "distinct_destinations": 3
+          },
+          {
+            "carrier": "UA",
+            "distinct_destinations": 2
+          },
+          {
+            "carrier": "HA",
+            "distinct_destinations": 1
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-dfb7602cbd3349a697413d2a1b2c19e5",
+    "comparison": {
+      "independent_execution_id": "exec-dfb7602cbd3349a697413d2a1b2c19e5",
+      "candidate_execution_id": "exec-b85a81a4afa34b6e9241688228107f51",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both the independent (reviewer) execution and programmer candidate execution produce identical results. Answer: B6 is the sole winning carrier with 42 distinct destinations from JFK; max_distinct_destinations is 42. Evidence: Both provide the same 10 carriers sorted by distinct destination counts (B6=42, 9E=34, DL=29, AA=17, MQ=11, VX=5, US=3, EV=3, UA=2, HA=1). Methodology is identical: filter for JFK origin with non-missing carrier and destination, group by carrier, count distinct destinations, identify maximum, and return all tied winners. No discrepancies in units, precision, structure, or assumptions. Both comply fully with the output contract.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "B6"
+          ],
+          "max_distinct_destinations": 42
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "B6",
+              "distinct_destinations": 42
+            },
+            {
+              "carrier": "9E",
+              "distinct_destinations": 34
+            },
+            {
+              "carrier": "DL",
+              "distinct_destinations": 29
+            },
+            {
+              "carrier": "AA",
+              "distinct_destinations": 17
+            },
+            {
+              "carrier": "MQ",
+              "distinct_destinations": 11
+            },
+            {
+              "carrier": "VX",
+              "distinct_destinations": 5
+            },
+            {
+              "carrier": "US",
+              "distinct_destinations": 3
+            },
+            {
+              "carrier": "EV",
+              "distinct_destinations": 3
+            },
+            {
+              "carrier": "UA",
+              "distinct_destinations": 2
+            },
+            {
+              "carrier": "HA",
+              "distinct_destinations": 1
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-b85a81a4afa34b6e9241688228107f51"
+      ],
+      "score": {
+        "question_id": "Q04",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_carriers": [
+            "B6"
+          ],
+          "max_distinct_destinations": 42
+        },
+        "evidence": {
+          "rows": [
+            {
+              "carrier": "B6",
+              "distinct_destinations": 42
+            },
+            {
+              "carrier": "9E",
+              "distinct_destinations": 34
+            },
+            {
+              "carrier": "DL",
+              "distinct_destinations": 29
+            },
+            {
+              "carrier": "AA",
+              "distinct_destinations": 17
+            },
+            {
+              "carrier": "MQ",
+              "distinct_destinations": 11
+            },
+            {
+              "carrier": "VX",
+              "distinct_destinations": 5
+            },
+            {
+              "carrier": "US",
+              "distinct_destinations": 3
+            },
+            {
+              "carrier": "EV",
+              "distinct_destinations": 3
+            },
+            {
+              "carrier": "UA",
+              "distinct_destinations": 2
+            },
+            {
+              "carrier": "HA",
+              "distinct_destinations": 1
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-b85a81a4afa34b6e9241688228107f51"
+      ],
+      "score": {
+        "question_id": "Q04",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-7401cd5e7f1c4744ab35cef5c87e5d63",
+      "exec-b85a81a4afa34b6e9241688228107f51",
+      "exec-dfb7602cbd3349a697413d2a1b2c19e5"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:13:40.613685+00:00"
+}

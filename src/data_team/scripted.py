@@ -11,7 +11,7 @@ PILOT_P01_CODE = """destinations = sorted(df['dest'].dropna().astype(str).unique
 print(json.dumps({'answer': {'distinct_count': len(destinations)}, 'evidence': {'destinations': destinations}}))
 """
 
-PILOT_P01_CHECK_CODE = """print({'distinct_count_check': int(df['dest'].nunique(dropna=True))})
+PILOT_P01_CHECK_CODE = """print(json.dumps({'distinct_count_check': int(df['dest'].nunique(dropna=True))}))
 """
 
 PILOT_P02_CODE = """eligible = df['distance'].notna() & df['air_time'].notna() & df['air_time'].gt(0)
@@ -22,7 +22,7 @@ print(json.dumps(result))
 
 PILOT_P02_CHECK_CODE = """eligible = df['distance'].notna() & df['air_time'].notna() & df['air_time'].gt(0)
 speed_mph = df.loc[eligible, 'distance'] * 60.0 / df.loc[eligible, 'air_time']
-print({'eligible_count_check': int(len(speed_mph)), 'median_mph_check': float(speed_mph.median())})
+print(json.dumps({'eligible_count_check': int(len(speed_mph)), 'median_mph_check': float(speed_mph.median())}))
 """
 
 

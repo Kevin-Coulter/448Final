@@ -1,0 +1,288 @@
+{
+  "run_id": "baseline-Q07-6ad4cb5c61",
+  "condition": "baseline",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2393,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-4b984bb756424d02920366e9cfcb2bcc",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2390,
+          "execution_id": "exec-87565c79deb248969e5ece6fb4e1ee2d",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2401,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-7802087f78064b10a88858c82660e7d9",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2400,
+          "execution_id": "exec-2fb9137e9f13415ba063cb9ec8de6ad4",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4846
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 153214,
+    "output_tokens": 4479,
+    "estimated_cost_usd": 0.17560900000000002,
+    "model_calls": 11,
+    "stop_reason": "tool_use"
+  },
+  "status": "complete",
+  "started_at": "2026-12-04T02:16:58.124271+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "complete",
+    "terminal_state": "complete",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-769461ba1a724eccaa10cbb6b733a6ee"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": false,
+        "evidence_correct": true,
+        "answer_mismatches": [
+          "answer.rate_by_origin: expected object, got list"
+        ],
+        "evidence_mismatches": [],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-769461ba1a724eccaa10cbb6b733a6ee"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": false,
+        "evidence_correct": true,
+        "answer_mismatches": [
+          "answer.rate_by_origin: expected object, got list"
+        ],
+        "evidence_mismatches": [],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-88d62fb1d77d455084a5fc81300a22e1",
+      "exec-f54cd853c21f4f628c2a43b566f92f47",
+      "exec-dbb3770c186841719eeb2bd4a0209b10",
+      "exec-769461ba1a724eccaa10cbb6b733a6ee",
+      "exec-0c84d395a4cb48caae12937a38552f70",
+      "exec-dab5dce1459d4b0c9407928d23d88ebe",
+      "exec-7d6bd666ddd741a2b934dad5e3b4441e"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-88d62fb1d77d455084a5fc81300a22e1",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-f54cd853c21f4f628c2a43b566f92f47",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 9, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "baseline",
+        "execution_id": "exec-7d6bd666ddd741a2b934dad5e3b4441e",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<generated>\", line 1\n    print(json.dumps({\"answer\": {\"rate_by_origin\": [{\"origin\": \"EWR\", \"late_count\": 30847, \"observed_count\": 117127, \"percentage\": 26.34}, {\"origin\": \"JFK\", \"late_count\": 25849, \"observed_count\": 109079, \"percentage\": 23.7}, {\"origin\": \"LGA\", \"late_count\": 23404, \"observed_count\": 101140, \"percentage\": 23.14}]}, \"evidence\": {\"rows\": [{\"origin\": \"EWR\", \"late_count\": 30847, \"observed_count\": 117127, \"percentage\": 26.34}, {\"origin\": \"JFK\", \"late_count\": 25849, \"observed_count\": 109079, \"percentage\": 23.7}, {\"origin\": \"LGA\", \"late_count\": 23404, \"observed_count\": 101140, \"percentage\": 23.14}]}})\n         ^\nSyntaxError: '(' was never closed\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:18:02.482962+00:00"
+}

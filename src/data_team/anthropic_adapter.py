@@ -35,6 +35,7 @@ STAGE_ACTIONS: dict[str, dict[str, Any]] = {
     "team.programmer_execute": {"required_any": ["code", "execution_id"], "description": "{\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result."},
     "team.programmer_submit_provisional": {"required_any": ["execution_id", "from_execution"], "description": "{\"execution_id\": \"successful-programmer-execution-id\"}"},
     "team.reviewer_before_disclosure": {"required": ["independent_check"], "description": "{\"independent_check\": \"...\"}"},
+    "team.reviewer_compare": {"required": ["independent_execution_id", "candidate_execution_id", "matches", "explanation"], "description": "Compare the two saved public candidates directly; do not run Python. Set matches to a boolean, cite both execution IDs, and explain any discrepancy. If they disagree, identify the candidate supported by the executed evidence."},
     "team.reviewer_execute": {"required": ["code"], "description": "{\"code\": \"...\"}"},
     "team.reviewer_verdict": {"required": ["decision"], "description": "{\"decision\": \"approve\"|\"request_correction\"}"},
     "team.correction": {"required_any": ["code", "execution_id"], "description": "{\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result."},
@@ -278,6 +279,8 @@ def _validate_stage_action(stage: str, action: dict[str, Any]) -> None:
         raise ModelResponseError(f"model action for {stage} requires one of: {', '.join(spec['required_any'])}", status="invalid_stage_action", stop_reason="end_turn", usage={})
     if stage in {"team.reviewer_verdict", "team.reviewer_final_verdict"} and action.get("decision") not in {"approve", "request_correction"}:
         raise ModelResponseError(f"invalid reviewer decision for {stage}", status="invalid_stage_action", stop_reason="end_turn", usage={})
+    if stage == "team.reviewer_compare" and not isinstance(action.get("matches"), bool):
+        raise ModelResponseError("reviewer comparison matches must be boolean", status="invalid_stage_action", stop_reason="end_turn", usage={})
 
 
 def _stage_action_tool(stage: str) -> dict[str, Any]:
@@ -288,10 +291,16 @@ def _stage_action_tool(stage: str) -> dict[str, Any]:
             properties[key] = {"type": "string"}
         elif key in {"execution_id", "from_execution", "action", "independent_check"}:
             properties[key] = {"type": "string"}
+        elif key in {"independent_execution_id", "candidate_execution_id", "explanation", "issue", "correct_candidate"}:
+            properties[key] = {"type": "string"}
+        elif key == "matches":
+            properties[key] = {"type": "boolean"}
         elif key == "plan":
             properties[key] = {"type": "object", "additionalProperties": True}
         elif key == "decision":
             properties[key] = {"type": "string", "enum": ["approve", "request_correction"]}
+        if key == "correct_candidate":
+            properties[key] = {"type": "string", "enum": ["programmer", "reviewer", "unclear"]}
     schema: dict[str, Any] = {"type": "object", "properties": properties, "additionalProperties": False}
     if spec.get("required"):
         schema["required"] = spec["required"]
@@ -301,8 +310,9 @@ def _stage_action_tool(stage: str) -> dict[str, Any]:
 def anthropic_tools(stage: str | None = None) -> list[dict[str, Any]]:
     tools = [
         {"name": "inspect_dataset", "description": "Inspect the public flights dataset.", "input_schema": {"type": "object", "properties": {"operation": {"type": "string", "enum": ["profile", "column_summary", "sample"]}, "columns": {"type": "array", "items": {"type": "string"}}, "sample_rows": {"type": "integer"}}, "required": ["operation"]}},
-        {"name": "execute_python", "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.", "input_schema": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}},
     ]
+    if stage not in {"team.reviewer_compare", "team.reviewer_verdict", "team.reviewer_final_verdict"}:
+        tools.append({"name": "execute_python", "description": "Execute compact model-written pandas code in the restricted worker. The worker already provides pd, json, and df; do not import modules. Print exactly one bounded JSON candidate or check, with no prose or row-per-record dump.", "input_schema": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}})
     if stage in STAGE_ACTIONS:
         tools.append(_stage_action_tool(stage))
     return tools

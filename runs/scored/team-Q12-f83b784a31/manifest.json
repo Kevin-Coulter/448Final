@@ -1,0 +1,193 @@
+{
+  "run_id": "team-Q12-f83b784a31",
+  "condition": "team",
+  "question_id": "Q12",
+  "question": "Which origin had the largest increase in delayed-arrival rate from Q1 to Q3? Use scheduled quarter and recorded arrival delays. Return quarterly numerators, denominators, rates to two decimals, and Q3 minus Q1 in percentage points for each origin.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2989,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-d513e777eb5946c3a8a69815f6ecb9b1",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2987,
+          "execution_id": "exec-0e89c6fac2664458b2c354cda05ed055",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2686,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-5e02e9ac4f844832b6b4438a2f0a853a",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2683,
+          "execution_id": "exec-9b2341b11f9445b19bb59dd2cb1df258",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 5723
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 167223,
+    "output_tokens": 8154,
+    "estimated_cost_usd": 0.20799299999999998,
+    "model_calls": 16,
+    "stop_reason": "tool_use"
+  },
+  "status": "submission_error",
+  "started_at": "2026-12-04T02:26:28.994709+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "submission_error",
+    "terminal_state": "failed",
+    "verdict": null,
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [
+        "exec-de34dda7135041fe9a223575a0c60c10"
+      ],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action_retry",
+      "validation_error": "execution exec-de34dda7135041fe9a223575a0c60c10 has status error: Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+    },
+    "final": null,
+    "execution_ids": [
+      "exec-ff1d63b5b7eb4b49aa6fa4e5955d12ad",
+      "exec-5ddd2075a4cf44c4be3c43b165e15bc3",
+      "exec-f3cd623d6b3646adabafa45d238e053d",
+      "exec-dd470820c4984a2cbc5973d40c54ca95",
+      "exec-bb9e46919355438e80c732581478420b",
+      "exec-7cf232cc1e5e47f1b51062cc2aa98da0",
+      "exec-650f0045fb5e4dea9729bad40660db2c",
+      "exec-de34dda7135041fe9a223575a0c60c10",
+      "exec-limit-52faec1bd9c648719f4998de022845c1",
+      "exec-limit-39b0e8985bca4ded8943b08e624c46c8"
+    ],
+    "reviewer_pre_disclosure_stages": [],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-ff1d63b5b7eb4b49aa6fa4e5955d12ad",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-5ddd2075a4cf44c4be3c43b165e15bc3",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 5, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-dd470820c4984a2cbc5973d40c54ca95",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nNameError: name 'quarterly_stats' is not defined\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-7cf232cc1e5e47f1b51062cc2aa98da0",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 6, in <module>\nNameError: name 'quarterly_stats' is not defined\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-de34dda7135041fe9a223575a0c60c10",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:28:07.147115+00:00"
+}

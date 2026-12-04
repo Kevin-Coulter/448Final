@@ -19,7 +19,7 @@ from typing import Any
 
 import pandas as pd
 
-from .data import deterministic_sample, load_flights
+from .data import deterministic_sample, load_flights, sha256_file
 
 
 TOOL_DOCUMENTATION = {
@@ -57,9 +57,10 @@ def resolve_container_executable(name: str) -> str | None:
 @dataclass(frozen=True)
 class ResourceLimits:
     timeout_seconds: float = 10.0
+    preflight_timeout_seconds: float = 30.0
     memory_mb: int = 512
     output_chars: int = 12_000
-    max_python_calls: int = 8
+    max_python_calls: int = 10
     max_correction_cycles: int = 1
 
 
@@ -178,7 +179,7 @@ class IsolatedPythonExecutor:
             "credentials_mount": False,
         }
 
-    def execute(self, code: str) -> ToolResult:
+    def execute(self, code: str, *, timeout_seconds: float | None = None) -> ToolResult:
         started = time.perf_counter()
         request_id = f"python-{uuid.uuid4().hex}"
         execution_id = f"exec-{uuid.uuid4().hex}"
@@ -191,6 +192,7 @@ class IsolatedPythonExecutor:
             )
         backend = self.backend["backend"]
         executable = self.backend["executable"]
+        execution_timeout = self.limits.timeout_seconds if timeout_seconds is None else timeout_seconds
         with tempfile.TemporaryDirectory(prefix="cmpsc448-worker-") as temp_dir:
             temp = Path(temp_dir)
             code_path = temp / "code.py"
@@ -208,22 +210,75 @@ class IsolatedPythonExecutor:
                 self.backend["image"], "python", "/workspace/container_worker.py",
             ]
             try:
-                completed = subprocess.run(command, input="{}", capture_output=True, text=True, encoding="utf-8", timeout=self.limits.timeout_seconds)
+                completed = subprocess.run(command, input="{}", capture_output=True, text=True, encoding="utf-8", timeout=execution_timeout)
             except subprocess.TimeoutExpired as exc:
                 cleanup = subprocess.run([executable, "rm", "-f", execution_id], capture_output=True, text=True, timeout=5)
                 cleanup_verified = cleanup.returncode == 0 or "No such container" in cleanup.stderr
-                return ToolResult("execute_python", request_id, "timeout", {"cleanup_verified": cleanup_verified}, f"worker timed out after {self.limits.timeout_seconds}s", int((time.perf_counter() - started) * 1000), execution_id=execution_id, isolation_backend=backend, isolation_verified=True, isolation_settings={**self.isolation_settings, "timeout_cleanup_verified": cleanup_verified})
+                return ToolResult("execute_python", request_id, "timeout", {"cleanup_verified": cleanup_verified}, f"worker timed out after {execution_timeout}s", int((time.perf_counter() - started) * 1000), execution_id=execution_id, isolation_backend=backend, isolation_verified=True, isolation_settings={**self.isolation_settings, "timeout_cleanup_verified": cleanup_verified})
             if completed.returncode != 0:
-                return ToolResult("execute_python", request_id, "error", completed.stdout[-self.limits.output_chars:], completed.stderr[-self.limits.output_chars:] or f"container exit {completed.returncode}", int((time.perf_counter() - started) * 1000), execution_id=execution_id, exit_status=completed.returncode, isolation_backend=backend, isolation_verified=True, isolation_settings=self.isolation_settings)
+                errors = completed.stderr[-self.limits.output_chars:] or f"container exit {completed.returncode}"
+                if "__import__" in errors:
+                    errors += " Worker note: pd, json, and df are already provided; do not import modules."
+                return ToolResult("execute_python", request_id, "error", completed.stdout[-self.limits.output_chars:], errors, int((time.perf_counter() - started) * 1000), execution_id=execution_id, exit_status=completed.returncode, isolation_backend=backend, isolation_verified=True, isolation_settings=self.isolation_settings)
             try:
                 payload = json.loads(completed.stdout)
             except json.JSONDecodeError:
                 return ToolResult("execute_python", request_id, "error", completed.stdout[-self.limits.output_chars:], "worker returned invalid JSON", int((time.perf_counter() - started) * 1000), execution_id=execution_id, exit_status=completed.returncode, isolation_backend=backend, isolation_verified=True, isolation_settings=self.isolation_settings)
+            errors = payload.get("errors")
+            if isinstance(errors, str) and "__import__" in errors:
+                errors += " Worker note: pd, json, and df are already provided; do not import modules."
             return ToolResult(
                 "execute_python", request_id, payload.get("status", "error"), payload.get("stdout", "")[:self.limits.output_chars],
-                payload.get("errors"), int((time.perf_counter() - started) * 1000), execution_id=execution_id,
+                errors, int((time.perf_counter() - started) * 1000), execution_id=execution_id,
                 exit_status=completed.returncode, isolation_backend=backend, isolation_verified=True, isolation_settings=self.isolation_settings,
             )
+
+
+def run_worker_preflight(executor: IsolatedPythonExecutor, *, expected_data_sha256: str, expected_row_count: int, attempts: int = 2) -> dict[str, Any]:
+    """Verify the local dataset and run bounded readiness probes without model transport."""
+    started = time.perf_counter()
+    actual_data_sha256 = sha256_file(executor.csv_path)
+    hash_verified = actual_data_sha256 == expected_data_sha256
+    result: dict[str, Any] = {
+        "passed": False,
+        "api_calls": 0,
+        "backend": executor.backend,
+        "hash_verified": hash_verified,
+        "expected_data_sha256": expected_data_sha256,
+        "actual_data_sha256": actual_data_sha256,
+        "probes": [],
+    }
+    if not executor.backend.get("available"):
+        result["reason"] = executor.backend.get("reason", "worker unavailable")
+        result["preflight_duration_ms"] = int((time.perf_counter() - started) * 1000)
+        return result
+    if not hash_verified:
+        result["reason"] = "dataset hash mismatch"
+        result["preflight_duration_ms"] = int((time.perf_counter() - started) * 1000)
+        return result
+    probe_code = "print(json.dumps({'pandas_ok': bool(df['dest'].notna().any()), 'row_count': int(len(df))}))"
+    for index in range(attempts):
+        probe_started = time.perf_counter()
+        probe = executor.execute(probe_code, timeout_seconds=executor.limits.preflight_timeout_seconds)
+        parsed: dict[str, Any] | None = None
+        if probe.status == "success":
+            try:
+                parsed = json.loads(str(probe.actual_output).strip())
+            except json.JSONDecodeError:
+                parsed = None
+        probe_passed = parsed == {"pandas_ok": True, "row_count": expected_row_count}
+        result["probes"].append({
+            "attempt": index + 1,
+            "passed": probe_passed,
+            "duration_ms": int((time.perf_counter() - probe_started) * 1000),
+            "result": probe.as_dict(),
+            "observed": parsed,
+        })
+    result["passed"] = hash_verified and len(result["probes"]) == attempts and all(item["passed"] for item in result["probes"])
+    if not result["passed"]:
+        result["reason"] = "one or more readiness probes failed"
+    result["preflight_duration_ms"] = int((time.perf_counter() - started) * 1000)
+    return result
 
 
 class DeterministicToolExecutor:

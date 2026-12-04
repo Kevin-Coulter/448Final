@@ -1,0 +1,256 @@
+{
+  "run_id": "team-Q05-ced33ff60e",
+  "condition": "team",
+  "question_id": "Q05",
+  "question": "How many distinct observed aircraft IDs appear at all three origins? Return the counts of distinct aircraft serving exactly one, exactly two, and exactly three origins. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return the exact-three-origin count as an integer. Evidence has one row for origin counts one, two, and three.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2354,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-a02d65fc0be44b07942002d29df31c00",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2351,
+          "execution_id": "exec-3cece5235f7544208df7973c959b83f2",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2368,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-0d224b93a08f4ace8ecec3f7cfad9c0d",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2366,
+          "execution_id": "exec-1f577380b66541a487c291c57f892561",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4768
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 79484,
+    "output_tokens": 3963,
+    "estimated_cost_usd": 0.09929899999999998,
+    "model_calls": 10,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:15:25.859611+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "aircraft_at_all_three_origins": 1048
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin_count": 1,
+            "distinct_aircraft_count": 1193
+          },
+          {
+            "origin_count": 2,
+            "distinct_aircraft_count": 1802
+          },
+          {
+            "origin_count": 3,
+            "distinct_aircraft_count": 1048
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-4daca7e6321a45aeb9fc7e593ff3e48d",
+    "comparison": {
+      "independent_execution_id": "exec-4daca7e6321a45aeb9fc7e593ff3e48d",
+      "candidate_execution_id": "exec-afaaec8a41f9403f9df401700a3608e4",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both candidates produce identical results: answer of 1048 aircraft at all three origins, and evidence showing 1193 aircraft at exactly 1 origin, 1802 at exactly 2 origins, and 1048 at exactly 3 origins. Both executions correctly filtered non-missing tailnum values, grouped by aircraft to count distinct origins per tailnum, and aggregated into the three requested categories. The output structure matches the contract exactly with answer and evidence objects containing the required keyed rows. No discrepancy detected.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "aircraft_at_all_three_origins": 1048
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin_count": 1,
+              "distinct_aircraft_count": 1193
+            },
+            {
+              "origin_count": 2,
+              "distinct_aircraft_count": 1802
+            },
+            {
+              "origin_count": 3,
+              "distinct_aircraft_count": 1048
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-afaaec8a41f9403f9df401700a3608e4"
+      ],
+      "score": {
+        "question_id": "Q05",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "aircraft_at_all_three_origins": 1048
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin_count": 1,
+              "distinct_aircraft_count": 1193
+            },
+            {
+              "origin_count": 2,
+              "distinct_aircraft_count": 1802
+            },
+            {
+              "origin_count": 3,
+              "distinct_aircraft_count": 1048
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-afaaec8a41f9403f9df401700a3608e4"
+      ],
+      "score": {
+        "question_id": "Q05",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-98add384340445fb9c0646693a1684b4",
+      "exec-a84c8b94d23849ebafe9083348acc306",
+      "exec-afaaec8a41f9403f9df401700a3608e4",
+      "exec-4daca7e6321a45aeb9fc7e593ff3e48d"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-a84c8b94d23849ebafe9083348acc306",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T03:16:15.494526+00:00"
+}

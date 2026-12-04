@@ -1,0 +1,161 @@
+{
+  "run_id": "baseline-P02-2c72814781",
+  "condition": "baseline",
+  "question_id": "P02",
+  "question": "What is the median individual flight speed in miles per hour among records with observed distance and positive air time? Return the median in mph and the eligible record count.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "post-fix-development-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2351,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-4302258a9be9407fbd0c32f95ea9551c",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2348,
+          "execution_id": "exec-38b13de18bbd4d5fafe59789ea94ef85",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2590,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-a2c8bc0e5b2149a58bc1cd24c8c8102b",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2587,
+          "execution_id": "exec-9c291956e4ee4c69985766ff61c4de37",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4989
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 112795,
+    "output_tokens": 2386,
+    "estimated_cost_usd": 0.124725,
+    "model_calls": 10,
+    "stop_reason": "tool_use"
+  },
+  "status": "submission_error",
+  "started_at": "2026-12-04T01:40:18.920598+00:00",
+  "terminal_state": "failed",
+  "outcome": {
+    "status": "submission_error",
+    "terminal_state": "failed",
+    "provisional": {
+      "label": "provisional",
+      "candidate": null,
+      "execution_ids": [],
+      "score": null,
+      "status": "unsupported",
+      "submission_method": "model_action_retry",
+      "validation_error": "no execution was referenced for submission"
+    },
+    "final": null,
+    "execution_ids": [
+      "exec-cb8beb59c8ee458eb34e221eb87e8021",
+      "exec-c97ceedfc6044585984efdd31898193c",
+      "exec-cd72f37a30904088a4eb5a76dbeab44e",
+      "exec-6d2e0459b827473d9ad65357c68c8289",
+      "exec-2a5b4aef4a1346009138aaac67011480",
+      "exec-fd363ccc7a77498293c8c74ec9876e38"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-cb8beb59c8ee458eb34e221eb87e8021",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-6d2e0459b827473d9ad65357c68c8289",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 4, in <module>\nNameError: name 'eligible' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T01:41:03.036322+00:00"
+}

@@ -1,0 +1,1063 @@
+{
+  "configuration_revision": "scored-freeze-v1",
+  "code_revision": "1aec05eb6f9fbc3b016dde65bbccd8aaaaa63414",
+  "working_tree_dirty_at_freeze": true,
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "max_output_tokens": 1200,
+    "max_tool_rounds": 8,
+    "pricing_usd_per_million": {
+      "input": 1.0,
+      "output": 5.0
+    }
+  },
+  "prompts": {
+    "system": "You are a data-science role in a controlled experiment. Use only public context and permitted tools. Never request or infer private scores.",
+    "stage_user_template": "{stage, context, instruction}; the instruction names the stage action contract and directs reuse of a successful execution_id for complete structured output.",
+    "reviewer_independence": "Reviewer before disclosure receives only the original public context and must commit a question-specific independent check and execution before team work is disclosed."
+  },
+  "tool_schemas": {
+    "by_stage": {
+      "null": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ],
+      "baseline.execute": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_baseline_execute",
+          "description": "Complete baseline.execute with the controller action. {\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "execution_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "baseline.inspect": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_baseline_inspect",
+          "description": "Complete baseline.inspect with the controller action. {\"action\": \"continue\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "action"
+            ]
+          }
+        }
+      ],
+      "baseline.self_check": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_baseline_self_check",
+          "description": "Complete baseline.self_check with the controller action. {\"code\": \"...\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ],
+      "baseline.submit_final": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_baseline_submit_final",
+          "description": "Complete baseline.submit_final with the controller action. {\"execution_id\": \"successful-current-attempt-id\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "execution_id": {
+                "type": "string"
+              },
+              "from_execution": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "baseline.submit_provisional": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_baseline_submit_provisional",
+          "description": "Complete baseline.submit_provisional with the controller action. {\"execution_id\": \"successful-current-attempt-id\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "execution_id": {
+                "type": "string"
+              },
+              "from_execution": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "team.analyst_plan": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_analyst_plan",
+          "description": "Complete team.analyst_plan with the controller action. {\"plan\": {\"goal\": \"...\", \"steps\": [\"...\"], \"output_format\": \"...\"}}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "plan"
+            ]
+          }
+        }
+      ],
+      "team.correction": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_correction",
+          "description": "Complete team.correction with the controller action. {\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "execution_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "team.programmer_execute": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_programmer_execute",
+          "description": "Complete team.programmer_execute with the controller action. {\"code\": \"...\"} for a new execution, or {\"execution_id\": \"successful-current-attempt-id\"} when execute_python already produced the complete result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "execution_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "team.programmer_submit_provisional": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_programmer_submit_provisional",
+          "description": "Complete team.programmer_submit_provisional with the controller action. {\"execution_id\": \"successful-programmer-execution-id\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "execution_id": {
+                "type": "string"
+              },
+              "from_execution": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "team.reviewer_before_disclosure": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_reviewer_before_disclosure",
+          "description": "Complete team.reviewer_before_disclosure with the controller action. {\"independent_check\": \"...\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "independent_check": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "independent_check"
+            ]
+          }
+        }
+      ],
+      "team.reviewer_execute": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_reviewer_execute",
+          "description": "Complete team.reviewer_execute with the controller action. {\"code\": \"...\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ],
+      "team.reviewer_final_check": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_reviewer_final_check",
+          "description": "Complete team.reviewer_final_check with the controller action. {\"code\": \"...\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ],
+      "team.reviewer_final_verdict": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_reviewer_final_verdict",
+          "description": "Complete team.reviewer_final_verdict with the controller action. {\"decision\": \"approve\"|\"request_correction\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "request_correction"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "decision"
+            ]
+          }
+        }
+      ],
+      "team.reviewer_verdict": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_reviewer_verdict",
+          "description": "Complete team.reviewer_verdict with the controller action. {\"decision\": \"approve\"|\"request_correction\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "request_correction"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "decision"
+            ]
+          }
+        }
+      ],
+      "team.submit_corrected": [
+        {
+          "name": "inspect_dataset",
+          "description": "Inspect the public flights dataset.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "profile",
+                  "column_summary",
+                  "sample"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sample_rows": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "name": "execute_python",
+          "description": "Execute model-written pandas code in the restricted worker. The code must print the candidate or evidence.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "complete_team_submit_corrected",
+          "description": "Complete team.submit_corrected with the controller action. {\"execution_id\": \"successful-current-attempt-id\"}",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "execution_id": {
+                "type": "string"
+              },
+              "from_execution": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  },
+  "resource_limits": {
+    "agent_python_timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "data": {
+    "path": "flights.csv",
+    "sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "row_count": 336776
+  },
+  "question_set": {
+    "path": "benchmark/questions.json",
+    "sha256": "922aa43247e5fed096835ab2c104726374421f8001c5c4ad63ef454eeafbefa5",
+    "ids": [
+      "P01",
+      "P02",
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12"
+    ],
+    "scored_ids": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12"
+    ]
+  },
+  "scorer": {
+    "evaluator_path": "benchmark/evaluator.py",
+    "evaluator_sha256": "da086a216b39e5a8e509201c5725730db290a51d9cabae06a4dd5d15aeca9baf",
+    "reference_key_path": "benchmark/private/reference_answer_key.json",
+    "reference_key_sha256": "2e3dcecdd3db0282317d5e4b92ab96716615a07768c4fd3baebfa283b150b1ee"
+  },
+  "run_order": "baseline first for odd-numbered scored questions, team first for even-numbered scored questions; one pair per question; no selective reruns",
+  "private_materials_excluded": true
+}

@@ -1,0 +1,275 @@
+{
+  "run_id": "team-Q03-1520c80a25",
+  "condition": "team",
+  "question_id": "Q03",
+  "question": "Which origin-destination routes tie for the greatest recorded distance? Return the maximum distance in miles, every tied route pair, and the eligible record count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return one winning_routes object per distinct maximum-distance route pair. Evidence has one row per distinct route, never one row per flight record.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2134,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-f4d30a6f9488441bb3903afd3688a4d9",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2132,
+          "execution_id": "exec-0f835a457cd04d95bfc5a79ce75aa830",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2250,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-ae1aab43e94a44d4a3062532d706d9f7",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2249,
+          "execution_id": "exec-33418a2cf75c4cd1ad1dac98620066b4",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4430
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 106864,
+    "output_tokens": 4941,
+    "estimated_cost_usd": 0.131569,
+    "model_calls": 15,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T03:11:37.429881+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "maximum_distance_miles": 4983,
+        "winning_routes": [
+          "JFK-HNL"
+        ],
+        "eligible_count": 336776
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "JFK",
+            "dest": "HNL",
+            "distance_miles": 4983
+          }
+        ],
+        "eligible_count": 336776
+      }
+    },
+    "independent_execution_id": "exec-d274604dbddb494d8379b3aa550f7771",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "maximum_distance_miles": 4983,
+          "winning_routes": [
+            {
+              "origin": "JFK",
+              "dest": "HNL"
+            }
+          ],
+          "eligible_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "JFK",
+              "dest": "HNL",
+              "distance_miles": 4983
+            }
+          ],
+          "eligible_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-9af5ac14239a42e087540769bc933c0c"
+      ],
+      "score": {
+        "question_id": "Q03",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "maximum_distance_miles": 4983,
+          "winning_routes": [
+            {
+              "origin": "JFK",
+              "dest": "HNL"
+            }
+          ],
+          "eligible_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "JFK",
+              "dest": "HNL",
+              "distance_miles": 4983
+            }
+          ],
+          "eligible_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-9af5ac14239a42e087540769bc933c0c"
+      ],
+      "score": {
+        "question_id": "Q03",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "submitted_without_review"
+    },
+    "execution_ids": [
+      "exec-46a4fef7e18046cb89fef7b815099d4f",
+      "exec-d2eaa019992940dcbb00d87b3f53bf58",
+      "exec-84cd7f82f11f482186dac4ccba12392d",
+      "exec-dfec73e496744ad5b3609764668c062b",
+      "exec-c13152ccb91846df9932bb566171c2d1",
+      "exec-9af5ac14239a42e087540769bc933c0c",
+      "exec-0592a93620604bde9fc5eef7a2d9064a",
+      "exec-80eeb0470f814a3e9f5e116980dd6908",
+      "exec-ef4d8ae2ee104ab9948030af82b57e88",
+      "exec-d274604dbddb494d8379b3aa550f7771"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-46a4fef7e18046cb89fef7b815099d4f",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-d2eaa019992940dcbb00d87b3f53bf58",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 15, in <module>\nKeyError: '__import__'\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-c13152ccb91846df9932bb566171c2d1",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-ef4d8ae2ee104ab9948030af82b57e88",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 12, in <module>\nNameError: name 'max_routes' is not defined\n"
+      }
+    ],
+    "review_failure": "disagreement must identify programmer, reviewer, or unclear candidate"
+  },
+  "ended_at": "2026-12-04T03:12:51.137082+00:00"
+}

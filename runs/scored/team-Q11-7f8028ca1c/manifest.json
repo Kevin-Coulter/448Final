@@ -1,0 +1,244 @@
+{
+  "run_id": "team-Q11-7f8028ca1c",
+  "condition": "team",
+  "question_id": "Q11",
+  "question": "At EWR, what is the flight-weighted mean arrival delay minus the equally weighted mean of daily means? Use observed delays and scheduled dates. Return that difference in minutes to two decimals as the answer. Support it with the two component means, eligible flight count, and eligible day count.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2678,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-7aa0201f499044ccb5431b85b1dd6965",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2675,
+          "execution_id": "exec-305fe08b5db0423684a88aa4f4cf7304",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 3184,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-38d19ae1579b49f18e451f1702a6aa16",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3181,
+          "execution_id": "exec-d76a115847d7420ba9fbe3bbc5c32041",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 5908
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 143511,
+    "output_tokens": 5418,
+    "estimated_cost_usd": 0.170601,
+    "model_calls": 17,
+    "stop_reason": "tool_use"
+  },
+  "status": "unresolved",
+  "started_at": "2026-12-04T02:24:58.815613+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "unresolved",
+    "terminal_state": "complete",
+    "verdict": "unresolved",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "difference_minutes": 0.05
+        },
+        "evidence": {
+          "summary": {
+            "flight_weighted_mean_minutes": 9.11,
+            "day_weighted_mean_minutes": 9.06,
+            "eligible_flights": 117127,
+            "eligible_days": 365
+          }
+        }
+      },
+      "execution_ids": [
+        "exec-89a91f07d7214b76bc3537e121156bb2"
+      ],
+      "score": {
+        "question_id": "Q11",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "difference_minutes": 0.05
+        },
+        "evidence": {
+          "summary": {
+            "flight_weighted_mean_minutes": 9.11,
+            "day_weighted_mean_minutes": 9.06,
+            "eligible_flights": 117127,
+            "eligible_days": 365
+          }
+        }
+      },
+      "execution_ids": [
+        "exec-89a91f07d7214b76bc3537e121156bb2"
+      ],
+      "score": {
+        "question_id": "Q11",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-32a31d7e8fc440cead93a6369fde9531",
+      "exec-99c5e4152df64de9a04b3ff5500effda",
+      "exec-51e4313be6eb43538065f48ab6a227b7",
+      "exec-89a91f07d7214b76bc3537e121156bb2",
+      "exec-2f13134cd5984db5a7f7efc153beb5dd",
+      "exec-133ce0246938458da296bf14cc2898ad",
+      "exec-d7361046862a46fa8a2b03bb2de78eb9",
+      "exec-abcbc13140bb4e1998e622937628e9eb",
+      "exec-limit-9920d49806a7493aafa70375e0e7b54d",
+      "exec-limit-337fe1aac399415d89a9e73857795200",
+      "exec-limit-05c79a2678524f00a45aae6cc4443aa3"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_execute"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.analyst_plan",
+        "role": "controller-tool",
+        "execution_id": "exec-32a31d7e8fc440cead93a6369fde9531",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-51e4313be6eb43538065f48ab6a227b7",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-2f13134cd5984db5a7f7efc153beb5dd",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-133ce0246938458da296bf14cc2898ad",
+        "status": "error",
+        "error": "KeyError: '__import__'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 4, in <module>\nRuntimeError: Unable to configure default ndarray.__str__\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-abcbc13140bb4e1998e622937628e9eb",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nNameError: name 'flight_weighted_mean' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:26:20.213102+00:00"
+}

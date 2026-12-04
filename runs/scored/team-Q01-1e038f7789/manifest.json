@@ -1,0 +1,276 @@
+{
+  "run_id": "team-Q01-1e038f7789",
+  "condition": "team",
+  "question_id": "Q01",
+  "question": "How many flight records originated at each NYC airport? Return counts for EWR, JFK, and LGA plus the total.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 8498,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-e52df1009fab43d9917458efac790f20",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 8494,
+          "execution_id": "exec-33c048ec2e974cd19d9cb5d48d8fc98d",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2616,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-3d49f0e17d55421e838b7c0bd5870ad0",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2612,
+          "execution_id": "exec-ef464f5e30054973853be66f45b68e72",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 11160
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 141989,
+    "output_tokens": 3806,
+    "estimated_cost_usd": 0.161019,
+    "model_calls": 14,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T02:05:56.682465+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-7c585de418894ed0889db0ef7ff774eb"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": false,
+        "evidence_correct": true,
+        "answer_mismatches": [
+          "answer.counts_by_origin: expected object, got list"
+        ],
+        "evidence_mismatches": [],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-7c585de418894ed0889db0ef7ff774eb"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": false,
+        "evidence_correct": true,
+        "answer_mismatches": [
+          "answer.counts_by_origin: expected object, got list"
+        ],
+        "evidence_mismatches": [],
+        "fully_correct": false
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-6d4d20d4088246728f3fd546bcd95267",
+      "exec-7c585de418894ed0889db0ef7ff774eb",
+      "exec-3d754d07f82946feaea5be03e513a219",
+      "exec-9f4f172409ba4b8ea390442133a4203b",
+      "exec-db09ea9dc46745219f2dbdde3da41c6c",
+      "exec-c04e20e7cba148f190cceba7a02adc42",
+      "exec-e72b244c39fc487a8b33d8c09c98d918",
+      "exec-9ce4f762244941fea01c573dbb2a9c18"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_execute",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.programmer_execute",
+        "role": "controller-tool",
+        "execution_id": "exec-6d4d20d4088246728f3fd546bcd95267",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-3d754d07f82946feaea5be03e513a219",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 3, in <module>\nImportError: __import__ not found\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_execute",
+        "role": "reviewer",
+        "execution_id": "exec-e72b244c39fc487a8b33d8c09c98d918",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 1, in <module>\nNameError: name 'true' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:06:57.194010+00:00"
+}

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import urllib.error
 from pathlib import Path
 from typing import Any
@@ -13,7 +15,7 @@ from .dictionary import build_dictionary
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEVELOPMENT_CONFIGURATION_REVISION = "post-fix-development-v1"
+FROZEN_CONFIGURATION_REVISION = "scored-freeze-v1"
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -69,26 +71,84 @@ def run_anthropic_offline_check() -> int:
     return 0
 
 
-def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path, *, baseline_only: bool = False, baseline_first: bool = False) -> int:
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def freeze_configuration(repo_root: Path, output_path: Path, model_id: str) -> int:
+    from .anthropic_adapter import anthropic_tools
+    from .tools import ResourceLimits
+
+    questions_path = Path(getattr(freeze_configuration, "questions_path", repo_root / "benchmark" / "questions.json"))
+    questions_payload = json.loads(questions_path.read_text(encoding="utf-8"))
+    public_questions = [*questions_payload["pilots"], *questions_payload["scored"]]
+    limits = ResourceLimits()
+    try:
+        code_revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True, check=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--short"], cwd=repo_root, capture_output=True, text=True, check=True).stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        code_revision, dirty = "unavailable", None
+    snapshot = {
+        "configuration_revision": getattr(freeze_configuration, "configuration_revision", FROZEN_CONFIGURATION_REVISION),
+        "code_revision": code_revision,
+        "working_tree_dirty_at_freeze": dirty,
+        "model": {"id": model_id, "max_output_tokens": 1200, "max_tool_rounds": 8, "pricing_usd_per_million": {"input": 1.0, "output": 5.0}},
+        "prompts": {
+            "system": "You are a data-science role in a controlled experiment. Use only public context and permitted tools. Never request or infer private scores.",
+            "stage_user_template": "{stage, context, instruction}; the instruction names the stage action contract and directs reuse of a successful execution_id for complete structured output.",
+            "reviewer_independence": "Reviewer before disclosure receives only the original public context and must commit a question-specific independent check and execution before team work is disclosed.",
+        },
+        "tool_schemas": {"by_stage": {stage: anthropic_tools(stage) for stage in [None, *sorted(__import__("data_team.anthropic_adapter", fromlist=["STAGE_ACTIONS"]).STAGE_ACTIONS)]}},
+        "resource_limits": {
+            "agent_python_timeout_seconds": limits.timeout_seconds,
+            "preflight_timeout_seconds": limits.preflight_timeout_seconds,
+            "memory_mb": limits.memory_mb,
+            "output_chars": limits.output_chars,
+            "max_python_calls": limits.max_python_calls,
+            "max_correction_cycles": limits.max_correction_cycles,
+        },
+        "data": {"path": "flights.csv", "sha256": _file_sha256(repo_root / "flights.csv"), "row_count": 336776},
+        "question_set": {"path": questions_path.relative_to(repo_root).as_posix(), "sha256": _file_sha256(questions_path), "ids": [item["id"] for item in public_questions], "scored_ids": [item["id"] for item in questions_payload["scored"]]},
+        "scorer": {"evaluator_path": "benchmark/evaluator.py", "evaluator_sha256": _file_sha256(repo_root / "benchmark" / "evaluator.py"), "reference_key_path": "benchmark/private/reference_answer_key.json", "reference_key_sha256": _file_sha256(repo_root / "benchmark" / "private" / "reference_answer_key.json")},
+        "run_order": "baseline first for odd-numbered scored questions, team first for even-numbered scored questions; one pair per question; no selective reruns",
+        "private_materials_excluded": True,
+    }
+    _write_json(output_path, snapshot)
+    print(json.dumps({"status": "written", "path": str(output_path), "configuration_revision": snapshot["configuration_revision"], "scored_questions": len(questions_payload["scored"])}))
+    return 0
+
+
+def prepare_v2_questions(repo_root: Path, output_path: Path) -> int:
+    from .v2_questions import build_v2_questions
+    build_v2_questions(repo_root / "benchmark" / "questions.json", output_path)
+    print(json.dumps({"status": "written", "path": str(output_path), "question_revision": "v2-frozen-public-questions"}))
+    return 0
+
+
+def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id: str, spending_path: Path, *, baseline_only: bool = False, baseline_first: bool = False, questions_path: Path | None = None, key_path: Path | None = None, run_kind: str = "live-pilot", configuration_revision: str = FROZEN_CONFIGURATION_REVISION) -> int:
     from .anthropic_adapter import AnthropicModelAdapter, BudgetExhausted, ModelResponseError, SpendingLedger
     from .controller import SharedController, build_recorder
     from benchmark.evaluator import load_key
     from .offline_demo import _load_public
-    from .tools import IsolatedPythonExecutor, ResourceLimits
+    from .tools import IsolatedPythonExecutor, ResourceLimits, run_worker_preflight
 
-    question, profile, dictionary = _load_public(repo_root, question_id)
+    question, profile, dictionary = _load_public(repo_root, question_id, questions_path)
     limits = ResourceLimits()
     executor = IsolatedPythonExecutor(repo_root / "flights.csv", limits)
-    if not executor.backend.get("available"):
-        preflight = {"passed": False, "reason": executor.backend.get("reason", "worker unavailable"), "api_calls": 0}
-    else:
-        probe = executor.execute("print({'pandas_ok': bool(df['dest'].notna().any())})")
-        preflight = {"passed": probe.status == "success" and "pandas_ok" in str(probe.actual_output), "result": probe.as_dict(), "api_calls": 0}
+    preflight = run_worker_preflight(
+        executor,
+        expected_data_sha256=profile["sha256"],
+        expected_row_count=profile["row_count"],
+    )
     if not preflight["passed"]:
         print(json.dumps({"status": "preflight_failed", "preflight": preflight, "api_calls": 0, "api_cost_usd": 0.0}, indent=2))
         return 2
     ledger = SpendingLedger(spending_path)
-    key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
+    key = load_key(key_path or (repo_root / "benchmark" / "private" / "reference_answer_key.json"))
     def record_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception) -> dict[str, Any]:
         if isinstance(exc, BudgetExhausted):
             status = "budget_exhausted"
@@ -124,7 +184,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
 
     def run_baseline_condition() -> dict[str, Any]:
         baseline_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
-        baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot", configuration_revision=DEVELOPMENT_CONFIGURATION_REVISION)
+        baseline_recorder = build_recorder(output_root, "baseline", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind=run_kind, configuration_revision=configuration_revision, preflight=preflight)
         baseline_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, baseline_recorder, limits)
         try:
             return baseline_controller.run_baseline(baseline_adapter)
@@ -143,7 +203,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
             return 1
 
     team_adapter = AnthropicModelAdapter(model_id=model_id, ledger=ledger)
-    team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind="live-pilot", configuration_revision=DEVELOPMENT_CONFIGURATION_REVISION)
+    team_recorder = build_recorder(output_root, "team", question, repo_root / "flights.csv", limits, model_id=model_id, run_kind=run_kind, configuration_revision=configuration_revision, preflight=preflight)
     team_controller = SharedController(repo_root / "flights.csv", question, profile, dictionary, key, executor, team_recorder, limits)
     try:
         team = team_controller.run_team(team_adapter)
@@ -158,7 +218,9 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
     )
     team_reached_verdict = team.get("verdict") in {"approve", "unresolved"}
     if not (team_scored and team_reached_verdict):
-        print(json.dumps({"status": team.get("status", "team_incomplete"), "preflight": preflight, "team": team, "baseline": None, "spending": ledger.display_state()}, indent=2))
+        if run_kind == "live-v2" and baseline is None and team.get("status") not in {"authentication_rejected", "budget_exhausted"}:
+            baseline = run_baseline_condition()
+        print(json.dumps({"status": team.get("status", "team_incomplete"), "preflight": preflight, "team": team, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
         return 1
 
     if baseline is None:
@@ -195,14 +257,33 @@ def main(argv: list[str] | None = None) -> int:
     real.add_argument("--output-root", default=str(REPO_ROOT / "runs" / "real-worker"))
 
     subparsers.add_parser("anthropic-offline-check", help="verify Anthropic adapter with synthetic responses and zero requests")
+    prepare_v2 = subparsers.add_parser("prepare-v2-questions", help="derive the V2 public question set without private reference values")
+    prepare_v2.add_argument("--repo-root", default=str(REPO_ROOT))
+    prepare_v2.add_argument("--output", default=str(REPO_ROOT / "benchmark" / "questions_v2.json"))
+    freeze = subparsers.add_parser("freeze-config", help="record the public scored-run configuration without private answers")
+    freeze.add_argument("--repo-root", default=str(REPO_ROOT))
+    freeze.add_argument("--output", default=str(REPO_ROOT / "runs" / "scored" / "frozen_config.json"))
+    freeze.add_argument("--model", default="claude-haiku-4-5-20251001")
+    freeze.add_argument("--questions", default=str(REPO_ROOT / "benchmark" / "questions.json"))
+    freeze.add_argument("--revision", default=FROZEN_CONFIGURATION_REVISION)
     live = subparsers.add_parser("live-pair", help="run one paid live baseline/team pair after worker preflight")
     live.add_argument("--repo-root", default=str(REPO_ROOT))
     live.add_argument("--output-root", default=str(REPO_ROOT / "runs" / "live-pilot"))
-    live.add_argument("--question", default="P01", choices=["P01", "P02"])
+    live.add_argument("--question", default="P01", choices=["P01", "P02", *[f"Q{index:02d}" for index in range(1, 13)]])
     live.add_argument("--model", default="claude-haiku-4-5-20251001")
     live.add_argument("--spending", default=str(REPO_ROOT / "runs" / "spending.json"))
     live.add_argument("--baseline-only", action="store_true", help="run only the baseline condition")
     live.add_argument("--baseline-first", action="store_true", help="run the baseline before the team condition")
+    v2live = subparsers.add_parser("live-v2-pair", help="run one V2 paid baseline/team pair after worker preflight")
+    v2live.add_argument("--repo-root", default=str(REPO_ROOT))
+    v2live.add_argument("--output-root", default=str(REPO_ROOT / "runs" / "v2"))
+    v2live.add_argument("--question", required=True)
+    v2live.add_argument("--model", default="claude-haiku-4-5-20251001")
+    v2live.add_argument("--spending", default=str(REPO_ROOT / "runs" / "spending.json"))
+    v2live.add_argument("--questions", default=str(REPO_ROOT / "benchmark" / "questions_v2.json"))
+    v2live.add_argument("--key", default=str(REPO_ROOT / "benchmark" / "private" / "reference_answer_key_v2.json"))
+    v2live.add_argument("--baseline-only", action="store_true")
+    v2live.add_argument("--baseline-first", action="store_true")
 
     args = parser.parse_args(argv)
     if args.command == "verify-dataset":
@@ -215,8 +296,16 @@ def main(argv: list[str] | None = None) -> int:
         return run_required_real_worker(Path(args.repo_root), Path(args.output_root))
     if args.command == "anthropic-offline-check":
         return run_anthropic_offline_check()
+    if args.command == "prepare-v2-questions":
+        return prepare_v2_questions(Path(args.repo_root), Path(args.output))
+    if args.command == "freeze-config":
+        freeze_configuration.questions_path = Path(args.questions)
+        freeze_configuration.configuration_revision = args.revision
+        return freeze_configuration(Path(args.repo_root), Path(args.output), args.model)
     if args.command == "live-pair":
         return run_live_pair(Path(args.repo_root), Path(args.output_root), args.question, args.model, Path(args.spending), baseline_only=args.baseline_only, baseline_first=args.baseline_first)
+    if args.command == "live-v2-pair":
+        return run_live_pair(Path(args.repo_root), Path(args.output_root), args.question, args.model, Path(args.spending), baseline_only=args.baseline_only, baseline_first=args.baseline_first, questions_path=Path(args.questions), key_path=Path(args.key), run_kind="live-v2", configuration_revision="v2-freeze-v1")
     return run_checks(Path(args.csv), Path(args.questions), Path(args.key))
 
 

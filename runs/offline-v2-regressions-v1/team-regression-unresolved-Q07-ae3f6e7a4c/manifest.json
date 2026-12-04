@@ -1,0 +1,119 @@
+{
+  "run_id": "team-regression-unresolved-Q07-ae3f6e7a4c",
+  "condition": "team-regression-unresolved",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "scripted-offline",
+    "settings": {
+      "scripted": true
+    }
+  },
+  "run_kind": "scripted",
+  "configuration_revision": "current-working-tree",
+  "preflight": null,
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "model_calls": 0
+  },
+  "status": "unresolved",
+  "started_at": "2026-12-04T03:03:21.109038+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "unresolved",
+    "terminal_state": "complete",
+    "verdict": "unresolved",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 50.0
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "late_count": 1,
+              "observed_count": 2,
+              "origin": "EWR",
+              "percentage": 50.0
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-scripted-b371392c2b394821bdbe725282547c48"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 50.0
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "late_count": 1,
+              "observed_count": 2,
+              "origin": "EWR",
+              "percentage": 50.0
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-scripted-b05d46dbf5cd4e8c891495e152b2d783"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-scripted-b371392c2b394821bdbe725282547c48",
+      "exec-scripted-9035032ad0d043bdb7c59ce16da3c2bd",
+      "exec-scripted-b05d46dbf5cd4e8c891495e152b2d783",
+      "exec-scripted-ac0614d112704b4db6be0f186eb626af"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_execute",
+      "team.reviewer_verdict",
+      "team.reviewer_final_check",
+      "team.reviewer_final_verdict"
+    ],
+    "recoverable_errors": []
+  },
+  "ended_at": "2026-12-04T03:03:21.133463+00:00"
+}

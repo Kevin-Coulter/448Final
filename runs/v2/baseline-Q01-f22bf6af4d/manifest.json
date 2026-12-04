@@ -1,0 +1,236 @@
+{
+  "run_id": "baseline-Q01-f22bf6af4d",
+  "condition": "baseline",
+  "question_id": "Q01",
+  "question": "How many flight records originated at each NYC airport? Return counts for EWR, JFK, and LGA plus the total. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return answer.counts_by_origin as an object keyed by airport, not a list. Evidence has one row per airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 3232,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-9cbd51680ad845d3863b1643df7daf30",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 3230,
+          "execution_id": "exec-056afe2292f24b05b8a65456ee10f004",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2728,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-896e9cd19a67404db1368d250c03a7dd",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2727,
+          "execution_id": "exec-fae88c145d1644319fa73e2ced62ca84",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 6011
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 142723,
+    "output_tokens": 2525,
+    "estimated_cost_usd": 0.15534799999999999,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "complete",
+  "started_at": "2026-12-04T03:08:10.667864+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "complete",
+    "terminal_state": "complete",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": {
+            "EWR": 120835,
+            "JFK": 111279,
+            "LGA": 104662
+          },
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-bab4768db6be401bb8eb238cc27a5886"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "counts_by_origin": {
+            "EWR": 120835,
+            "JFK": 111279,
+            "LGA": 104662
+          },
+          "total_count": 336776
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "count": 120835
+            },
+            {
+              "origin": "JFK",
+              "count": 111279
+            },
+            {
+              "origin": "LGA",
+              "count": 104662
+            }
+          ],
+          "total_count": 336776
+        }
+      },
+      "execution_ids": [
+        "exec-bab4768db6be401bb8eb238cc27a5886"
+      ],
+      "score": {
+        "question_id": "Q01",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-bab4768db6be401bb8eb238cc27a5886",
+      "exec-de8bfd238bed43aabf720d7ab8323674",
+      "exec-0b505f0df1ff410bae1a72ea6a7349b0",
+      "exec-db0f89dfd0db427ea60a8342a76f0d8c",
+      "exec-5af5edef9cd74d908cae1576709e88e1"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-de8bfd238bed43aabf720d7ab8323674",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 27, in <module>\n  File \"/usr/local/lib/python3.12/json/__init__.py\", line 231, in dumps\n    return _default_encoder.encode(obj)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type bool is not JSON serializable\n"
+      },
+      {
+        "kind": "execution",
+        "stage": "baseline.self_check",
+        "role": "controller-tool",
+        "execution_id": "exec-0b505f0df1ff410bae1a72ea6a7349b0",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 26, in <module>\nNameError: name 'isinstance' is not defined\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T03:08:52.759166+00:00"
+}

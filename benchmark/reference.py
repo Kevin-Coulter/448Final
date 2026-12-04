@@ -186,7 +186,7 @@ def generate_reference_key(csv_path: str | Path, question_path: str | Path) -> d
         "version": "offline-milestone-1",
         "data_sha256": sha256_file(csv_path),
         "source_csv": Path(csv_path).name,
-        "question_file": Path(question_path).as_posix(),
+        "question_file": Path(question_path).resolve().as_posix(),
         "calculation_notes": {
             "ranking": "Use unrounded values; include all exact ties.",
             "reported_rates_and_means": "Reference values remain unrounded; evaluator accepts values rounded to two decimals where the question requests two decimals.",

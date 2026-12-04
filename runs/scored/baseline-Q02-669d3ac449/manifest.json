@@ -1,0 +1,294 @@
+{
+  "run_id": "baseline-Q02-669d3ac449",
+  "condition": "baseline",
+  "question_id": "Q02",
+  "question": "Which calendar month had the most scheduled flight records? Return monthly counts and all tied winning months.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-pilot",
+  "configuration_revision": "scored-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2578,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-38b96f3229b64fe8984f6415b895f119",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2576,
+          "execution_id": "exec-bb6391d39ae94b66b07dd44921efd080",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2175,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-c7f58682c3c14b68b42ea310edf48916",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2173,
+          "execution_id": "exec-bee6ce861faa44b39868ea56cdf2c4df",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4800
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 8,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 162159,
+    "output_tokens": 2510,
+    "estimated_cost_usd": 0.174709,
+    "model_calls": 10,
+    "stop_reason": "tool_use"
+  },
+  "status": "complete",
+  "started_at": "2026-12-04T02:08:06.152530+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "complete",
+    "terminal_state": "complete",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "winning_months": [
+            7
+          ],
+          "max_count": 29425
+        },
+        "evidence": {
+          "rows": [
+            {
+              "month": 1,
+              "count": 27004
+            },
+            {
+              "month": 2,
+              "count": 24951
+            },
+            {
+              "month": 3,
+              "count": 28834
+            },
+            {
+              "month": 4,
+              "count": 28330
+            },
+            {
+              "month": 5,
+              "count": 28796
+            },
+            {
+              "month": 6,
+              "count": 28243
+            },
+            {
+              "month": 7,
+              "count": 29425
+            },
+            {
+              "month": 8,
+              "count": 29327
+            },
+            {
+              "month": 9,
+              "count": 27574
+            },
+            {
+              "month": 10,
+              "count": 28889
+            },
+            {
+              "month": 11,
+              "count": 27268
+            },
+            {
+              "month": 12,
+              "count": 28135
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-388e51ed54a94fd894ad1be26cc83bd6"
+      ],
+      "score": {
+        "question_id": "Q02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action_retry"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "winning_months": [
+            7
+          ],
+          "max_count": 29425
+        },
+        "evidence": {
+          "rows": [
+            {
+              "month": 1,
+              "count": 27004
+            },
+            {
+              "month": 2,
+              "count": 24951
+            },
+            {
+              "month": 3,
+              "count": 28834
+            },
+            {
+              "month": 4,
+              "count": 28330
+            },
+            {
+              "month": 5,
+              "count": 28796
+            },
+            {
+              "month": 6,
+              "count": 28243
+            },
+            {
+              "month": 7,
+              "count": 29425
+            },
+            {
+              "month": 8,
+              "count": 29327
+            },
+            {
+              "month": 9,
+              "count": 27574
+            },
+            {
+              "month": 10,
+              "count": 28889
+            },
+            {
+              "month": 11,
+              "count": 27268
+            },
+            {
+              "month": 12,
+              "count": 28135
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-388e51ed54a94fd894ad1be26cc83bd6"
+      ],
+      "score": {
+        "question_id": "Q02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "execution_ids": [
+      "exec-a93860420b1e473fa727a4626eb73db5",
+      "exec-a7d5c9aaabfb4c55ad49513e2904cdae",
+      "exec-388e51ed54a94fd894ad1be26cc83bd6",
+      "exec-7329cd8c09854caeb2d6938db4a7e0e0",
+      "exec-1783c1152f3f458e93e974c611820338"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "baseline.inspect",
+        "role": "controller-tool",
+        "execution_id": "exec-a93860420b1e473fa727a4626eb73db5",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n"
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T02:08:48.865548+00:00"
+}

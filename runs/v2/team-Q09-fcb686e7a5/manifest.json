@@ -1,0 +1,228 @@
+{
+  "run_id": "team-Q09-fcb686e7a5",
+  "condition": "team",
+  "question_id": "Q09",
+  "question": "Among flights departing at least 15 minutes late with known arrival delay, what percentage arrived early? Return eligible count, negative-arrival-delay count, and percentage to two decimals. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return three scalar numeric aggregates; do not print a row for every flight.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2427,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-4e4f17707abc4207aa0c3625af125ecb",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2423,
+          "execution_id": "exec-9f492bfe1b0140c890ea02a6f255f1b3",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2742,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-07c492e014ca434498936789a5003d5a",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2740,
+          "execution_id": "exec-51dd84497ff84beeabbe0a477cb1f0fa",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 5216
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 72964,
+    "output_tokens": 3001,
+    "estimated_cost_usd": 0.08796899999999999,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:22:27.441395+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "eligible_count": 72420,
+        "early_count": 4495,
+        "percentage": 6.21
+      },
+      "evidence": {
+        "eligible_count": 72420,
+        "early_count": 4495,
+        "percentage": 6.21
+      }
+    },
+    "independent_execution_id": "exec-2cbff0ceba68459783054d6db12aca04",
+    "comparison": {
+      "independent_execution_id": "exec-2cbff0ceba68459783054d6db12aca04",
+      "candidate_execution_id": "exec-7f216a512a63415da02d8e62ba888ea5",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both the reviewer and programmer candidates report identical results: eligible_count=72420, early_count=4495, percentage=6.21. The calculations are mathematically consistent (4495/72420 \u00d7 100 = 6.21%). Both responses correctly apply the eligibility criteria (dep_delay >= 15 AND arr_delay non-missing), correctly identify early arrivals (arr_delay < 0), and comply with the output contract specifications including field shapes, precision, and aggregation requirements. No discrepancies detected.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        },
+        "evidence": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        }
+      },
+      "execution_ids": [
+        "exec-7f216a512a63415da02d8e62ba888ea5"
+      ],
+      "score": {
+        "question_id": "Q09",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        },
+        "evidence": {
+          "eligible_count": 72420,
+          "early_count": 4495,
+          "percentage": 6.21
+        }
+      },
+      "execution_ids": [
+        "exec-7f216a512a63415da02d8e62ba888ea5"
+      ],
+      "score": {
+        "question_id": "Q09",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-7f216a512a63415da02d8e62ba888ea5",
+      "exec-4527a7d9788d4ded9beb7b414baae9fe",
+      "exec-2cbff0ceba68459783054d6db12aca04"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-4527a7d9788d4ded9beb7b414baae9fe",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T03:23:04.716864+00:00"
+}

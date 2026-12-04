@@ -1,0 +1,222 @@
+{
+  "run_id": "team-P02-1e14671edc",
+  "condition": "team",
+  "question_id": "P02",
+  "question": "What is the median individual flight speed in miles per hour among records with observed distance and positive air time? Return the median in mph and the eligible record count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. The answer contains one integer and one numeric median; evidence repeats those bounded aggregates.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2555,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-22b0b5c3f02346b584257d166fe8dd66",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2552,
+          "execution_id": "exec-a759ce33a7e1402fba31a2319814263f",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2368,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-09ace261ecdf4a31b5a94f85ea0a88a8",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2366,
+          "execution_id": "exec-21c7868cf4bb4d1ca3f54ba68a68b226",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4973
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 71858,
+    "output_tokens": 2906,
+    "estimated_cost_usd": 0.08638799999999999,
+    "model_calls": 9,
+    "stop_reason": "tool_use"
+  },
+  "status": "approved",
+  "started_at": "2026-12-04T03:06:08.712603+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "approved",
+    "terminal_state": "complete",
+    "verdict": "approve",
+    "review_status": "completed",
+    "reviewer_candidate": {
+      "answer": {
+        "eligible_count": 327346,
+        "median_mph": 404.15
+      },
+      "evidence": {
+        "eligible_count": 327346,
+        "median_mph": 404.15
+      }
+    },
+    "independent_execution_id": "exec-fdfe4247f4694b4ebcd083d01e447faa",
+    "comparison": {
+      "independent_execution_id": "exec-fdfe4247f4694b4ebcd083d01e447faa",
+      "candidate_execution_id": "exec-15853a57b6e1405093224ff4cffe4642",
+      "answer_matches": true,
+      "evidence_matches": true,
+      "assumptions_match": true,
+      "matches": true,
+      "reviewer_matches": true,
+      "reviewer_explanation": "Both candidates produce identical results: eligible_count=327346 records and median_mph=404.15. The filtering logic (non-null distance AND air_time > 0), speed calculation (distance/(air_time/60)), and median computation are consistent between both executions. The eligible count matches the expected value derived from the missing air_time count (336776 - 9430 = 327346). Answer and evidence fields are identical and comply with the output contract. No discrepancies detected.",
+      "correct_candidate": null,
+      "reviewer_comparison_consistent": true
+    },
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "eligible_count": 327346,
+          "median_mph": 404.15
+        },
+        "evidence": {
+          "eligible_count": 327346,
+          "median_mph": 404.15
+        }
+      },
+      "execution_ids": [
+        "exec-15853a57b6e1405093224ff4cffe4642"
+      ],
+      "score": {
+        "question_id": "P02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "eligible_count": 327346,
+          "median_mph": 404.15
+        },
+        "evidence": {
+          "eligible_count": 327346,
+          "median_mph": 404.15
+        }
+      },
+      "execution_ids": [
+        "exec-15853a57b6e1405093224ff4cffe4642"
+      ],
+      "score": {
+        "question_id": "P02",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "review_approved"
+    },
+    "execution_ids": [
+      "exec-15853a57b6e1405093224ff4cffe4642",
+      "exec-c9ada59ab38b4437b178b328af3c3f9c",
+      "exec-fdfe4247f4694b4ebcd083d01e447faa"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.reviewer_compare",
+      "team.reviewer_verdict"
+    ],
+    "recoverable_errors": [
+      {
+        "kind": "execution",
+        "stage": "team.reviewer_before_disclosure",
+        "role": "controller-tool",
+        "execution_id": "exec-c9ada59ab38b4437b178b328af3c3f9c",
+        "status": "error",
+        "error": "Traceback (most recent call last):\n  File \"/workspace/container_worker.py\", line 50, in main\n    exec(compile(Path(\"/workspace/code.py\").read_text(encoding=\"utf-8\"), \"<generated>\", \"exec\"), namespace, namespace)\n  File \"<generated>\", line 2, in <module>\nImportError: __import__ not found\n Worker note: pd, json, and df are already provided; do not import modules."
+      }
+    ]
+  },
+  "ended_at": "2026-12-04T03:06:47.808855+00:00"
+}

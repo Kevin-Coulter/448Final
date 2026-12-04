@@ -1,0 +1,276 @@
+{
+  "run_id": "team-Q07-ae80ca65fc",
+  "condition": "team",
+  "question_id": "Q07",
+  "question": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return answer.rate_by_origin as an object keyed by airport, not a list. Evidence has one row per airport.",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "model": {
+    "id": "claude-haiku-4-5-20251001",
+    "settings": {
+      "scripted": false
+    }
+  },
+  "run_kind": "live-v2",
+  "configuration_revision": "v2-freeze-v1",
+  "preflight": {
+    "passed": true,
+    "api_calls": 0,
+    "backend": {
+      "available": true,
+      "backend": "docker",
+      "executable": "C:\\Users\\bumba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+      "image": "cmpsc448-worker:offline",
+      "reason": null
+    },
+    "hash_verified": true,
+    "expected_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "actual_data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+    "probes": [
+      {
+        "attempt": 1,
+        "passed": true,
+        "duration_ms": 2166,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-63aee97c8f564754b5b5782fd188c3df",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2163,
+          "execution_id": "exec-5fbb91c956dc4daaab16001aed60a1fe",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": true,
+        "duration_ms": 2169,
+        "result": {
+          "tool": "execute_python",
+          "request_id": "python-be251818b40e45d5b08b91acea7658bf",
+          "status": "success",
+          "actual_output": "{\"pandas_ok\": true, \"row_count\": 336776}\n",
+          "errors": null,
+          "duration_ms": 2167,
+          "execution_id": "exec-1fcfea8de1624e31bdeecc19655853a9",
+          "exit_status": 0,
+          "isolation_backend": "docker",
+          "isolation_verified": true,
+          "isolation_settings": {
+            "network": "none",
+            "root_filesystem": "read_only",
+            "capabilities": "all_dropped",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "memory_mb": 512,
+            "cpus": 1,
+            "tmpfs": "/tmp:rw,noexec,nosuid,size=64m",
+            "csv_mount": "read_only",
+            "private_key_mount": false,
+            "repository_mount": false,
+            "credentials_mount": false
+          }
+        },
+        "observed": {
+          "pandas_ok": true,
+          "row_count": 336776
+        }
+      }
+    ],
+    "preflight_duration_ms": 4380
+  },
+  "limits": {
+    "timeout_seconds": 10.0,
+    "preflight_timeout_seconds": 30.0,
+    "memory_mb": 512,
+    "output_chars": 12000,
+    "max_python_calls": 10,
+    "max_correction_cycles": 1
+  },
+  "api_usage": {
+    "input_tokens": 50291,
+    "output_tokens": 2670,
+    "estimated_cost_usd": 0.06364099999999999,
+    "model_calls": 7,
+    "stop_reason": "tool_use"
+  },
+  "status": "submitted_without_review",
+  "started_at": "2026-12-04T03:18:58.904375+00:00",
+  "terminal_state": "complete",
+  "outcome": {
+    "status": "submitted_without_review",
+    "terminal_state": "complete",
+    "verdict": null,
+    "review_status": "incomplete",
+    "reviewer_candidate": {
+      "answer": {
+        "rate_by_origin": {
+          "EWR": {
+            "late_count": 30847,
+            "observed_count": 117127,
+            "percentage": 26.34
+          },
+          "JFK": {
+            "late_count": 25849,
+            "observed_count": 109079,
+            "percentage": 23.7
+          },
+          "LGA": {
+            "late_count": 23404,
+            "observed_count": 101140,
+            "percentage": 23.14
+          }
+        }
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "late_count": 30847,
+            "observed_count": 117127,
+            "percentage": 26.34
+          },
+          {
+            "origin": "JFK",
+            "late_count": 25849,
+            "observed_count": 109079,
+            "percentage": 23.7
+          },
+          {
+            "origin": "LGA",
+            "late_count": 23404,
+            "observed_count": 101140,
+            "percentage": 23.14
+          }
+        ]
+      }
+    },
+    "independent_execution_id": "exec-6ec5afe6f2804fd2b23ee6f2a8d22f17",
+    "provisional": {
+      "label": "provisional",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 26.34,
+            "JFK": 23.7,
+            "LGA": 23.14
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-6407edb382a7403cb36f7cf01e393175"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "model_action"
+    },
+    "final": {
+      "label": "final",
+      "candidate": {
+        "answer": {
+          "rate_by_origin": {
+            "EWR": 26.34,
+            "JFK": 23.7,
+            "LGA": 23.14
+          }
+        },
+        "evidence": {
+          "rows": [
+            {
+              "origin": "EWR",
+              "late_count": 30847,
+              "observed_count": 117127,
+              "percentage": 26.34
+            },
+            {
+              "origin": "JFK",
+              "late_count": 25849,
+              "observed_count": 109079,
+              "percentage": 23.7
+            },
+            {
+              "origin": "LGA",
+              "late_count": 23404,
+              "observed_count": 101140,
+              "percentage": 23.14
+            }
+          ]
+        }
+      },
+      "execution_ids": [
+        "exec-6407edb382a7403cb36f7cf01e393175"
+      ],
+      "score": {
+        "question_id": "Q07",
+        "answer_correct": true,
+        "evidence_correct": true,
+        "answer_mismatches": [],
+        "evidence_mismatches": [],
+        "fully_correct": true
+      },
+      "status": "submitted",
+      "submission_method": "submitted_without_review"
+    },
+    "execution_ids": [
+      "exec-6407edb382a7403cb36f7cf01e393175",
+      "exec-6ec5afe6f2804fd2b23ee6f2a8d22f17"
+    ],
+    "reviewer_pre_disclosure_stages": [
+      "team.reviewer_before_disclosure",
+      "team.disclosure",
+      "team.reviewer_compare"
+    ],
+    "recoverable_errors": [],
+    "review_failure": "disagreement must identify programmer, reviewer, or unclear candidate"
+  },
+  "ended_at": "2026-12-04T03:19:32.842357+00:00"
+}

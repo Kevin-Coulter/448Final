@@ -1,0 +1,2590 @@
+{
+  "version": "offline-milestone-1",
+  "data_sha256": "b791a2590c9167aa0bd3cb45af3f64101180878cf088c183eae4011e3a654f42",
+  "source_csv": "flights.csv",
+  "question_file": "C:/Users/bumba/OneDrive/Documents/Fall 26/CS 448/448Final/benchmark/questions_v2.json",
+  "calculation_notes": {
+    "ranking": "Use unrounded values; include all exact ties.",
+    "reported_rates_and_means": "Reference values remain unrounded; evaluator accepts values rounded to two decimals where the question requests two decimals.",
+    "q07": "Denominator is observed arr_delay by origin; arr_delay >= 15 is late, including equality.",
+    "q09": "Eligibility is dep_delay >= 15 and observed arr_delay; early is arr_delay < 0.",
+    "q11": "Primary answer is flight-weighted mean minus equally weighted daily mean in minutes; component means and eligible flight/day counts are required evidence. Daily aggregates remain private verification detail.",
+    "q12": "Change is Q3 rate minus Q1 rate in percentage points; denominators are observed arr_delay within origin-quarter."
+  },
+  "pilots": {
+    "P01": {
+      "id": "P01",
+      "prompt": "How many distinct destinations appear in the flights file? Return the count and the destination identifiers as supporting evidence. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. The answer is a scalar integer and evidence.destinations is an array of identifiers.",
+      "answer": {
+        "distinct_count": 105
+      },
+      "evidence": {
+        "destinations": [
+          "ABQ",
+          "ACK",
+          "ALB",
+          "ANC",
+          "ATL",
+          "AUS",
+          "AVL",
+          "BDL",
+          "BGR",
+          "BHM",
+          "BNA",
+          "BOS",
+          "BQN",
+          "BTV",
+          "BUF",
+          "BUR",
+          "BWI",
+          "BZN",
+          "CAE",
+          "CAK",
+          "CHO",
+          "CHS",
+          "CLE",
+          "CLT",
+          "CMH",
+          "CRW",
+          "CVG",
+          "DAY",
+          "DCA",
+          "DEN",
+          "DFW",
+          "DSM",
+          "DTW",
+          "EGE",
+          "EYW",
+          "FLL",
+          "GRR",
+          "GSO",
+          "GSP",
+          "HDN",
+          "HNL",
+          "HOU",
+          "IAD",
+          "IAH",
+          "ILM",
+          "IND",
+          "JAC",
+          "JAX",
+          "LAS",
+          "LAX",
+          "LEX",
+          "LGA",
+          "LGB",
+          "MCI",
+          "MCO",
+          "MDW",
+          "MEM",
+          "MHT",
+          "MIA",
+          "MKE",
+          "MSN",
+          "MSP",
+          "MSY",
+          "MTJ",
+          "MVY",
+          "MYR",
+          "OAK",
+          "OKC",
+          "OMA",
+          "ORD",
+          "ORF",
+          "PBI",
+          "PDX",
+          "PHL",
+          "PHX",
+          "PIT",
+          "PSE",
+          "PSP",
+          "PVD",
+          "PWM",
+          "RDU",
+          "RIC",
+          "ROC",
+          "RSW",
+          "SAN",
+          "SAT",
+          "SAV",
+          "SBN",
+          "SDF",
+          "SEA",
+          "SFO",
+          "SJC",
+          "SJU",
+          "SLC",
+          "SMF",
+          "SNA",
+          "SRQ",
+          "STL",
+          "STT",
+          "SYR",
+          "TPA",
+          "TUL",
+          "TVC",
+          "TYS",
+          "XNA"
+        ]
+      },
+      "precision": {}
+    },
+    "P02": {
+      "id": "P02",
+      "prompt": "What is the median individual flight speed in miles per hour among records with observed distance and positive air time? Return the median in mph and the eligible record count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. The answer contains one integer and one numeric median; evidence repeats those bounded aggregates.",
+      "answer": {
+        "eligible_count": 327346,
+        "median_mph": 404.1509433962264
+      },
+      "evidence": {
+        "eligible_count": 327346,
+        "median_mph": 404.1509433962264
+      },
+      "precision": {
+        "median_mph": 2
+      }
+    }
+  },
+  "scored": {
+    "Q01": {
+      "id": "Q01",
+      "prompt": "How many flight records originated at each NYC airport? Return counts for EWR, JFK, and LGA plus the total. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return answer.counts_by_origin as an object keyed by airport, not a list. Evidence has one row per airport.",
+      "answer": {
+        "counts_by_origin": {
+          "EWR": 120835,
+          "JFK": 111279,
+          "LGA": 104662
+        },
+        "total_count": 336776
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "count": 120835
+          },
+          {
+            "origin": "JFK",
+            "count": 111279
+          },
+          {
+            "origin": "LGA",
+            "count": 104662
+          }
+        ],
+        "total_count": 336776
+      },
+      "precision": {}
+    },
+    "Q02": {
+      "id": "Q02",
+      "prompt": "Which calendar month had the most scheduled flight records? Return monthly counts and all tied winning months. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_months as an array. Evidence has one row per month, not one row per flight.",
+      "answer": {
+        "winning_months": [
+          7
+        ],
+        "max_count": 29425
+      },
+      "evidence": {
+        "rows": [
+          {
+            "month": 1,
+            "count": 27004
+          },
+          {
+            "month": 2,
+            "count": 24951
+          },
+          {
+            "month": 3,
+            "count": 28834
+          },
+          {
+            "month": 4,
+            "count": 28330
+          },
+          {
+            "month": 5,
+            "count": 28796
+          },
+          {
+            "month": 6,
+            "count": 28243
+          },
+          {
+            "month": 7,
+            "count": 29425
+          },
+          {
+            "month": 8,
+            "count": 29327
+          },
+          {
+            "month": 9,
+            "count": 27574
+          },
+          {
+            "month": 10,
+            "count": 28889
+          },
+          {
+            "month": 11,
+            "count": 27268
+          },
+          {
+            "month": 12,
+            "count": 28135
+          }
+        ]
+      },
+      "precision": {}
+    },
+    "Q03": {
+      "id": "Q03",
+      "prompt": "Which origin-destination routes tie for the greatest recorded distance? Return the maximum distance in miles, every tied route pair, and the eligible record count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return one winning_routes object per distinct maximum-distance route pair. Evidence has one row per distinct route, never one row per flight record.",
+      "answer": {
+        "maximum_distance_miles": 4983.0,
+        "winning_routes": [
+          {
+            "origin": "JFK",
+            "dest": "HNL"
+          }
+        ],
+        "eligible_count": 336776
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "JFK",
+            "dest": "HNL",
+            "distance_miles": 4983.0
+          }
+        ],
+        "eligible_count": 336776
+      },
+      "precision": {}
+    },
+    "Q04": {
+      "id": "Q04",
+      "prompt": "Which carrier served the most distinct destinations from JFK? Return distinct-destination counts by carrier and all tied winners. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_carriers as an array. Evidence has one row per carrier.",
+      "answer": {
+        "winning_carriers": [
+          "B6"
+        ],
+        "max_distinct_destinations": 42
+      },
+      "evidence": {
+        "rows": [
+          {
+            "carrier": "9E",
+            "distinct_destinations": 34
+          },
+          {
+            "carrier": "AA",
+            "distinct_destinations": 17
+          },
+          {
+            "carrier": "B6",
+            "distinct_destinations": 42
+          },
+          {
+            "carrier": "DL",
+            "distinct_destinations": 29
+          },
+          {
+            "carrier": "EV",
+            "distinct_destinations": 3
+          },
+          {
+            "carrier": "HA",
+            "distinct_destinations": 1
+          },
+          {
+            "carrier": "MQ",
+            "distinct_destinations": 11
+          },
+          {
+            "carrier": "UA",
+            "distinct_destinations": 2
+          },
+          {
+            "carrier": "US",
+            "distinct_destinations": 3
+          },
+          {
+            "carrier": "VX",
+            "distinct_destinations": 5
+          }
+        ]
+      },
+      "precision": {}
+    },
+    "Q05": {
+      "id": "Q05",
+      "prompt": "How many distinct observed aircraft IDs appear at all three origins? Return the counts of distinct aircraft serving exactly one, exactly two, and exactly three origins. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return the exact-three-origin count as an integer. Evidence has one row for origin counts one, two, and three.",
+      "answer": {
+        "aircraft_at_all_three_origins": 1048
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin_count": 1,
+            "distinct_aircraft_count": 1193
+          },
+          {
+            "origin_count": 2,
+            "distinct_aircraft_count": 1802
+          },
+          {
+            "origin_count": 3,
+            "distinct_aircraft_count": 1048
+          }
+        ]
+      },
+      "precision": {}
+    },
+    "Q06": {
+      "id": "Q06",
+      "prompt": "Among carriers with at least 1,000 recorded arrival delays, which had the lowest mean signed arrival delay? Return eligible carriers, observation counts, and means in minutes to two decimals; rank using unrounded means. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_carriers as an array. Evidence has one row per eligible carrier.",
+      "answer": {
+        "winning_carriers": [
+          "AA"
+        ],
+        "lowest_mean_minutes": 0.3642908567314615
+      },
+      "evidence": {
+        "rows": [
+          {
+            "carrier": "9E",
+            "observation_count": 17294,
+            "mean_minutes": 7.379669249450677
+          },
+          {
+            "carrier": "AA",
+            "observation_count": 31947,
+            "mean_minutes": 0.3642908567314615
+          },
+          {
+            "carrier": "B6",
+            "observation_count": 54049,
+            "mean_minutes": 9.457973320505467
+          },
+          {
+            "carrier": "DL",
+            "observation_count": 47658,
+            "mean_minutes": 1.6443409291199798
+          },
+          {
+            "carrier": "EV",
+            "observation_count": 51108,
+            "mean_minutes": 15.79643108710965
+          },
+          {
+            "carrier": "FL",
+            "observation_count": 3175,
+            "mean_minutes": 20.115905511811025
+          },
+          {
+            "carrier": "MQ",
+            "observation_count": 25037,
+            "mean_minutes": 10.774733394576028
+          },
+          {
+            "carrier": "UA",
+            "observation_count": 57782,
+            "mean_minutes": 3.5580111453393792
+          },
+          {
+            "carrier": "US",
+            "observation_count": 19831,
+            "mean_minutes": 2.1295950784125863
+          },
+          {
+            "carrier": "VX",
+            "observation_count": 5116,
+            "mean_minutes": 1.7644644253322908
+          },
+          {
+            "carrier": "WN",
+            "observation_count": 12044,
+            "mean_minutes": 9.649119893723016
+          }
+        ]
+      },
+      "precision": {
+        "lowest_mean_minutes": 2,
+        "mean_minutes": 2
+      }
+    },
+    "Q07": {
+      "id": "Q07",
+      "prompt": "Among flights with recorded arrival delay, what percentage arrived at least 15 minutes late at each origin? Return late count, observed count, and percentage to two decimals for each airport. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return answer.rate_by_origin as an object keyed by airport, not a list. Evidence has one row per airport.",
+      "answer": {
+        "rate_by_origin": {
+          "EWR": 26.33636992324571,
+          "JFK": 23.69750364414782,
+          "LGA": 23.140201700613012
+        }
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "late_count": 30847,
+            "observed_count": 117127,
+            "percentage": 26.33636992324571
+          },
+          {
+            "origin": "JFK",
+            "late_count": 25849,
+            "observed_count": 109079,
+            "percentage": 23.69750364414782
+          },
+          {
+            "origin": "LGA",
+            "late_count": 23404,
+            "observed_count": 101140,
+            "percentage": 23.140201700613012
+          }
+        ]
+      },
+      "precision": {
+        "percentage": 2,
+        "rate_by_origin": 2
+      }
+    },
+    "Q08": {
+      "id": "Q08",
+      "prompt": "How many flights have a recorded departure time but unknown arrival delay? Return the complete two-by-two table of departure-time and arrival-delay availability. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return the requested scalar and exactly four evidence rows for the two boolean availability dimensions.",
+      "answer": {
+        "departure_recorded_arrival_unknown": 1175
+      },
+      "evidence": {
+        "rows": [
+          {
+            "departure_recorded": false,
+            "arrival_delay_recorded": false,
+            "count": 8255
+          },
+          {
+            "departure_recorded": false,
+            "arrival_delay_recorded": true,
+            "count": 0
+          },
+          {
+            "departure_recorded": true,
+            "arrival_delay_recorded": false,
+            "count": 1175
+          },
+          {
+            "departure_recorded": true,
+            "arrival_delay_recorded": true,
+            "count": 327346
+          }
+        ]
+      },
+      "precision": {}
+    },
+    "Q09": {
+      "id": "Q09",
+      "prompt": "Among flights departing at least 15 minutes late with known arrival delay, what percentage arrived early? Return eligible count, negative-arrival-delay count, and percentage to two decimals. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return three scalar numeric aggregates; do not print a row for every flight.",
+      "answer": {
+        "eligible_count": 72420,
+        "early_count": 4495,
+        "percentage": 6.206848936757802
+      },
+      "evidence": {
+        "eligible_count": 72420,
+        "early_count": 4495,
+        "percentage": 6.206848936757802
+      },
+      "precision": {
+        "percentage": 2
+      }
+    },
+    "Q10": {
+      "id": "Q10",
+      "prompt": "Which scheduled departure hour had the most flight records? Treat midnight as hour zero. Return hourly counts and all tied peak hours. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_hours as an array. Evidence has one row per hour, not one row per flight.",
+      "answer": {
+        "winning_hours": [
+          8
+        ],
+        "max_count": 27242
+      },
+      "evidence": {
+        "rows": [
+          {
+            "hour": 0,
+            "count": 0
+          },
+          {
+            "hour": 1,
+            "count": 1
+          },
+          {
+            "hour": 2,
+            "count": 0
+          },
+          {
+            "hour": 3,
+            "count": 0
+          },
+          {
+            "hour": 4,
+            "count": 0
+          },
+          {
+            "hour": 5,
+            "count": 1953
+          },
+          {
+            "hour": 6,
+            "count": 25951
+          },
+          {
+            "hour": 7,
+            "count": 22821
+          },
+          {
+            "hour": 8,
+            "count": 27242
+          },
+          {
+            "hour": 9,
+            "count": 20312
+          },
+          {
+            "hour": 10,
+            "count": 16708
+          },
+          {
+            "hour": 11,
+            "count": 16033
+          },
+          {
+            "hour": 12,
+            "count": 18181
+          },
+          {
+            "hour": 13,
+            "count": 19956
+          },
+          {
+            "hour": 14,
+            "count": 21706
+          },
+          {
+            "hour": 15,
+            "count": 23888
+          },
+          {
+            "hour": 16,
+            "count": 23002
+          },
+          {
+            "hour": 17,
+            "count": 24426
+          },
+          {
+            "hour": 18,
+            "count": 21783
+          },
+          {
+            "hour": 19,
+            "count": 21441
+          },
+          {
+            "hour": 20,
+            "count": 16739
+          },
+          {
+            "hour": 21,
+            "count": 10933
+          },
+          {
+            "hour": 22,
+            "count": 2639
+          },
+          {
+            "hour": 23,
+            "count": 1061
+          }
+        ]
+      },
+      "precision": {}
+    },
+    "Q11": {
+      "id": "Q11",
+      "prompt": "At EWR, what is the flight-weighted mean arrival delay minus the equally weighted mean of daily means? Use observed delays and scheduled dates. Return that difference in minutes to two decimals as the answer. Support it with the two component means, eligible flight count, and eligible day count. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return the scalar difference and a bounded summary object containing only the requested component means and counts.",
+      "answer": {
+        "difference_minutes": 0.050608826871551216
+      },
+      "evidence": {
+        "summary": {
+          "flight_weighted_mean_minutes": 9.107054735458092,
+          "day_weighted_mean_minutes": 9.056445908586541,
+          "eligible_flights": 117127,
+          "eligible_days": 365
+        }
+      },
+      "private_verification": {
+        "daily_rows": [
+          {
+            "date": "2013-01-01",
+            "flight_count": 300,
+            "daily_mean_minutes": 20.886666666666667
+          },
+          {
+            "date": "2013-01-02",
+            "flight_count": 341,
+            "daily_mean_minutes": 25.439882697947215
+          },
+          {
+            "date": "2013-01-03",
+            "flight_count": 331,
+            "daily_mean_minutes": 6.102719033232629
+          },
+          {
+            "date": "2013-01-04",
+            "flight_count": 337,
+            "daily_mean_minutes": 1.768545994065282
+          },
+          {
+            "date": "2013-01-05",
+            "flight_count": 237,
+            "daily_mean_minutes": -1.3670886075949367
+          },
+          {
+            "date": "2013-01-06",
+            "flight_count": 299,
+            "daily_mean_minutes": 10.983277591973245
+          },
+          {
+            "date": "2013-01-07",
+            "flight_count": 342,
+            "daily_mean_minutes": -1.9649122807017543
+          },
+          {
+            "date": "2013-01-08",
+            "flight_count": 330,
+            "daily_mean_minutes": 0.8454545454545455
+          },
+          {
+            "date": "2013-01-09",
+            "flight_count": 335,
+            "daily_mean_minutes": 4.528358208955224
+          },
+          {
+            "date": "2013-01-10",
+            "flight_count": 343,
+            "daily_mean_minutes": -0.5743440233236151
+          },
+          {
+            "date": "2013-01-11",
+            "flight_count": 339,
+            "daily_mean_minutes": -2.262536873156342
+          },
+          {
+            "date": "2013-01-12",
+            "flight_count": 231,
+            "daily_mean_minutes": -10.142857142857142
+          },
+          {
+            "date": "2013-01-13",
+            "flight_count": 291,
+            "daily_mean_minutes": 24.16151202749141
+          },
+          {
+            "date": "2013-01-14",
+            "flight_count": 339,
+            "daily_mean_minutes": 3.9587020648967552
+          },
+          {
+            "date": "2013-01-15",
+            "flight_count": 328,
+            "daily_mean_minutes": 4.7926829268292686
+          },
+          {
+            "date": "2013-01-16",
+            "flight_count": 322,
+            "daily_mean_minutes": 46.900621118012424
+          },
+          {
+            "date": "2013-01-17",
+            "flight_count": 335,
+            "daily_mean_minutes": 17.071641791044776
+          },
+          {
+            "date": "2013-01-18",
+            "flight_count": 331,
+            "daily_mean_minutes": 8.401812688821753
+          },
+          {
+            "date": "2013-01-19",
+            "flight_count": 228,
+            "daily_mean_minutes": -5.394736842105263
+          },
+          {
+            "date": "2013-01-20",
+            "flight_count": 291,
+            "daily_mean_minutes": 15.914089347079038
+          },
+          {
+            "date": "2013-01-21",
+            "flight_count": 335,
+            "daily_mean_minutes": 12.24776119402985
+          },
+          {
+            "date": "2013-01-22",
+            "flight_count": 332,
+            "daily_mean_minutes": 17.30722891566265
+          },
+          {
+            "date": "2013-01-23",
+            "flight_count": 333,
+            "daily_mean_minutes": 14.114114114114114
+          },
+          {
+            "date": "2013-01-24",
+            "flight_count": 336,
+            "daily_mean_minutes": 28.729166666666668
+          },
+          {
+            "date": "2013-01-25",
+            "flight_count": 322,
+            "daily_mean_minutes": 38.953416149068325
+          },
+          {
+            "date": "2013-01-26",
+            "flight_count": 227,
+            "daily_mean_minutes": 2.39647577092511
+          },
+          {
+            "date": "2013-01-27",
+            "flight_count": 289,
+            "daily_mean_minutes": 7.013840830449827
+          },
+          {
+            "date": "2013-01-28",
+            "flight_count": 290,
+            "daily_mean_minutes": 16.406896551724138
+          },
+          {
+            "date": "2013-01-29",
+            "flight_count": 326,
+            "daily_mean_minutes": -1.177914110429448
+          },
+          {
+            "date": "2013-01-30",
+            "flight_count": 299,
+            "daily_mean_minutes": 36.11371237458194
+          },
+          {
+            "date": "2013-01-31",
+            "flight_count": 297,
+            "daily_mean_minutes": 45.36700336700337
+          },
+          {
+            "date": "2013-02-01",
+            "flight_count": 326,
+            "daily_mean_minutes": 12.769938650306749
+          },
+          {
+            "date": "2013-02-02",
+            "flight_count": 229,
+            "daily_mean_minutes": -1.4017467248908297
+          },
+          {
+            "date": "2013-02-03",
+            "flight_count": 283,
+            "daily_mean_minutes": 0.15901060070671377
+          },
+          {
+            "date": "2013-02-04",
+            "flight_count": 332,
+            "daily_mean_minutes": 16.81024096385542
+          },
+          {
+            "date": "2013-02-05",
+            "flight_count": 326,
+            "daily_mean_minutes": 11.644171779141104
+          },
+          {
+            "date": "2013-02-06",
+            "flight_count": 330,
+            "daily_mean_minutes": -1.9696969696969697
+          },
+          {
+            "date": "2013-02-07",
+            "flight_count": 340,
+            "daily_mean_minutes": 6.288235294117647
+          },
+          {
+            "date": "2013-02-08",
+            "flight_count": 162,
+            "daily_mean_minutes": 19.90740740740741
+          },
+          {
+            "date": "2013-02-09",
+            "flight_count": 98,
+            "daily_mean_minutes": 16.887755102040817
+          },
+          {
+            "date": "2013-02-10",
+            "flight_count": 286,
+            "daily_mean_minutes": 8.237762237762238
+          },
+          {
+            "date": "2013-02-11",
+            "flight_count": 310,
+            "daily_mean_minutes": 34.22258064516129
+          },
+          {
+            "date": "2013-02-12",
+            "flight_count": 330,
+            "daily_mean_minutes": 3.709090909090909
+          },
+          {
+            "date": "2013-02-13",
+            "flight_count": 333,
+            "daily_mean_minutes": 3.4324324324324325
+          },
+          {
+            "date": "2013-02-14",
+            "flight_count": 354,
+            "daily_mean_minutes": 6.279661016949152
+          },
+          {
+            "date": "2013-02-15",
+            "flight_count": 346,
+            "daily_mean_minutes": 4.2601156069364166
+          },
+          {
+            "date": "2013-02-16",
+            "flight_count": 260,
+            "daily_mean_minutes": 1.6846153846153846
+          },
+          {
+            "date": "2013-02-17",
+            "flight_count": 300,
+            "daily_mean_minutes": -0.14666666666666667
+          },
+          {
+            "date": "2013-02-18",
+            "flight_count": 345,
+            "daily_mean_minutes": -0.8260869565217391
+          },
+          {
+            "date": "2013-02-19",
+            "flight_count": 339,
+            "daily_mean_minutes": 17.07669616519174
+          },
+          {
+            "date": "2013-02-20",
+            "flight_count": 343,
+            "daily_mean_minutes": 7.603498542274052
+          },
+          {
+            "date": "2013-02-21",
+            "flight_count": 338,
+            "daily_mean_minutes": 13.215976331360947
+          },
+          {
+            "date": "2013-02-22",
+            "flight_count": 338,
+            "daily_mean_minutes": 20.07396449704142
+          },
+          {
+            "date": "2013-02-23",
+            "flight_count": 257,
+            "daily_mean_minutes": 10.988326848249027
+          },
+          {
+            "date": "2013-02-24",
+            "flight_count": 309,
+            "daily_mean_minutes": 3.6990291262135924
+          },
+          {
+            "date": "2013-02-25",
+            "flight_count": 345,
+            "daily_mean_minutes": 7.771014492753623
+          },
+          {
+            "date": "2013-02-26",
+            "flight_count": 325,
+            "daily_mean_minutes": 3.9353846153846153
+          },
+          {
+            "date": "2013-02-27",
+            "flight_count": 337,
+            "daily_mean_minutes": 32.49258160237389
+          },
+          {
+            "date": "2013-02-28",
+            "flight_count": 354,
+            "daily_mean_minutes": -5.788135593220339
+          },
+          {
+            "date": "2013-03-01",
+            "flight_count": 340,
+            "daily_mean_minutes": 8.920588235294117
+          },
+          {
+            "date": "2013-03-02",
+            "flight_count": 258,
+            "daily_mean_minutes": -1.6162790697674418
+          },
+          {
+            "date": "2013-03-03",
+            "flight_count": 329,
+            "daily_mean_minutes": -2.4559270516717326
+          },
+          {
+            "date": "2013-03-04",
+            "flight_count": 345,
+            "daily_mean_minutes": -2.9478260869565216
+          },
+          {
+            "date": "2013-03-05",
+            "flight_count": 345,
+            "daily_mean_minutes": 0.23768115942028986
+          },
+          {
+            "date": "2013-03-06",
+            "flight_count": 301,
+            "daily_mean_minutes": 19.694352159468437
+          },
+          {
+            "date": "2013-03-07",
+            "flight_count": 320,
+            "daily_mean_minutes": 28.965625
+          },
+          {
+            "date": "2013-03-08",
+            "flight_count": 266,
+            "daily_mean_minutes": 104.9812030075188
+          },
+          {
+            "date": "2013-03-09",
+            "flight_count": 255,
+            "daily_mean_minutes": -3.9450980392156865
+          },
+          {
+            "date": "2013-03-10",
+            "flight_count": 321,
+            "daily_mean_minutes": 2.0311526479750777
+          },
+          {
+            "date": "2013-03-11",
+            "flight_count": 353,
+            "daily_mean_minutes": 0.7308781869688386
+          },
+          {
+            "date": "2013-03-12",
+            "flight_count": 338,
+            "daily_mean_minutes": 11.855029585798816
+          },
+          {
+            "date": "2013-03-13",
+            "flight_count": 350,
+            "daily_mean_minutes": -1.7028571428571428
+          },
+          {
+            "date": "2013-03-14",
+            "flight_count": 355,
+            "daily_mean_minutes": 9.408450704225352
+          },
+          {
+            "date": "2013-03-15",
+            "flight_count": 348,
+            "daily_mean_minutes": 13.454022988505747
+          },
+          {
+            "date": "2013-03-16",
+            "flight_count": 262,
+            "daily_mean_minutes": 14.438931297709924
+          },
+          {
+            "date": "2013-03-17",
+            "flight_count": 317,
+            "daily_mean_minutes": 12.43217665615142
+          },
+          {
+            "date": "2013-03-18",
+            "flight_count": 323,
+            "daily_mean_minutes": 46.84829721362229
+          },
+          {
+            "date": "2013-03-19",
+            "flight_count": 334,
+            "daily_mean_minutes": 36.75449101796407
+          },
+          {
+            "date": "2013-03-20",
+            "flight_count": 347,
+            "daily_mean_minutes": 9.126801152737752
+          },
+          {
+            "date": "2013-03-21",
+            "flight_count": 352,
+            "daily_mean_minutes": 1.5909090909090908
+          },
+          {
+            "date": "2013-03-22",
+            "flight_count": 352,
+            "daily_mean_minutes": 14.613636363636363
+          },
+          {
+            "date": "2013-03-23",
+            "flight_count": 264,
+            "daily_mean_minutes": 13.931818181818182
+          },
+          {
+            "date": "2013-03-24",
+            "flight_count": 317,
+            "daily_mean_minutes": 17.154574132492115
+          },
+          {
+            "date": "2013-03-25",
+            "flight_count": 313,
+            "daily_mean_minutes": 16.642172523961662
+          },
+          {
+            "date": "2013-03-26",
+            "flight_count": 355,
+            "daily_mean_minutes": -4.050704225352113
+          },
+          {
+            "date": "2013-03-27",
+            "flight_count": 357,
+            "daily_mean_minutes": -4.378151260504202
+          },
+          {
+            "date": "2013-03-28",
+            "flight_count": 357,
+            "daily_mean_minutes": -0.5098039215686274
+          },
+          {
+            "date": "2013-03-29",
+            "flight_count": 352,
+            "daily_mean_minutes": -7.559659090909091
+          },
+          {
+            "date": "2013-03-30",
+            "flight_count": 266,
+            "daily_mean_minutes": -12.015037593984962
+          },
+          {
+            "date": "2013-03-31",
+            "flight_count": 323,
+            "daily_mean_minutes": 4.7894736842105265
+          },
+          {
+            "date": "2013-04-01",
+            "flight_count": 350,
+            "daily_mean_minutes": 17.02285714285714
+          },
+          {
+            "date": "2013-04-02",
+            "flight_count": 362,
+            "daily_mean_minutes": 14.790055248618785
+          },
+          {
+            "date": "2013-04-03",
+            "flight_count": 369,
+            "daily_mean_minutes": 1.953929539295393
+          },
+          {
+            "date": "2013-04-04",
+            "flight_count": 362,
+            "daily_mean_minutes": 5.265193370165746
+          },
+          {
+            "date": "2013-04-05",
+            "flight_count": 360,
+            "daily_mean_minutes": 5.711111111111111
+          },
+          {
+            "date": "2013-04-06",
+            "flight_count": 270,
+            "daily_mean_minutes": -7.133333333333334
+          },
+          {
+            "date": "2013-04-07",
+            "flight_count": 328,
+            "daily_mean_minutes": -1.0731707317073171
+          },
+          {
+            "date": "2013-04-08",
+            "flight_count": 359,
+            "daily_mean_minutes": -2.9247910863509747
+          },
+          {
+            "date": "2013-04-09",
+            "flight_count": 360,
+            "daily_mean_minutes": 6.027777777777778
+          },
+          {
+            "date": "2013-04-10",
+            "flight_count": 320,
+            "daily_mean_minutes": 31.615625
+          },
+          {
+            "date": "2013-04-11",
+            "flight_count": 351,
+            "daily_mean_minutes": 30.46153846153846
+          },
+          {
+            "date": "2013-04-12",
+            "flight_count": 334,
+            "daily_mean_minutes": 48.290419161676645
+          },
+          {
+            "date": "2013-04-13",
+            "flight_count": 272,
+            "daily_mean_minutes": 1.7720588235294117
+          },
+          {
+            "date": "2013-04-14",
+            "flight_count": 331,
+            "daily_mean_minutes": 10.441087613293051
+          },
+          {
+            "date": "2013-04-15",
+            "flight_count": 375,
+            "daily_mean_minutes": 7.250666666666667
+          },
+          {
+            "date": "2013-04-16",
+            "flight_count": 363,
+            "daily_mean_minutes": -4.146005509641873
+          },
+          {
+            "date": "2013-04-17",
+            "flight_count": 359,
+            "daily_mean_minutes": 9.426183844011142
+          },
+          {
+            "date": "2013-04-18",
+            "flight_count": 358,
+            "daily_mean_minutes": 52.22346368715084
+          },
+          {
+            "date": "2013-04-19",
+            "flight_count": 327,
+            "daily_mean_minutes": 46.76758409785933
+          },
+          {
+            "date": "2013-04-20",
+            "flight_count": 261,
+            "daily_mean_minutes": 3.5632183908045976
+          },
+          {
+            "date": "2013-04-21",
+            "flight_count": 336,
+            "daily_mean_minutes": 3.136904761904762
+          },
+          {
+            "date": "2013-04-22",
+            "flight_count": 366,
+            "daily_mean_minutes": 26.1775956284153
+          },
+          {
+            "date": "2013-04-23",
+            "flight_count": 339,
+            "daily_mean_minutes": 23.10914454277286
+          },
+          {
+            "date": "2013-04-24",
+            "flight_count": 366,
+            "daily_mean_minutes": 23.80054644808743
+          },
+          {
+            "date": "2013-04-25",
+            "flight_count": 356,
+            "daily_mean_minutes": 41.514044943820224
+          },
+          {
+            "date": "2013-04-26",
+            "flight_count": 369,
+            "daily_mean_minutes": 33.05691056910569
+          },
+          {
+            "date": "2013-04-27",
+            "flight_count": 265,
+            "daily_mean_minutes": -11.784905660377358
+          },
+          {
+            "date": "2013-04-28",
+            "flight_count": 331,
+            "daily_mean_minutes": -3.3293051359516617
+          },
+          {
+            "date": "2013-04-29",
+            "flight_count": 371,
+            "daily_mean_minutes": 6.010781671159029
+          },
+          {
+            "date": "2013-04-30",
+            "flight_count": 361,
+            "daily_mean_minutes": -7.454293628808864
+          },
+          {
+            "date": "2013-05-01",
+            "flight_count": 358,
+            "daily_mean_minutes": -8.516759776536313
+          },
+          {
+            "date": "2013-05-02",
+            "flight_count": 362,
+            "daily_mean_minutes": -4.596685082872928
+          },
+          {
+            "date": "2013-05-03",
+            "flight_count": 361,
+            "daily_mean_minutes": 5.82825484764543
+          },
+          {
+            "date": "2013-05-04",
+            "flight_count": 257,
+            "daily_mean_minutes": -18.82101167315175
+          },
+          {
+            "date": "2013-05-05",
+            "flight_count": 334,
+            "daily_mean_minutes": -7.278443113772455
+          },
+          {
+            "date": "2013-05-06",
+            "flight_count": 361,
+            "daily_mean_minutes": -4.185595567867036
+          },
+          {
+            "date": "2013-05-07",
+            "flight_count": 349,
+            "daily_mean_minutes": -12.991404011461318
+          },
+          {
+            "date": "2013-05-08",
+            "flight_count": 347,
+            "daily_mean_minutes": 34.26512968299712
+          },
+          {
+            "date": "2013-05-09",
+            "flight_count": 359,
+            "daily_mean_minutes": 11.415041782729805
+          },
+          {
+            "date": "2013-05-10",
+            "flight_count": 361,
+            "daily_mean_minutes": 10.947368421052632
+          },
+          {
+            "date": "2013-05-11",
+            "flight_count": 245,
+            "daily_mean_minutes": 12.840816326530613
+          },
+          {
+            "date": "2013-05-12",
+            "flight_count": 332,
+            "daily_mean_minutes": -6.114457831325301
+          },
+          {
+            "date": "2013-05-13",
+            "flight_count": 363,
+            "daily_mean_minutes": -0.8044077134986226
+          },
+          {
+            "date": "2013-05-14",
+            "flight_count": 345,
+            "daily_mean_minutes": 3.7681159420289854
+          },
+          {
+            "date": "2013-05-15",
+            "flight_count": 344,
+            "daily_mean_minutes": 5.9476744186046515
+          },
+          {
+            "date": "2013-05-16",
+            "flight_count": 364,
+            "daily_mean_minutes": 14.706043956043956
+          },
+          {
+            "date": "2013-05-17",
+            "flight_count": 366,
+            "daily_mean_minutes": 6.885245901639344
+          },
+          {
+            "date": "2013-05-18",
+            "flight_count": 259,
+            "daily_mean_minutes": -11.03088803088803
+          },
+          {
+            "date": "2013-05-19",
+            "flight_count": 327,
+            "daily_mean_minutes": 21.66360856269113
+          },
+          {
+            "date": "2013-05-20",
+            "flight_count": 363,
+            "daily_mean_minutes": 4.785123966942149
+          },
+          {
+            "date": "2013-05-21",
+            "flight_count": 347,
+            "daily_mean_minutes": 7.835734870317003
+          },
+          {
+            "date": "2013-05-22",
+            "flight_count": 321,
+            "daily_mean_minutes": 24.274143302180686
+          },
+          {
+            "date": "2013-05-23",
+            "flight_count": 261,
+            "daily_mean_minutes": 62.35632183908046
+          },
+          {
+            "date": "2013-05-24",
+            "flight_count": 347,
+            "daily_mean_minutes": 23.18443804034582
+          },
+          {
+            "date": "2013-05-25",
+            "flight_count": 247,
+            "daily_mean_minutes": -3.51417004048583
+          },
+          {
+            "date": "2013-05-26",
+            "flight_count": 245,
+            "daily_mean_minutes": -12.363265306122448
+          },
+          {
+            "date": "2013-05-27",
+            "flight_count": 339,
+            "daily_mean_minutes": -10.91740412979351
+          },
+          {
+            "date": "2013-05-28",
+            "flight_count": 358,
+            "daily_mean_minutes": 11.078212290502794
+          },
+          {
+            "date": "2013-05-29",
+            "flight_count": 359,
+            "daily_mean_minutes": 8.643454038997215
+          },
+          {
+            "date": "2013-05-30",
+            "flight_count": 367,
+            "daily_mean_minutes": -0.7465940054495913
+          },
+          {
+            "date": "2013-05-31",
+            "flight_count": 355,
+            "daily_mean_minutes": -1.6985915492957746
+          },
+          {
+            "date": "2013-06-01",
+            "flight_count": 258,
+            "daily_mean_minutes": -13.333333333333334
+          },
+          {
+            "date": "2013-06-02",
+            "flight_count": 287,
+            "daily_mean_minutes": 32.29965156794425
+          },
+          {
+            "date": "2013-06-03",
+            "flight_count": 352,
+            "daily_mean_minutes": 18.133522727272727
+          },
+          {
+            "date": "2013-06-04",
+            "flight_count": 346,
+            "daily_mean_minutes": -3.9971098265895955
+          },
+          {
+            "date": "2013-06-05",
+            "flight_count": 348,
+            "daily_mean_minutes": 1.1551724137931034
+          },
+          {
+            "date": "2013-06-06",
+            "flight_count": 353,
+            "daily_mean_minutes": 2.4787535410764874
+          },
+          {
+            "date": "2013-06-07",
+            "flight_count": 333,
+            "daily_mean_minutes": 20.69069069069069
+          },
+          {
+            "date": "2013-06-08",
+            "flight_count": 278,
+            "daily_mean_minutes": -1.7014388489208634
+          },
+          {
+            "date": "2013-06-09",
+            "flight_count": 322,
+            "daily_mean_minutes": -0.08385093167701864
+          },
+          {
+            "date": "2013-06-10",
+            "flight_count": 342,
+            "daily_mean_minutes": 30.71345029239766
+          },
+          {
+            "date": "2013-06-11",
+            "flight_count": 345,
+            "daily_mean_minutes": 6.0318840579710145
+          },
+          {
+            "date": "2013-06-12",
+            "flight_count": 347,
+            "daily_mean_minutes": 1.6023054755043227
+          },
+          {
+            "date": "2013-06-13",
+            "flight_count": 313,
+            "daily_mean_minutes": 50.74121405750799
+          },
+          {
+            "date": "2013-06-14",
+            "flight_count": 349,
+            "daily_mean_minutes": 12.148997134670488
+          },
+          {
+            "date": "2013-06-15",
+            "flight_count": 279,
+            "daily_mean_minutes": -1.5770609318996416
+          },
+          {
+            "date": "2013-06-16",
+            "flight_count": 324,
+            "daily_mean_minutes": 4.12962962962963
+          },
+          {
+            "date": "2013-06-17",
+            "flight_count": 356,
+            "daily_mean_minutes": 28.65449438202247
+          },
+          {
+            "date": "2013-06-18",
+            "flight_count": 329,
+            "daily_mean_minutes": 40.693009118541035
+          },
+          {
+            "date": "2013-06-19",
+            "flight_count": 358,
+            "daily_mean_minutes": 6.935754189944134
+          },
+          {
+            "date": "2013-06-20",
+            "flight_count": 355,
+            "daily_mean_minutes": -4.2873239436619714
+          },
+          {
+            "date": "2013-06-21",
+            "flight_count": 355,
+            "daily_mean_minutes": 0.447887323943662
+          },
+          {
+            "date": "2013-06-22",
+            "flight_count": 283,
+            "daily_mean_minutes": -3.067137809187279
+          },
+          {
+            "date": "2013-06-23",
+            "flight_count": 324,
+            "daily_mean_minutes": 1.8518518518518519
+          },
+          {
+            "date": "2013-06-24",
+            "flight_count": 326,
+            "daily_mean_minutes": 48.015337423312886
+          },
+          {
+            "date": "2013-06-25",
+            "flight_count": 344,
+            "daily_mean_minutes": 44.94186046511628
+          },
+          {
+            "date": "2013-06-26",
+            "flight_count": 340,
+            "daily_mean_minutes": 35.2
+          },
+          {
+            "date": "2013-06-27",
+            "flight_count": 313,
+            "daily_mean_minutes": 40.60063897763578
+          },
+          {
+            "date": "2013-06-28",
+            "flight_count": 307,
+            "daily_mean_minutes": 46.641693811074916
+          },
+          {
+            "date": "2013-06-29",
+            "flight_count": 273,
+            "daily_mean_minutes": 9.388278388278389
+          },
+          {
+            "date": "2013-06-30",
+            "flight_count": 297,
+            "daily_mean_minutes": 48.53198653198653
+          },
+          {
+            "date": "2013-07-01",
+            "flight_count": 330,
+            "daily_mean_minutes": 47.627272727272725
+          },
+          {
+            "date": "2013-07-02",
+            "flight_count": 311,
+            "daily_mean_minutes": 11.84887459807074
+          },
+          {
+            "date": "2013-07-03",
+            "flight_count": 347,
+            "daily_mean_minutes": 18.576368876080693
+          },
+          {
+            "date": "2013-07-04",
+            "flight_count": 261,
+            "daily_mean_minutes": -14.226053639846743
+          },
+          {
+            "date": "2013-07-05",
+            "flight_count": 274,
+            "daily_mean_minutes": -9.996350364963504
+          },
+          {
+            "date": "2013-07-06",
+            "flight_count": 272,
+            "daily_mean_minutes": -11.757352941176471
+          },
+          {
+            "date": "2013-07-07",
+            "flight_count": 311,
+            "daily_mean_minutes": 38.39549839228296
+          },
+          {
+            "date": "2013-07-08",
+            "flight_count": 349,
+            "daily_mean_minutes": 33.378223495702
+          },
+          {
+            "date": "2013-07-09",
+            "flight_count": 346,
+            "daily_mean_minutes": 26.459537572254334
+          },
+          {
+            "date": "2013-07-10",
+            "flight_count": 300,
+            "daily_mean_minutes": 56.88666666666666
+          },
+          {
+            "date": "2013-07-11",
+            "flight_count": 331,
+            "daily_mean_minutes": 14.63141993957704
+          },
+          {
+            "date": "2013-07-12",
+            "flight_count": 353,
+            "daily_mean_minutes": 15.994334277620396
+          },
+          {
+            "date": "2013-07-13",
+            "flight_count": 278,
+            "daily_mean_minutes": 10.967625899280575
+          },
+          {
+            "date": "2013-07-14",
+            "flight_count": 327,
+            "daily_mean_minutes": -5.513761467889908
+          },
+          {
+            "date": "2013-07-15",
+            "flight_count": 357,
+            "daily_mean_minutes": -12.764705882352942
+          },
+          {
+            "date": "2013-07-16",
+            "flight_count": 352,
+            "daily_mean_minutes": -0.028409090909090908
+          },
+          {
+            "date": "2013-07-17",
+            "flight_count": 354,
+            "daily_mean_minutes": 0.943502824858757
+          },
+          {
+            "date": "2013-07-18",
+            "flight_count": 356,
+            "daily_mean_minutes": 11.985955056179776
+          },
+          {
+            "date": "2013-07-19",
+            "flight_count": 353,
+            "daily_mean_minutes": 13.620396600566572
+          },
+          {
+            "date": "2013-07-20",
+            "flight_count": 270,
+            "daily_mean_minutes": 5.67037037037037
+          },
+          {
+            "date": "2013-07-21",
+            "flight_count": 322,
+            "daily_mean_minutes": 11.326086956521738
+          },
+          {
+            "date": "2013-07-22",
+            "flight_count": 330,
+            "daily_mean_minutes": 55.25151515151515
+          },
+          {
+            "date": "2013-07-23",
+            "flight_count": 328,
+            "daily_mean_minutes": 32.103658536585364
+          },
+          {
+            "date": "2013-07-24",
+            "flight_count": 352,
+            "daily_mean_minutes": 18.488636363636363
+          },
+          {
+            "date": "2013-07-25",
+            "flight_count": 352,
+            "daily_mean_minutes": 27.258522727272727
+          },
+          {
+            "date": "2013-07-26",
+            "flight_count": 354,
+            "daily_mean_minutes": 11.17231638418079
+          },
+          {
+            "date": "2013-07-27",
+            "flight_count": 285,
+            "daily_mean_minutes": -1.8982456140350876
+          },
+          {
+            "date": "2013-07-28",
+            "flight_count": 304,
+            "daily_mean_minutes": 53.276315789473685
+          },
+          {
+            "date": "2013-07-29",
+            "flight_count": 355,
+            "daily_mean_minutes": 8.2
+          },
+          {
+            "date": "2013-07-30",
+            "flight_count": 356,
+            "daily_mean_minutes": 1.404494382022472
+          },
+          {
+            "date": "2013-07-31",
+            "flight_count": 356,
+            "daily_mean_minutes": 2.5252808988764044
+          },
+          {
+            "date": "2013-08-01",
+            "flight_count": 330,
+            "daily_mean_minutes": 37.11212121212121
+          },
+          {
+            "date": "2013-08-02",
+            "flight_count": 351,
+            "daily_mean_minutes": 12.205128205128204
+          },
+          {
+            "date": "2013-08-03",
+            "flight_count": 276,
+            "daily_mean_minutes": 3.2282608695652173
+          },
+          {
+            "date": "2013-08-04",
+            "flight_count": 326,
+            "daily_mean_minutes": 1.1503067484662577
+          },
+          {
+            "date": "2013-08-05",
+            "flight_count": 357,
+            "daily_mean_minutes": 8.560224089635854
+          },
+          {
+            "date": "2013-08-06",
+            "flight_count": 357,
+            "daily_mean_minutes": -1.2913165266106443
+          },
+          {
+            "date": "2013-08-07",
+            "flight_count": 354,
+            "daily_mean_minutes": 12.923728813559322
+          },
+          {
+            "date": "2013-08-08",
+            "flight_count": 333,
+            "daily_mean_minutes": 53.651651651651655
+          },
+          {
+            "date": "2013-08-09",
+            "flight_count": 330,
+            "daily_mean_minutes": 43.72727272727273
+          },
+          {
+            "date": "2013-08-10",
+            "flight_count": 282,
+            "daily_mean_minutes": 2.102836879432624
+          },
+          {
+            "date": "2013-08-11",
+            "flight_count": 328,
+            "daily_mean_minutes": 5.838414634146342
+          },
+          {
+            "date": "2013-08-12",
+            "flight_count": 356,
+            "daily_mean_minutes": 3.485955056179775
+          },
+          {
+            "date": "2013-08-13",
+            "flight_count": 331,
+            "daily_mean_minutes": 38.28700906344411
+          },
+          {
+            "date": "2013-08-14",
+            "flight_count": 349,
+            "daily_mean_minutes": 9.994269340974212
+          },
+          {
+            "date": "2013-08-15",
+            "flight_count": 356,
+            "daily_mean_minutes": 7.98876404494382
+          },
+          {
+            "date": "2013-08-16",
+            "flight_count": 355,
+            "daily_mean_minutes": 0.6197183098591549
+          },
+          {
+            "date": "2013-08-17",
+            "flight_count": 261,
+            "daily_mean_minutes": -9.904214559386974
+          },
+          {
+            "date": "2013-08-18",
+            "flight_count": 314,
+            "daily_mean_minutes": 4.248407643312102
+          },
+          {
+            "date": "2013-08-19",
+            "flight_count": 351,
+            "daily_mean_minutes": -4.467236467236467
+          },
+          {
+            "date": "2013-08-20",
+            "flight_count": 350,
+            "daily_mean_minutes": -7.388571428571429
+          },
+          {
+            "date": "2013-08-21",
+            "flight_count": 350,
+            "daily_mean_minutes": -7.191428571428571
+          },
+          {
+            "date": "2013-08-22",
+            "flight_count": 338,
+            "daily_mean_minutes": 32.819526627218934
+          },
+          {
+            "date": "2013-08-23",
+            "flight_count": 353,
+            "daily_mean_minutes": 2.6260623229461757
+          },
+          {
+            "date": "2013-08-24",
+            "flight_count": 258,
+            "daily_mean_minutes": -14.693798449612403
+          },
+          {
+            "date": "2013-08-25",
+            "flight_count": 307,
+            "daily_mean_minutes": -10.684039087947882
+          },
+          {
+            "date": "2013-08-26",
+            "flight_count": 349,
+            "daily_mean_minutes": -11.011461318051577
+          },
+          {
+            "date": "2013-08-27",
+            "flight_count": 336,
+            "daily_mean_minutes": -14.657738095238095
+          },
+          {
+            "date": "2013-08-28",
+            "flight_count": 310,
+            "daily_mean_minutes": 26.883870967741935
+          },
+          {
+            "date": "2013-08-29",
+            "flight_count": 340,
+            "daily_mean_minutes": -5.3352941176470585
+          },
+          {
+            "date": "2013-08-30",
+            "flight_count": 335,
+            "daily_mean_minutes": -11.047761194029851
+          },
+          {
+            "date": "2013-08-31",
+            "flight_count": 221,
+            "daily_mean_minutes": -14.592760180995475
+          },
+          {
+            "date": "2013-09-01",
+            "flight_count": 238,
+            "daily_mean_minutes": -10.058823529411764
+          },
+          {
+            "date": "2013-09-02",
+            "flight_count": 306,
+            "daily_mean_minutes": 40.751633986928105
+          },
+          {
+            "date": "2013-09-03",
+            "flight_count": 332,
+            "daily_mean_minutes": -10.045180722891565
+          },
+          {
+            "date": "2013-09-04",
+            "flight_count": 334,
+            "daily_mean_minutes": -15.502994011976048
+          },
+          {
+            "date": "2013-09-05",
+            "flight_count": 342,
+            "daily_mean_minutes": -15.62280701754386
+          },
+          {
+            "date": "2013-09-06",
+            "flight_count": 341,
+            "daily_mean_minutes": -17.14956011730205
+          },
+          {
+            "date": "2013-09-07",
+            "flight_count": 229,
+            "daily_mean_minutes": -24.707423580786028
+          },
+          {
+            "date": "2013-09-08",
+            "flight_count": 310,
+            "daily_mean_minutes": -13.948387096774194
+          },
+          {
+            "date": "2013-09-09",
+            "flight_count": 342,
+            "daily_mean_minutes": -16.15497076023392
+          },
+          {
+            "date": "2013-09-10",
+            "flight_count": 330,
+            "daily_mean_minutes": -3.8363636363636364
+          },
+          {
+            "date": "2013-09-11",
+            "flight_count": 320,
+            "daily_mean_minutes": 9.25
+          },
+          {
+            "date": "2013-09-12",
+            "flight_count": 261,
+            "daily_mean_minutes": 60.40996168582375
+          },
+          {
+            "date": "2013-09-13",
+            "flight_count": 337,
+            "daily_mean_minutes": 5.510385756676558
+          },
+          {
+            "date": "2013-09-14",
+            "flight_count": 226,
+            "daily_mean_minutes": -18.623893805309734
+          },
+          {
+            "date": "2013-09-15",
+            "flight_count": 310,
+            "daily_mean_minutes": -5.622580645161291
+          },
+          {
+            "date": "2013-09-16",
+            "flight_count": 344,
+            "daily_mean_minutes": -1.552325581395349
+          },
+          {
+            "date": "2013-09-17",
+            "flight_count": 331,
+            "daily_mean_minutes": -10.425981873111782
+          },
+          {
+            "date": "2013-09-18",
+            "flight_count": 337,
+            "daily_mean_minutes": -6.673590504451038
+          },
+          {
+            "date": "2013-09-19",
+            "flight_count": 334,
+            "daily_mean_minutes": 6.709580838323354
+          },
+          {
+            "date": "2013-09-20",
+            "flight_count": 338,
+            "daily_mean_minutes": -3.121301775147929
+          },
+          {
+            "date": "2013-09-21",
+            "flight_count": 230,
+            "daily_mean_minutes": -10.447826086956521
+          },
+          {
+            "date": "2013-09-22",
+            "flight_count": 307,
+            "daily_mean_minutes": -8.68729641693811
+          },
+          {
+            "date": "2013-09-23",
+            "flight_count": 343,
+            "daily_mean_minutes": 0.924198250728863
+          },
+          {
+            "date": "2013-09-24",
+            "flight_count": 330,
+            "daily_mean_minutes": -13.293939393939393
+          },
+          {
+            "date": "2013-09-25",
+            "flight_count": 341,
+            "daily_mean_minutes": -6.715542521994135
+          },
+          {
+            "date": "2013-09-26",
+            "flight_count": 347,
+            "daily_mean_minutes": -6.095100864553314
+          },
+          {
+            "date": "2013-09-27",
+            "flight_count": 347,
+            "daily_mean_minutes": -7.913544668587896
+          },
+          {
+            "date": "2013-09-28",
+            "flight_count": 218,
+            "daily_mean_minutes": -22.270642201834864
+          },
+          {
+            "date": "2013-09-29",
+            "flight_count": 312,
+            "daily_mean_minutes": -7.461538461538462
+          },
+          {
+            "date": "2013-09-30",
+            "flight_count": 345,
+            "daily_mean_minutes": -11.568115942028985
+          },
+          {
+            "date": "2013-10-01",
+            "flight_count": 339,
+            "daily_mean_minutes": -16.716814159292035
+          },
+          {
+            "date": "2013-10-02",
+            "flight_count": 343,
+            "daily_mean_minutes": -11.86588921282799
+          },
+          {
+            "date": "2013-10-03",
+            "flight_count": 350,
+            "daily_mean_minutes": 11.08
+          },
+          {
+            "date": "2013-10-04",
+            "flight_count": 345,
+            "daily_mean_minutes": -2.953623188405797
+          },
+          {
+            "date": "2013-10-05",
+            "flight_count": 225,
+            "daily_mean_minutes": -2.84
+          },
+          {
+            "date": "2013-10-06",
+            "flight_count": 315,
+            "daily_mean_minutes": -3.6444444444444444
+          },
+          {
+            "date": "2013-10-07",
+            "flight_count": 325,
+            "daily_mean_minutes": 43.895384615384614
+          },
+          {
+            "date": "2013-10-08",
+            "flight_count": 340,
+            "daily_mean_minutes": -5.220588235294118
+          },
+          {
+            "date": "2013-10-09",
+            "flight_count": 341,
+            "daily_mean_minutes": -10.0
+          },
+          {
+            "date": "2013-10-10",
+            "flight_count": 339,
+            "daily_mean_minutes": 17.991150442477878
+          },
+          {
+            "date": "2013-10-11",
+            "flight_count": 318,
+            "daily_mean_minutes": 24.364779874213838
+          },
+          {
+            "date": "2013-10-12",
+            "flight_count": 222,
+            "daily_mean_minutes": -10.184684684684685
+          },
+          {
+            "date": "2013-10-13",
+            "flight_count": 317,
+            "daily_mean_minutes": -0.2996845425867508
+          },
+          {
+            "date": "2013-10-14",
+            "flight_count": 350,
+            "daily_mean_minutes": -3.3771428571428572
+          },
+          {
+            "date": "2013-10-15",
+            "flight_count": 339,
+            "daily_mean_minutes": -5.162241887905605
+          },
+          {
+            "date": "2013-10-16",
+            "flight_count": 341,
+            "daily_mean_minutes": -5.463343108504398
+          },
+          {
+            "date": "2013-10-17",
+            "flight_count": 350,
+            "daily_mean_minutes": 18.037142857142857
+          },
+          {
+            "date": "2013-10-18",
+            "flight_count": 347,
+            "daily_mean_minutes": 12.867435158501442
+          },
+          {
+            "date": "2013-10-19",
+            "flight_count": 225,
+            "daily_mean_minutes": 0.29777777777777775
+          },
+          {
+            "date": "2013-10-20",
+            "flight_count": 317,
+            "daily_mean_minutes": 1.4321766561514195
+          },
+          {
+            "date": "2013-10-21",
+            "flight_count": 349,
+            "daily_mean_minutes": 0.5644699140401146
+          },
+          {
+            "date": "2013-10-22",
+            "flight_count": 339,
+            "daily_mean_minutes": 3.7610619469026547
+          },
+          {
+            "date": "2013-10-23",
+            "flight_count": 343,
+            "daily_mean_minutes": -0.08454810495626822
+          },
+          {
+            "date": "2013-10-24",
+            "flight_count": 349,
+            "daily_mean_minutes": 2.9541547277936964
+          },
+          {
+            "date": "2013-10-25",
+            "flight_count": 346,
+            "daily_mean_minutes": 7.598265895953757
+          },
+          {
+            "date": "2013-10-26",
+            "flight_count": 223,
+            "daily_mean_minutes": -1.8161434977578474
+          },
+          {
+            "date": "2013-10-27",
+            "flight_count": 318,
+            "daily_mean_minutes": -0.5031446540880503
+          },
+          {
+            "date": "2013-10-28",
+            "flight_count": 348,
+            "daily_mean_minutes": -0.22988505747126436
+          },
+          {
+            "date": "2013-10-29",
+            "flight_count": 344,
+            "daily_mean_minutes": 0.5203488372093024
+          },
+          {
+            "date": "2013-10-30",
+            "flight_count": 348,
+            "daily_mean_minutes": 1.160919540229885
+          },
+          {
+            "date": "2013-10-31",
+            "flight_count": 311,
+            "daily_mean_minutes": 8.395498392282958
+          },
+          {
+            "date": "2013-11-01",
+            "flight_count": 326,
+            "daily_mean_minutes": 14.760736196319018
+          },
+          {
+            "date": "2013-11-02",
+            "flight_count": 221,
+            "daily_mean_minutes": 1.0226244343891402
+          },
+          {
+            "date": "2013-11-03",
+            "flight_count": 315,
+            "daily_mean_minutes": 5.895238095238096
+          },
+          {
+            "date": "2013-11-04",
+            "flight_count": 350,
+            "daily_mean_minutes": 0.5257142857142857
+          },
+          {
+            "date": "2013-11-05",
+            "flight_count": 351,
+            "daily_mean_minutes": -4.56980056980057
+          },
+          {
+            "date": "2013-11-06",
+            "flight_count": 351,
+            "daily_mean_minutes": -1.4957264957264957
+          },
+          {
+            "date": "2013-11-07",
+            "flight_count": 347,
+            "daily_mean_minutes": 14.472622478386167
+          },
+          {
+            "date": "2013-11-08",
+            "flight_count": 351,
+            "daily_mean_minutes": 1.7606837606837606
+          },
+          {
+            "date": "2013-11-09",
+            "flight_count": 254,
+            "daily_mean_minutes": -7.429133858267717
+          },
+          {
+            "date": "2013-11-10",
+            "flight_count": 309,
+            "daily_mean_minutes": -5.631067961165049
+          },
+          {
+            "date": "2013-11-11",
+            "flight_count": 354,
+            "daily_mean_minutes": -2.2711864406779663
+          },
+          {
+            "date": "2013-11-12",
+            "flight_count": 352,
+            "daily_mean_minutes": 3.627840909090909
+          },
+          {
+            "date": "2013-11-13",
+            "flight_count": 352,
+            "daily_mean_minutes": -16.59375
+          },
+          {
+            "date": "2013-11-14",
+            "flight_count": 355,
+            "daily_mean_minutes": -3.788732394366197
+          },
+          {
+            "date": "2013-11-15",
+            "flight_count": 351,
+            "daily_mean_minutes": -5.52991452991453
+          },
+          {
+            "date": "2013-11-16",
+            "flight_count": 252,
+            "daily_mean_minutes": -7.25
+          },
+          {
+            "date": "2013-11-17",
+            "flight_count": 305,
+            "daily_mean_minutes": 20.832786885245902
+          },
+          {
+            "date": "2013-11-18",
+            "flight_count": 350,
+            "daily_mean_minutes": 4.917142857142857
+          },
+          {
+            "date": "2013-11-19",
+            "flight_count": 351,
+            "daily_mean_minutes": -4.663817663817664
+          },
+          {
+            "date": "2013-11-20",
+            "flight_count": 353,
+            "daily_mean_minutes": -8.031161473087819
+          },
+          {
+            "date": "2013-11-21",
+            "flight_count": 356,
+            "daily_mean_minutes": 0.7584269662921348
+          },
+          {
+            "date": "2013-11-22",
+            "flight_count": 349,
+            "daily_mean_minutes": 13.896848137535816
+          },
+          {
+            "date": "2013-11-23",
+            "flight_count": 256,
+            "daily_mean_minutes": 8.390625
+          },
+          {
+            "date": "2013-11-24",
+            "flight_count": 311,
+            "daily_mean_minutes": 4.813504823151125
+          },
+          {
+            "date": "2013-11-25",
+            "flight_count": 328,
+            "daily_mean_minutes": -3.1402439024390243
+          },
+          {
+            "date": "2013-11-26",
+            "flight_count": 349,
+            "daily_mean_minutes": 6.234957020057307
+          },
+          {
+            "date": "2013-11-27",
+            "flight_count": 351,
+            "daily_mean_minutes": 9.532763532763532
+          },
+          {
+            "date": "2013-11-28",
+            "flight_count": 228,
+            "daily_mean_minutes": -5.035087719298246
+          },
+          {
+            "date": "2013-11-29",
+            "flight_count": 215,
+            "daily_mean_minutes": -12.423255813953489
+          },
+          {
+            "date": "2013-11-30",
+            "flight_count": 310,
+            "daily_mean_minutes": -9.887096774193548
+          },
+          {
+            "date": "2013-12-01",
+            "flight_count": 352,
+            "daily_mean_minutes": 2.0
+          },
+          {
+            "date": "2013-12-02",
+            "flight_count": 354,
+            "daily_mean_minutes": 4.237288135593221
+          },
+          {
+            "date": "2013-12-03",
+            "flight_count": 349,
+            "daily_mean_minutes": 5.893982808022923
+          },
+          {
+            "date": "2013-12-04",
+            "flight_count": 341,
+            "daily_mean_minutes": 9.03225806451613
+          },
+          {
+            "date": "2013-12-05",
+            "flight_count": 293,
+            "daily_mean_minutes": 65.49829351535836
+          },
+          {
+            "date": "2013-12-06",
+            "flight_count": 307,
+            "daily_mean_minutes": 27.710097719869708
+          },
+          {
+            "date": "2013-12-07",
+            "flight_count": 223,
+            "daily_mean_minutes": 11.883408071748878
+          },
+          {
+            "date": "2013-12-08",
+            "flight_count": 281,
+            "daily_mean_minutes": 45.405693950177934
+          },
+          {
+            "date": "2013-12-09",
+            "flight_count": 314,
+            "daily_mean_minutes": 59.044585987261144
+          },
+          {
+            "date": "2013-12-10",
+            "flight_count": 239,
+            "daily_mean_minutes": 49.03765690376569
+          },
+          {
+            "date": "2013-12-11",
+            "flight_count": 338,
+            "daily_mean_minutes": 19.59171597633136
+          },
+          {
+            "date": "2013-12-12",
+            "flight_count": 340,
+            "daily_mean_minutes": 8.670588235294117
+          },
+          {
+            "date": "2013-12-13",
+            "flight_count": 345,
+            "daily_mean_minutes": 4.449275362318841
+          },
+          {
+            "date": "2013-12-14",
+            "flight_count": 159,
+            "daily_mean_minutes": 25.78616352201258
+          },
+          {
+            "date": "2013-12-15",
+            "flight_count": 272,
+            "daily_mean_minutes": 13.477941176470589
+          },
+          {
+            "date": "2013-12-16",
+            "flight_count": 345,
+            "daily_mean_minutes": 8.768115942028986
+          },
+          {
+            "date": "2013-12-17",
+            "flight_count": 286,
+            "daily_mean_minutes": 54.37762237762238
+          },
+          {
+            "date": "2013-12-18",
+            "flight_count": 339,
+            "daily_mean_minutes": 8.805309734513274
+          },
+          {
+            "date": "2013-12-19",
+            "flight_count": 344,
+            "daily_mean_minutes": 17.648255813953487
+          },
+          {
+            "date": "2013-12-20",
+            "flight_count": 336,
+            "daily_mean_minutes": 27.047619047619047
+          },
+          {
+            "date": "2013-12-21",
+            "flight_count": 276,
+            "daily_mean_minutes": 18.38768115942029
+          },
+          {
+            "date": "2013-12-22",
+            "flight_count": 298,
+            "daily_mean_minutes": 37.993288590604024
+          },
+          {
+            "date": "2013-12-23",
+            "flight_count": 346,
+            "daily_mean_minutes": 38.64450867052023
+          },
+          {
+            "date": "2013-12-24",
+            "flight_count": 253,
+            "daily_mean_minutes": 1.3399209486166008
+          },
+          {
+            "date": "2013-12-25",
+            "flight_count": 234,
+            "daily_mean_minutes": -0.15384615384615385
+          },
+          {
+            "date": "2013-12-26",
+            "flight_count": 320,
+            "daily_mean_minutes": 11.896875
+          },
+          {
+            "date": "2013-12-27",
+            "flight_count": 343,
+            "daily_mean_minutes": 4.947521865889213
+          },
+          {
+            "date": "2013-12-28",
+            "flight_count": 285,
+            "daily_mean_minutes": -3.4842105263157896
+          },
+          {
+            "date": "2013-12-29",
+            "flight_count": 293,
+            "daily_mean_minutes": 20.68941979522184
+          },
+          {
+            "date": "2013-12-30",
+            "flight_count": 345,
+            "daily_mean_minutes": 15.046376811594202
+          },
+          {
+            "date": "2013-12-31",
+            "flight_count": 260,
+            "daily_mean_minutes": 10.288461538461538
+          }
+        ]
+      },
+      "precision": {
+        "flight_weighted_mean_minutes": 2,
+        "day_weighted_mean_minutes": 2,
+        "difference_minutes": 2,
+        "daily_mean_minutes": 2
+      }
+    },
+    "Q12": {
+      "id": "Q12",
+      "prompt": "Which origin had the largest increase in delayed-arrival rate from Q1 to Q3? Use scheduled quarter and recorded arrival delays. Return quarterly numerators, denominators, rates to two decimals, and Q3 minus Q1 in percentage points for each origin. Return only one compact JSON object with answer and evidence; do not print prose or unbounded intermediate tables. Return all tied winning_origins as an array, change_by_origin as an object keyed by origin, and bounded rows for origin-quarter and Q3-minus-Q1 summaries.",
+      "answer": {
+        "winning_origins": [
+          "JFK"
+        ],
+        "maximum_change_percentage_points": 4.067547664048568,
+        "change_by_origin": {
+          "EWR": -5.082356812858926,
+          "JFK": 4.067547664048568,
+          "LGA": 1.715982351626696
+        }
+      },
+      "evidence": {
+        "rows": [
+          {
+            "origin": "EWR",
+            "quarter": 1,
+            "late_count": 7912,
+            "observed_count": 28206,
+            "rate_percentage": 28.050769339856767
+          },
+          {
+            "origin": "EWR",
+            "quarter": 2,
+            "late_count": 8891,
+            "observed_count": 30270,
+            "rate_percentage": 29.37231582424843
+          },
+          {
+            "origin": "EWR",
+            "quarter": 3,
+            "late_count": 6806,
+            "observed_count": 29632,
+            "rate_percentage": 22.96841252699784
+          },
+          {
+            "origin": "EWR",
+            "quarter": 4,
+            "late_count": 7238,
+            "observed_count": 29019,
+            "rate_percentage": 24.942279196388572
+          },
+          {
+            "origin": "JFK",
+            "quarter": 1,
+            "late_count": 5691,
+            "observed_count": 26535,
+            "rate_percentage": 21.447145279819107
+          },
+          {
+            "origin": "JFK",
+            "quarter": 2,
+            "late_count": 7347,
+            "observed_count": 27465,
+            "rate_percentage": 26.750409612233753
+          },
+          {
+            "origin": "JFK",
+            "quarter": 3,
+            "late_count": 7250,
+            "observed_count": 28415,
+            "rate_percentage": 25.514692943867676
+          },
+          {
+            "origin": "JFK",
+            "quarter": 4,
+            "late_count": 5561,
+            "observed_count": 26664,
+            "rate_percentage": 20.855835583558356
+          },
+          {
+            "origin": "LGA",
+            "quarter": 1,
+            "late_count": 4799,
+            "observed_count": 23170,
+            "rate_percentage": 20.712127751402676
+          },
+          {
+            "origin": "LGA",
+            "quarter": 2,
+            "late_count": 6598,
+            "observed_count": 25032,
+            "rate_percentage": 26.35826142537552
+          },
+          {
+            "origin": "LGA",
+            "quarter": 3,
+            "late_count": 5834,
+            "observed_count": 26012,
+            "rate_percentage": 22.428110103029372
+          },
+          {
+            "origin": "LGA",
+            "quarter": 4,
+            "late_count": 6173,
+            "observed_count": 26926,
+            "rate_percentage": 22.925796627794696
+          }
+        ],
+        "change_rows": [
+          {
+            "origin": "EWR",
+            "q3_minus_q1_percentage_points": -5.082356812858926
+          },
+          {
+            "origin": "JFK",
+            "q3_minus_q1_percentage_points": 4.067547664048568
+          },
+          {
+            "origin": "LGA",
+            "q3_minus_q1_percentage_points": 1.715982351626696
+          }
+        ]
+      },
+      "precision": {
+        "rate_percentage": 2,
+        "q3_minus_q1_percentage_points": 2,
+        "maximum_change_percentage_points": 2,
+        "change_by_origin": 2
+      }
+    }
+  }
+}
