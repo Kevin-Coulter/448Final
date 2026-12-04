@@ -90,7 +90,9 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
     ledger = SpendingLedger(spending_path)
     key = load_key(repo_root / "benchmark" / "private" / "reference_answer_key.json")
     def record_condition_failure(recorder: Any, adapter: AnthropicModelAdapter, exc: Exception) -> dict[str, Any]:
-        if isinstance(exc, urllib.error.HTTPError) and exc.code == 401:
+        if isinstance(exc, BudgetExhausted):
+            status = "budget_exhausted"
+        elif isinstance(exc, urllib.error.HTTPError) and exc.code == 401:
             status = "authentication_rejected"
         else:
             status = getattr(exc, "status", "model_error")
@@ -136,7 +138,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         if baseline_only:
             print(json.dumps({"status": "completed" if baseline.get("terminal_state") == "complete" else baseline.get("status", "baseline_incomplete"), "preflight": preflight, "team": None, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
             return 0 if baseline.get("terminal_state") == "complete" else 1
-        if baseline.get("terminal_state") != "complete":
+        if baseline.get("status") in {"authentication_rejected", "budget_exhausted"}:
             print(json.dumps({"status": baseline.get("status", "baseline_incomplete"), "preflight": preflight, "team": None, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
             return 1
 
@@ -147,7 +149,7 @@ def run_live_pair(repo_root: Path, output_root: Path, question_id: str, model_id
         team = team_controller.run_team(team_adapter)
     except Exception as exc:
         team, exit_code = run_condition_failure(team_recorder, team_adapter, exc, "programmer")
-        print(json.dumps({"status": team["status"], "preflight": preflight, "team": team, "baseline": None, "spending": ledger.display_state()}, indent=2))
+        print(json.dumps({"status": team["status"], "preflight": preflight, "team": team, "baseline": baseline, "spending": ledger.display_state()}, indent=2))
         return exit_code
 
     team_scored = any(

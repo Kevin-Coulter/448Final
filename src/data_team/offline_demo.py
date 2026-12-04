@@ -143,19 +143,20 @@ def run_controller_regressions(root: Path, csv_path: Path, question: dict[str, A
         {"execution_id": "exec-check", "actual_output": json.dumps({"verified": True})},
     ])
     structured_controller = SharedController(csv_path, question, profile, dictionary, key, structured_executor, structured_recorder, limits)
-    structured_result = ToolResult("execute_python", "request-structured", "success", correct["actual_output"], None, 0, execution_id="exec-structured")
+    historical_execution_id = "exec-aa675af0270e4eb8b48f6c49ac38bfbf"
+    structured_result = ToolResult("execute_python", "request-structured", "success", correct["actual_output"], None, 0, execution_id=historical_execution_id)
     structured_controller.execution_results.append(structured_result)
-    structured_controller.execution_ids.append("exec-structured")
-    structured_controller.execution_metadata["exec-structured"] = {"role": "controller-tool", "stage": "baseline.inspect"}
+    structured_controller.execution_ids.append(historical_execution_id)
+    structured_controller.execution_metadata[historical_execution_id] = {"role": "controller-tool", "stage": "baseline.inspect"}
     structured = structured_controller.run_baseline(ScriptedModelAdapter([
         {"stage": "baseline.inspect", "role": "baseline"},
-        {"stage": "baseline.execute", "role": "baseline", "execution_id": "exec-structured"},
-        {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": "exec-structured"},
+        {"stage": "baseline.execute", "role": "baseline", "execution_id": historical_execution_id},
+        {"stage": "baseline.submit_provisional", "role": "baseline", "execution_id": historical_execution_id},
         {"stage": "baseline.self_check", "role": "baseline", "code": "# structured check"},
-        {"stage": "baseline.submit_final", "role": "baseline", "execution_id": "exec-structured"},
+        {"stage": "baseline.submit_final", "role": "baseline", "execution_id": historical_execution_id},
     ]))
     assert structured["final"]["score"]["fully_correct"] is True, structured
-    assert structured["final"]["execution_ids"] == ["exec-structured"], structured
+    assert structured["final"]["execution_ids"] == [historical_execution_id], structured
 
     recovery_recorder = build_recorder(root, "baseline-regression-recovery", question, csv_path, limits)
     recovery_controller = SharedController(csv_path, question, profile, dictionary, key, DeterministicToolExecutor([{"execution_id": "exec-recover", "actual_output": correct["actual_output"]}]), recovery_recorder, limits)
